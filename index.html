@@ -4359,7 +4359,7 @@ function colSort(a, col, asc, type, fmt) {
 }
 const lgSortRows = (a, col, asc) => colSort(a, col, asc, lgCols(S.lg.data)[col][2]);
 const LG_ARROW = { up: '<svg viewBox="0 0 10 8" aria-label="Up"><path d="M5 0.5 9.5 7.5H.5z" fill="#3FBF4A"/></svg>', down: '<svg viewBox="0 0 10 8" aria-label="Down"><path d="M5 7.5 9.5 .5H.5z" fill="#E0463C"/></svg>',
-  same: '<svg viewBox="0 0 10 8" aria-label="Same"><path d="M5 0 9 4 5 8 1 4z" fill="#F2B51C"/><path d="M5 0V8" stroke="#B07D06" stroke-width="1"/></svg>' };
+  same: '<svg viewBox="0 0 10 8" aria-label="Same"><path d="M4.4 0 .6 4 4.4 8zM5.6 0 9.4 4 5.6 8z" fill="#F2B51C"/></svg>' };
 async function loadLeague() {
   if (S.lgLoading) return; S.lgLoading = true;
   const L = S.lg || (S.lg = { div: 0, date: 0 });
