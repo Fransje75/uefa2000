@@ -640,6 +640,7 @@ div.it{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 
 .it-top{grid-area:top}.it-list{grid-area:list}.it-ord{grid-area:ord}.it-btns{grid-area:btns;justify-content:flex-end}
 .it-list{display:flex;flex-direction:column;min-height:0}
 .it-fp{width:min(360px,92vw)}
+.it-fw{display:grid;gap:.6em}
 .it-list h3,.it-ord h3{display:flex;align-items:center;gap:.6em}
 .it-ord h3{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it-flt{margin-left:auto;border:0;border-radius:.3em;background:#fff;color:var(--turf);font:700 1.05em/1 var(--body);width:1.6em;height:1.4em;cursor:pointer;padding:0}
@@ -790,6 +791,11 @@ div.it{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 
 .msg-t{margin:.6em .4em;text-align:center;font-size:1.1em;font-weight:600;line-height:1.4}
 .msg-ft{justify-content:space-between;gap:.8em}.msg-ch{display:flex;flex-wrap:wrap;gap:.5em;margin-right:auto}
 .msg-x{padding:0;width:3.2em;display:grid;place-items:center}.msg-x svg{width:1.25em;height:1.25em}
+/* knoppenbalk van popups lager (wens Kevin 2-12): alle knoppen even hoog, ook het rode vinkje/kruis; geen amberkleurige focusrand om het vinkje */
+.mf-ft{padding-top:.45em;padding-bottom:.45em}
+.mf-ft .btn{min-height:34px;padding-top:.3em;padding-bottom:.3em}
+.mf-ft .msg-x{width:2.8em;min-height:34px}
+.msg-x:focus,.msg-x:focus-visible{outline:none}
 .rtgb{justify-self:stretch;align-self:stretch;margin:.18em 0;text-align:center!important;font-weight:700;color:#fff!important;border-radius:.25em;background:linear-gradient(90deg,#1FA34A var(--v),#C8352E var(--v));text-shadow:0 1px 1px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;min-height:1.1em}
 .ci.op{width:min(860px,100%);height:auto;max-height:100%}
 .op-b{padding:.9em 1.1em 1em;overflow:auto;min-height:0}
@@ -4367,9 +4373,13 @@ document.addEventListener('change', (e) => { const r = S.tab === 'tind' && e.tar
 function itFilter() {
   const D = S.it.data, T = D.filterTexts, opts = [[0, 1], [1, 2], [3, 4], [4, 8], [5, 0x10], [6, 0x20]];
   let bits = D.filter;
-  const tbl = () => `<div class="md-t rl-t pt-tg" role="table">${opts.map(([t, b]) => `<button class="md-r" role="row" data-fb="${b}" aria-pressed="${!!(bits & b)}"><span>${esc(T[t])}</span><b>${bits & b ? RL_YES : ''}</b></button>`).join('')}</div>`;
+  const grp = (L) => `<div class="md-t rl-t pt-tg" role="table">${L.map(([t, b]) => `<button class="md-r" role="row" data-fb="${b}" aria-pressed="${!!(bits & b)}"><span>${esc(T[t])}</span><b>${bits & b ? RL_YES : ''}</b></button>`).join('')}</div>`;
+  const tbl = () => grp(opts.slice(0, 2)) + grp(opts.slice(2)); // twee lijsten zoals het origineel
   const back = ptPopup('List Filter', 118, `<div class="it-fw">${tbl()}</div>`, (b) => { if (b) itAct({ op: 'filter', bits }); }, null, 'it-fp');
-  const wire = () => back.querySelectorAll('[data-fb]').forEach((x) => x.onclick = () => { bits ^= +x.dataset.fb; back.querySelector('.it-fw').innerHTML = tbl(); wire(); });
+  // zoals Pop Listfilter (0x478590): twee groepen (Domestic/International en de vier linies); de laatste keuze van een groep uitzetten kan niet,
+  // die springt meteen weer aan (gemeld door Kevin 2-12: met de hele groep uit bleef de lijst leeg)
+  const wire = () => back.querySelectorAll('[data-fb]').forEach((x) => x.onclick = () => { const b = +x.dataset.fb, nb = bits ^ b, grp = b & 3 ? 3 : 0x3c;
+    if (nb & grp) bits = nb; back.querySelector('.it-fw').innerHTML = tbl(); wire(); });
   wire();
 }
 // eigen formaties in de browser: pad (kleine letters) -> { name, date, data }
