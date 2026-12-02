@@ -1474,11 +1474,15 @@ if (KB_TOUCH) {
   document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
   // pagina vast in beeld (wens Kevin 2-12): een veeg mag alleen een lijst of vak verschuiven dat in die richting nog kan scrollen;
   // anders geen standaardactie, zodat de hele pagina niet meeschuift of verend terugveert (ook Safari 15, dat overscroll-behavior niet kent)
+  // Pas ingrijpen als de vinger echt veegt (> 10 px, de tikmarge van iOS): Safari slaat de klik over als een touchmove binnen een tik
+  // wordt tegengehouden, en een vinger beweegt bij een tik altijd een paar pixels (iPhone Duo, 2-12: knoppen deden niets meer).
   let tl = null;
-  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; tl = t ? { x: t.clientX, y: t.clientY } : null; }, { passive: true, capture: true });
+  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; tl = t ? { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, swipe: false } : null; }, { passive: true, capture: true });
   document.addEventListener('touchmove', (e) => {
     if (e.touches.length !== 1 || !tl || !e.cancelable) return;
-    const t = e.touches[0], dx = t.clientX - tl.x, dy = t.clientY - tl.y; tl = { x: t.clientX, y: t.clientY };
+    const t = e.touches[0];
+    if (!tl.swipe) { if (Math.hypot(t.clientX - tl.sx, t.clientY - tl.sy) < 10) return; tl.swipe = true; }
+    const dx = t.clientX - tl.x, dy = t.clientY - tl.y; tl.x = t.clientX; tl.y = t.clientY;
     if (!dx && !dy) return;
     if (!pageCanScroll(e.target, dx, dy)) e.preventDefault();
   }, { passive: false });
