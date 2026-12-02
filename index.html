@@ -613,11 +613,14 @@ div.tt{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,6.3fr);grid-tem
 .tt-cells{min-height:0}
 .tt-t{min-height:0;min-width:0;display:grid;place-items:center;background:#1E2A44;border:1px solid #B79A45;border-radius:.3em;padding:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tt-t .vdr{height:82%;width:auto;max-width:86%;pointer-events:none}
+.tt-pi{grid-template-rows:minmax(0,1fr) auto;gap:.1em;padding:.25em .15em .3em}.tt-pi .vdr{height:100%;max-height:100%}
+.tt-cap{max-width:100%;font:600 .62em/1.12 var(--body);color:#fff;text-align:center;pointer-events:none;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .tt-t.tt-src{opacity:.45}.tt-t.tt-over{box-shadow:0 0 0 3px #FFE100;border-color:#FFE100}
 .tt-ghost{position:fixed;left:0;top:0;z-index:80;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.35);opacity:.95}
 @media (max-height:500px){
-  div.tt{grid-template-columns:minmax(0,1.5fr) minmax(0,7fr);gap:4px 6px;padding:5px}
+  div.tt{grid-template-columns:minmax(0,2.9fr) minmax(0,7fr);gap:4px 6px;padding:5px}
   .tt-pal{gap:3px;padding:3px}
+  .tt-pi{padding:.15em .1em .2em;gap:0}.tt-cap{display:block;white-space:nowrap;text-overflow:ellipsis}
   .tt-wk{gap:2px}
   .tt-hrs,.tt-cells{gap:3px}
   .tt-hrs{grid-template-columns:7.6em repeat(6,minmax(0,1fr))}.tt-hrs .tt-hd0{display:block;background:none}
@@ -1187,10 +1190,12 @@ const VEC = (() => {
     const k = (v) => (v * sc).toFixed(2), x = (v) => (cx + v * sc).toFixed(2), y = (v) => (top + v * sc).toFixed(2);
     return `<g fill="${fill}"><circle cx="${x(0)}" cy="${y(4)}" r="${k(4)}"/><path d="M${x(-7)} ${y(10)}H${x(7)}L${x(5.5)} ${y(23)}H${x(3.5)}L${x(4)} ${y(38)}H${x(0.8)}L${x(0)} ${y(26)}L${x(-0.8)} ${y(38)}H${x(-4)}L${x(-3.5)} ${y(23)}H${x(-5.5)}Z"/><\/g>`;
   }
+  // spelertje voor Off side; iconen 0, 8 en 9 zijn breder (64 x 48), zoals de tegels 68 x 48 van icnTeam.bmp
+  const fig = (x, y, c) => `<g fill="${c}"><circle cx="${x}" cy="${y}" r="1.5"/><rect x="${x - 1.3}" y="${y + 1.6}" width="2.6" height="4.6" rx=".6"/><\/g>`;
+  const DRILL_VB = { 0: '0 0 64 48', 8: '0 0 64 48', 9: '0 0 64 48' };
   const DRILL = [
-    // 0 Corners: hoek van het veld met hoekschopboog en rode ring
-    '<path d="M7 9V41H42" fill="none" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/><path d="M7 31A10 10 0 0 0 17 41" fill="none" stroke="#fff" stroke-width="2.4"/>'
-      + '<path d="M7 41L36 14" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/><circle cx="13" cy="35" r="7.5" fill="none" stroke="#E23B30" stroke-width="2.4"/>',
+    // 0 Corners (icnTeam.bmp, opnieuw getekend 2-12 op verzoek van Kevin): hoek van het veld in perspectief, hoekvlag, hoekboog, strafschopgebied, rode ring
+    '<g fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"> <path d="M61 2L12 31L63 44"/><path d="M39.5 38.2L48.9 32.5L63 36.1"/><path d="M16.3 28.4A5 5 0 0 1 16.8 32.3"/><path d="M12 31V21"/><\/g> <path d="M12 21L18 23L12 25.5Z" fill="#fff"/><circle cx="15" cy="28.5" r="9.5" fill="none" stroke="#E23B30" stroke-width="2.4"/>',
     // 1 Freekicks: speler die schiet, bal
     '<g fill="#fff"><circle cx="14" cy="10" r="4.2"/><path d="M7 17L19 15L21 27L33 31L31 35L17 32L13 42H8L11 28L5 24Z"/><circle cx="37" cy="26" r="7.5"/><\/g>',
     // 2 Penalties: doel met keeper, bal op de stip
@@ -1209,13 +1214,10 @@ const VEC = (() => {
     // 7 Attacking: gekruiste zwaarden
     '<g stroke="#fff" stroke-linecap="round"><path d="M9 9L36 36" stroke-width="3.2"/><path d="M39 9L12 36" stroke-width="3.2"/><path d="M31 41L41 31M7 31L17 41" stroke-width="3"/>'
       + '<path d="M38 38L42 42M10 38L6 42" stroke-width="3.6"/><\/g>',
-    // 8 OffSide: veld in perspectief met spelers en rode X
-    '<path d="M4 36L13 12H35L44 36Z" fill="none" stroke="#fff" stroke-width="2"/><path d="M8.5 24H39.5M24 12V36" stroke="#fff" stroke-width="1.4"/><ellipse cx="24" cy="24" rx="5" ry="3" fill="none" stroke="#fff" stroke-width="1.4"/>'
-      + '<g fill="#fff"><rect x="15" y="25" width="2.4" height="6"/><rect x="21" y="27" width="2.4" height="6"/><rect x="29" y="25" width="2.4" height="6"/><\/g>'
-      + '<path d="M31 32L41 42M41 32L31 42" stroke="#E23B30" stroke-width="3.4" stroke-linecap="round"/>',
-    // 9 PR: handdruk
-    '<g fill="#fff"><path d="M3 18L15 14L22 17L16 21L19 24L27 19L32 22L38 18H45V31H39L30 38C28 39.5 26 39.5 24.5 38L13 30H3Z"/><\/g>'
-      + '<path d="M19 24L27 19M22 31L26 28M25.5 34L29 31M17 28L21 25" stroke="#1E2A44" stroke-width="1.4" stroke-linecap="round"/>',
+    // 8 OffSide (opnieuw getekend 2-12): veld in perspectief met middencirkel, strafschopgebied met spelers, rood spelertje en rode X
+    '<g fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"> <path d="M5 27L24 7L60 5L58 44Z"/><path d="M14.5 17L59 24.5"/><ellipse cx="37" cy="20.5" rx="6.5" ry="3.2" transform="rotate(10 37 20.5)"/> <path d="M20.9 32.1L23.4 24.4L44.6 31.2L42.1 38.9"/><\/g> ' + fig(28, 27.5, '#fff') + fig(34, 29.5, '#fff') + fig(47, 27, '#E23B30') + ' <path d="M49 34L61 46M61 34L49 46" stroke="#E23B30" stroke-width="3.6" stroke-linecap="round"/>',
+    // 9 PR (opnieuw getekend 2-12): handdruk over de hele breedte, duim boven, vingers onder
+    '<path d="M-1 8.5L28 10.5C32 8 37 7 42 8.5L65 11.5V29H51C47 29 45 31 42 33L36 38C33 40.5 29 40.5 26.5 38.5L17 29H-1Z" fill="#fff"/> <g fill="#fff" stroke="#1E2A44" stroke-width="1.3"> <rect x="15" y="26" width="10.5" height="4.6" rx="2.3" transform="rotate(28 20.2 28.3)"/> <rect x="18" y="30.2" width="10.5" height="4.6" rx="2.3" transform="rotate(28 23.2 32.5)"/> <rect x="21.5" y="34.2" width="10" height="4.5" rx="2.2" transform="rotate(28 26.5 36.4)"/> <rect x="25.5" y="37.6" width="8.5" height="4.2" rx="2.1" transform="rotate(28 29.7 39.7)"/><\/g> <g fill="none" stroke="#1E2A44" stroke-width="1.4" stroke-linecap="round"><path d="M43 9.5C37.5 9.5 33.5 12.5 34 16.5C34.5 19.5 38.5 19.5 42 18"/><path d="M47 14.5L55 25.5"/><path d="M28 10.8L33 13"/><\/g>',
     // 10 Free Time: zandloper
     '<g fill="#fff"><rect x="12" y="4" width="24" height="4" rx="1"/><rect x="12" y="40" width="24" height="4" rx="1"/><\/g>'
       + '<path d="M15 8H33C33 17 26 20 26 24C26 28 33 31 33 40H15C15 31 22 28 22 24C22 20 15 17 15 8Z" fill="none" stroke="#fff" stroke-width="2.4"/>'
@@ -1225,7 +1227,7 @@ const VEC = (() => {
   ];
   function drill(i) {
     const k = 'dr:' + i; if (cache.has(k)) return cache.get(k);
-    const s = `<svg class="vdr" viewBox="0 0 48 48" aria-hidden="true" focusable="false">${DRILL[i] || ''}<\/svg>`;
+    const s = `<svg class="vdr" viewBox="${DRILL_VB[i] || '0 0 48 48'}" aria-hidden="true" focusable="false">${DRILL[i] || ''}<\/svg>`;
     cache.set(k, s); return s;
   }
   // trainingskamp (icnTCamp.bmp): tentje
@@ -4096,7 +4098,8 @@ function viewTrainTeam() {
   const T = S.tt; if (!T || !T.data) return '<div class="ft-wait">Loading…</div>';
   const D = T.data, X = D.texts || [];
   const tile = (i, attr) => `<button type="button" class="tt-t" ${attr} title="${esc(TT_TIPS[i])}" aria-label="${esc(D.drills[i] || TT_TIPS[i])}">${VEC.drill(i)}</button>`;
-  const pal = [0, 6, 1, 7, 2, 8, 3, 9, 4, 10, 5, 11].map((i) => tile(i, `data-drill="${i}"`)).join('');
+  // Training Duties: onder elk icoon de omschrijving (de tooltip van het origineel, wens Kevin 2-12); in het weekschema alleen het icoon
+  const pal = [0, 6, 1, 7, 2, 8, 3, 9, 4, 10, 5, 11].map((i) => `<button type="button" class="tt-t tt-pi" data-drill="${i}" title="${esc(TT_TIPS[i])}" aria-label="${esc(D.drills[i] || TT_TIPS[i])}">${VEC.drill(i)}<span class="tt-cap">${esc(TT_TIPS[i])}</span></button>`).join('');
   const days = D.days.map((d, di) => `<div class="tt-day"><div class="tt-dl ${d.today ? 'today' : ''}">${d.camp ? `<span title="${esc(d.camp)}">${VEC.tent()}</span>` : ''}<b>${esc(d.name)} ${esc(d.date)}</b>${d.match ? `<span class="tt-mt">${esc(d.match)}</span>` : ''}</div>
     <div class="tt-cells">${D.cells.slice(di * 6, di * 6 + 6).map((v, h) => tile(v, `data-cell="${di * 6 + h}" data-drill="${v}"`)).join('')}</div></div>`).join('');
   const on = { undo: D.undo, undoall: D.undo, deleg: D.canDelegate };
