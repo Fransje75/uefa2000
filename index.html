@@ -320,7 +320,7 @@ select:focus,input[inputmode=numeric]:focus{border-color:var(--turf);outline:non
 .ci{width:min(860px,100%);max-height:100%;height:min(640px,100%);display:flex;flex-direction:column;background:var(--chalk);border-radius:.8em;box-shadow:0 18px 50px rgba(0,0,0,.35);overflow:hidden;font-size:clamp(13px,2.3vh,17px);color:var(--ink)}
 .ci-wait{padding:2em;text-align:center;color:var(--muted)}
 .ci-hd{display:flex;align-items:center;gap:.5em;padding:.5em .7em;background:var(--turf);color:#fff;flex-wrap:wrap}
-.ci-hd h2{display:flex;align-items:center;gap:.5em;margin:0 auto 0 .3em;font:700 1.25em var(--display);min-width:0}
+.ci-hd h2{display:flex;align-items:center;gap:.5em;margin:0 auto 0 .3em;font:700 1.25em var(--display);min-width:0;text-transform:uppercase;letter-spacing:.03em}
 .ci-hd h2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ci-nav{min-width:40px;min-height:40px;border:0;border-radius:.5em;background:rgba(255,255,255,.14);color:#fff;font-size:.9em;cursor:pointer}
 .ci-nav:disabled{opacity:.35;cursor:default}
@@ -464,7 +464,7 @@ select:focus,input[inputmode=numeric]:focus{border-color:var(--turf);outline:non
 .ft h3{margin:0;padding:.45em .7em;font:600 .82em/1 var(--body);text-transform:uppercase;letter-spacing:.07em;color:#fff;background:var(--turf);border-radius:.55em .55em 0 0}
 .fc{padding:0 0 .5em;display:flex;flex-direction:column;min-height:0}
 .fc-hd{display:flex;align-items:center;gap:.4em;padding:.35em .4em;background:var(--turf);color:#fff;border-radius:.55em .55em 0 0}
-.fc-hd b{flex:1;text-align:center;font:600 1em var(--display)}
+.fc-hd b{flex:1;text-align:center;font:600 1em var(--display);text-transform:uppercase;letter-spacing:.04em}
 .fc-nav{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:.35em;width:2em;height:1.8em;display:grid;place-items:center;cursor:pointer}
 .fc-nav svg{width:1.1em;height:1.1em}.fc-nav[aria-disabled=true]{opacity:.35;cursor:default}
 .fc-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:auto repeat(6,minmax(0,1fr));gap:3px;padding:.4em .5em 0}
@@ -565,7 +565,7 @@ div.pt{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,33%,300px);g
 .pt-nm{position:absolute;transform:translate(-50%,calc(var(--cq,1cqw) * 4.7));white-space:nowrap;pointer-events:none;z-index:3;font:600 calc(var(--cq,1cqw) * 2.5)/1 var(--body);color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000}
 .pt-nm.pt-tgt{color:#FFE100}
 .pt-mk{z-index:2;width:calc(var(--cq,1cqw) * 9);height:calc(var(--cq,1cqw) * 9)}
-.pt-stats h3{text-transform:none;letter-spacing:0;font-size:.85em}
+.pt-stats h3{font-size:.85em}
 .pt-stats{align-self:start}.pt-bars{display:grid;grid-template-columns:1fr;gap:.3em;padding:.5em .7em .6em}
 .pt-bar{display:grid;grid-template-columns:7.2em minmax(0,1fr);align-items:center;gap:.5em;font-size:.82em}
 .pt-bar>span{text-align:right;white-space:nowrap}
@@ -590,7 +590,7 @@ div.pt{display:grid;grid-template-columns:minmax(0,1fr) clamp(190px,33%,300px);g
 .pt-rng::-moz-range-thumb{width:.9em;height:1.7em;border-radius:.2em;background:#C8CDD3;border:1px solid #555}
 .pt-tgw{margin-top:.6em}.pt-tg .md-r{width:100%;border:0;border-top:1px solid #EDF0EB;background:none;font:inherit;text-align:left;cursor:pointer;color:inherit}
 .pt-po{display:grid;grid-template-columns:9em minmax(0,1fr) minmax(0,1fr);gap:.35em 1em;align-items:center}
-.pt-po h3{margin:0;padding:.3em .6em;background:#7A6A12;color:#fff;font:600 .8em var(--body)}.pt-po h3:first-child{grid-column:2}
+.pt-po h3{margin:0;padding:.3em .6em;background:#7A6A12;color:#fff;font:600 .8em var(--body);text-transform:uppercase;letter-spacing:.07em}.pt-po h3:first-child{grid-column:2}
 .pt-ft{display:flex;align-items:center;gap:.6em}.pt-ft .sp{flex:1}
 .pt-sv{width:min(460px,94vw);height:auto}
 .pt-fn{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.8em;margin-bottom:.7em}.pt-fn span{font-weight:600}
@@ -615,7 +615,6 @@ div.tt{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,6.3fr);grid-tem
 .tt-t .vdr{height:82%;width:auto;max-width:86%;pointer-events:none}
 .tt-t.tt-src{opacity:.45}.tt-t.tt-over{box-shadow:0 0 0 3px #FFE100;border-color:#FFE100}
 .tt-ghost{position:fixed;left:0;top:0;z-index:80;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.35);opacity:.95}
-.tt-duties h3,.it-sec h3{text-transform:none;letter-spacing:0}
 @media (max-height:500px){
   div.tt{grid-template-columns:minmax(0,1.5fr) minmax(0,7fr);gap:4px 6px;padding:5px}
   .tt-pal{gap:3px;padding:3px}
@@ -639,6 +638,7 @@ div.it{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 
 .it-top{grid-area:top}.it-list{grid-area:list}.it-ord{grid-area:ord}.it-btns{grid-area:btns;justify-content:flex-end}
 .it-list{display:flex;flex-direction:column;min-height:0}
 .it-list h3,.it-ord h3{display:flex;align-items:center;gap:.6em}
+.it-ord h3{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it-flt{margin-left:auto;border:0;border-radius:.3em;background:#fff;color:var(--turf);font:700 1.05em/1 var(--body);width:1.6em;height:1.4em;cursor:pointer;padding:0}
 .it-flt[aria-pressed=true]{background:#FFD54A}
 .it-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
@@ -920,6 +920,7 @@ div.it{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 
 @media (max-height:500px){.sv-d{gap:.3em}.sv-d .ci-f b{min-height:1.75em;padding:.2em .55em}.sv-3 span{grid-template-columns:auto 1fr;align-items:center;gap:.35em}.sv-3 i{font-size:.72em}}
 /* eigen schermtoetsenbord (alleen touchscreens; wens Kevin 25-11) */
 html{touch-action:pan-x pan-y}
+html,body{overscroll-behavior:none}
 .okb{position:fixed;left:0;right:0;bottom:0;z-index:200;background:#17382B;padding:6px max(6px,var(--sl,0px)) max(6px,env(safe-area-inset-bottom)) max(6px,var(--sr,0px));box-shadow:0 -4px 14px rgba(0,0,0,.35);
   display:flex;flex-direction:column;gap:5px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .okb[hidden]{display:none}
@@ -1471,6 +1472,31 @@ if (KB_TOUCH) {
   // pinch-zoom uit: viewport user-scalable=no (Android), html{touch-action:pan-x pan-y} (ook dubbeltik-zoom) en gesture-events (Safari)
   for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
   document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  // pagina vast in beeld (wens Kevin 2-12): een veeg mag alleen een lijst of vak verschuiven dat in die richting nog kan scrollen;
+  // anders geen standaardactie, zodat de hele pagina niet meeschuift of verend terugveert (ook Safari 15, dat overscroll-behavior niet kent)
+  let tl = null;
+  document.addEventListener('touchstart', (e) => { const t = e.touches[0]; tl = t ? { x: t.clientX, y: t.clientY } : null; }, { passive: true, capture: true });
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 1 || !tl || !e.cancelable) return;
+    const t = e.touches[0], dx = t.clientX - tl.x, dy = t.clientY - tl.y; tl = { x: t.clientX, y: t.clientY };
+    if (!dx && !dy) return;
+    if (!pageCanScroll(e.target, dx, dy)) e.preventDefault();
+  }, { passive: false });
+}
+// kan een element onder de vinger (of een voorouder, niet de pagina zelf) in deze richting scrollen? dx/dy = beweging van de vinger
+function pageCanScroll(el, dx, dy) {
+  const top = document.scrollingElement || document.documentElement;
+  for (let n = el && el.nodeType === 1 ? el : el && el.parentElement; n && n !== top && n !== document.body; n = n.parentElement) {
+    if (n.matches('input,textarea,select,[contenteditable=true]')) return true;
+    const cs = getComputedStyle(n);
+    if (cs.touchAction === 'none') return true; // slepen met pointer-events regelt zelf
+    if (Math.abs(dy) >= Math.abs(dx)) {
+      if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1 &&
+        (dy > 0 ? n.scrollTop > 0 : n.scrollTop + n.clientHeight < n.scrollHeight - 1)) return true;
+    } else if (/(auto|scroll)/.test(cs.overflowX) && n.scrollWidth > n.clientWidth + 1 &&
+      (dx > 0 ? n.scrollLeft > 0 : n.scrollLeft + n.clientWidth < n.scrollWidth - 1)) return true;
+  }
+  return false;
 }
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
