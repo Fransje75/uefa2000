@@ -7,8 +7,8 @@
 <title>UEFA Manager 2000 — web</title>
 <style>
 /* geen tekst selecteren met muis of lang drukken (wens Kevin 2-12); invoervelden blijven selecteerbaar */
-html,body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-input,textarea,[contenteditable]{user-select:text;-webkit-user-select:text}
+html,body{user-select:none;-webkit-user-select:none;-ms-user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]{user-select:text;-webkit-user-select:text;-ms-user-select:text}
 :root{
   --turf:#1F4D3A; --turf-2:#173B2C; --chalk:#F3F5F0; --ink:#17201B; --amber:#FFB627; --muted:#6B7A71; --line:#D9DED7; --win:#2E8B57; --loss:#B5403A; --draw:#8A8F86;
   --display: Bahnschrift, "DIN Alternate", "DIN Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
@@ -5408,6 +5408,8 @@ const PWA = { evt: null, standalone: matchMedia('(display-mode: standalone)').ma
     const a = document.createElement('link'); a.rel = 'apple-touch-icon'; a.href = 'apple-touch-icon.png'; document.head.appendChild(a);
     const ic = document.createElement('link'); ic.rel = 'icon'; ic.href = 'icon-192.png'; document.head.appendChild(ic);
   }
+  // geen tekst selecteren (wens Kevin): naast de CSS ook selectstart tegenhouden, behalve in invoervelden (vangnet voor browsers die de CSS negeren)
+  document.addEventListener('selectstart', (e) => { const t = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement; if (!t || !t.closest('input,textarea,[contenteditable]')) e.preventDefault(); }, true);
   try { if (web && window.isSecureContext && 'serviceWorker' in navigator && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* ingesloten of geblokkeerd */ }
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); PWA.evt = e; if (S.tab === 'menu' && !S.page) renderGame(); });
   addEventListener('appinstalled', () => { PWA.evt = null; PWA.standalone = true; toast('Geïnstalleerd. Je vindt UEFA Manager nu tussen je apps.'); if (S.tab === 'menu' && !S.page) renderGame(); });
