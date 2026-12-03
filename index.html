@@ -1051,16 +1051,18 @@ const VEC = (() => {
   const star = (cx, cy, r, c, n = 5, rot = -90, inner = 0.382) => { const p = [];
     for (let i = 0; i < 2 * n; i++) { const rr = i % 2 ? r * inner : r, a = (rot + i * 180 / n) * Math.PI / 180; p.push(`${(cx + rr * Math.cos(a)).toFixed(2)},${(cy + rr * Math.sin(a)).toFixed(2)}`); }
     return P(p.join(' '), c); };
-  const nordic = (bg, cr, inner, x = 6.5, w = 3.4) => R(0, 0, W, H, bg) + R(x, 0, w, H, cr) + R(0, (H - w) / 2, W, w, cr)
-    + (inner ? R(x + w * 0.27, 0, w * 0.46, H, inner) + R(0, (H - w * 0.46) / 2, W, w * 0.46, inner) : '');
+  const nordic = (bg, cr, inner, x = 6.5, w = 3.4) => R(0, 0, W, H, bg) + cross(x, w, (H - w) / 2, w, 0, 0, W, H, cr)
+    + (inner ? cross(x + w * 0.27, w * 0.46, (H - w * 0.46) / 2, w * 0.46, 0, 0, W, H, inner) : '');
+  // kruis als één vlak: verticale balk x..x+w (y0..y1) en horizontale balk y..y+h (x0..x1); twee losse rechthoeken gaven in Safari haarlijntjes (opmerking Kevin 3-12)
+  const cross = (x, w, y, h, x0, y0, x1, y1, c) => P(`${x},${y0} ${x + w},${y0} ${x + w},${y} ${x1},${y} ${x1},${y + h} ${x + w},${y + h} ${x + w},${y1} ${x},${y1} ${x},${y + h} ${x0},${y + h} ${x0},${y} ${x},${y}`, c);
   const crescent = (cx, cy, r, c, bg, dx = 0.28) => C(cx, cy, r, c) + C(cx + r * dx, cy, r * 0.8, bg);
   const ujack = (x, y, w, h) => { const s = (v) => v;
     return `<g transform="translate(${x},${y}) scale(${w / 24},${h / 18})">${R(0, 0, 24, 18, '#012169')}<path d="M0,0L24,18M24,0L0,18" stroke="#fff" stroke-width="3.6"/>`
-      + `<path d="M0,0L24,18M24,0L0,18" stroke="#C8102E" stroke-width="1.3"/>${R(9.5, 0, 5, 18, '#fff')}${R(0, 6.5, 24, 5, '#fff')}${R(10.5, 0, 3, 18, '#C8102E')}${R(0, 7.5, 24, 3, '#C8102E')}<\/g>`; };
+      + `<path d="M0,0L24,18M24,0L0,18" stroke="#C8102E" stroke-width="1.3"/>${cross(9.5, 5, 6.5, 5, 0, 0, 24, 18, '#fff')}${cross(10.5, 3, 7.5, 3, 0, 0, 24, 18, '#C8102E')}<\/g>`; };
   const red = '#D21034', white = '#FFFFFF', blue = '#0039A6', green = '#009A44', yellow = '#FCD116', black = '#111111';
   const F = {
     0: R(0, 0, W, H, '#C9CCC6') + `<text x="12" y="13" font-size="11" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle" fill="#555">?<\/text>`,
-    1: R(0, 0, W, H, white) + R(10.2, 0, 3.6, H, '#CE1124') + R(0, 7.2, W, 3.6, '#CE1124'),
+    1: R(0, 0, W, H, white) + cross(10.2, 3.6, 7.2, 3.6, 0, 0, W, H, '#CE1124'),
     2: R(0, 0, W, H, '#005EB8') + `<path d="M0,0L24,18M24,0L0,18" stroke="#fff" stroke-width="3.2"/>`,
     3: Vb('#009246', white, '#CE2B37'),
     4: Vb('#0055A4', white, '#EF4135'),
@@ -1070,9 +1072,9 @@ const VEC = (() => {
     8: Vb(black, '#FDDA24', '#EF3340'),
     9: Vw([2, 3], ['#006600', '#FF0000']) + C(9.6, 9, 3.4, 'none', 'stroke="#FFE000" stroke-width="1.2"') + `<rect x="8.3" y="7.3" width="2.6" height="3.4" rx=".6" fill="#fff" stroke="#D00" stroke-width=".7"/>`,
     10: nordic('#006AA7', '#FECC00'),
-    11: R(0, 0, W, H, '#DA291C') + R(10.5, 4, 3, 10, white) + R(7, 7.5, 10, 3, white),
+    11: R(0, 0, W, H, '#DA291C') + cross(10.5, 3, 7.5, 3, 7, 4, 17, 14, white),
     12: Hb('#C8102E', white, '#C8102E'),
-    13: stripes(9, '#0D5EAF', white) + R(0, 0, 10, 10, '#0D5EAF') + R(4, 0, 2, 10, white) + R(0, 4, 10, 2, white),
+    13: stripes(9, '#0D5EAF', white) + R(0, 0, 10, 10, '#0D5EAF') + cross(4, 2, 4, 2, 0, 0, 10, 10, white),
     14: nordic('#C8102E', white),
     15: nordic('#BA0C2F', white, '#00205B'),
     16: R(0, 0, W, H, '#E30A17') + crescent(9, 9, 4.6, white, '#E30A17', 0.26) + star(14.6, 9, 2, white, 5, 180),
@@ -1098,9 +1100,9 @@ const VEC = (() => {
     34: R(0, 0, W, H, '#D20000') + [[0, 0], [12, 0], [24, 0], [24, 9], [24, 18], [12, 18], [0, 18], [0, 9]].map(([x, y]) => {
         const dx = x - 12, dy = y - 9, l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l, w = 2.6;
         return P(`12,9 ${(x + nx * w).toFixed(2)},${(y + ny * w).toFixed(2)} ${(x - nx * w).toFixed(2)},${(y - ny * w).toFixed(2)}`, '#FFE600'); }).join('') + C(12, 9, 2.6, '#FFE600', 'stroke="#D20000" stroke-width=".6"'),
-    35: Vb(white, '#CF142B') + R(2.6, 1.6, 1.2, 3.4, '#9E9E9E') + R(1.5, 2.7, 3.4, 1.2, '#9E9E9E'),
+    35: Vb(white, '#CF142B') + cross(2.6, 1.2, 2.7, 1.2, 1.5, 1.6, 4.9, 5, '#9E9E9E'),
     36: Vb('#0046AE', '#FFD200', '#CC092F') + `<rect x="10.6" y="6.6" width="2.8" height="4" rx=".6" fill="#B07E3A"/>` + R(11.4, 7.5, 1.2, 2.2, '#CC092F'),
-    37: R(0, 0, W, H, white) + R(10.2, 0, 3.6, H, '#CC0000') + R(0, 7.2, W, 3.6, '#CC0000') + star(12, 9.6, 3.1, white, 6, -90, 0.58) + C(12, 9.8, 1.2, '#CC0000')
+    37: R(0, 0, W, H, white) + cross(10.2, 3.6, 7.2, 3.6, 0, 0, W, H, '#CC0000') + star(12, 9.6, 3.1, white, 6, -90, 0.58) + C(12, 9.8, 1.2, '#CC0000')
       + `<path d="M10.4,5.6 L10.7,3.6 L11.4,4.7 L12,3.3 L12.6,4.7 L13.3,3.6 L13.6,5.6 Z" fill="#FFD100" stroke="#8A6D00" stroke-width=".15"/>`,
     38: Hb(white, '#DC143C'),
     39: Vb('#002B7F', '#FCD116', '#CE1126'),
