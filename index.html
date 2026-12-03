@@ -4532,13 +4532,14 @@ function fixturesClick(e) { return S.tab === 'fix' && !!S.fx && !!S.fx.data && m
 // ---- Tables and Statistics > Cup (scherm 15, object 0x5fc270; worker cupScr, emu/cup.js) ----
 // Titelbalk Country (met vlag; eerste regel = Europa) / Cup / Round (rondes na de huidige grijs, 0x4f76d0) / Type (Knock Out, Leg 1/2 of
 // Group A..H). Knock-out: lijst "CUP" (Home Team / Result / Away Team, zoals Fixtures). Groepen (0x44e490): stand Pos / Club / P W D L F A GD Pts
-// (kolommen 0x5ab1f8, Pos oplopend) met gekleurde streepjes (0x4eec00: groen, blauw) en daaronder de wedstrijden van die speeldag.
+// (kolommen 0x5ab1f8, Pos oplopend, kop "Group", geen regel gekozen; screenshot Kevin 3-12) met gekleurde streepjes (0x4eec00: groen, blauw)
+// en daaronder de wedstrijden van die speeldag (kop "Cup").
 const CUP_GCOLS = [['Pos', 'Sort by Position', 2], ['Club', 'Sort by Club Name', 1], ['P', 'Sort by Matches Played', 2], ['W', 'Sort by Matches Won', 2],
   ['D', 'Sort by Matches Drawn', 2], ['L', 'Sort by Matches Lost', 2], ['F', 'Sort by Goals For ', 2], ['A', 'Sort by Goals Against ', 2], ['GD', 'Sort by Goal Difference', 2], ['Pts', 'Sort by Points', 2]];
 function cupInit(D) {
   const C = S.cup; C.data = D;
   mtInit(C, D.ko.map((r) => ({ home: { name: r.cols[0], own: r.own[0], shirt: r.homeKit }, away: { name: r.cols[2], own: r.own[1], shirt: r.awayKit }, res: r.cols[1], played: r.played, match: r.match })));
-  C.g = { order: colSort(D.groups.map((r, i) => ({ ...r, i })), 0, true, 2), sort: [0, true], row: D.groups.length ? 0 : null };
+  C.g = { order: colSort(D.groups.map((r, i) => ({ ...r, i })), 0, true, 2), sort: [0, true], row: null }; // stand: geen regel gekozen (screenshot Kevin)
 }
 async function loadCup(sel) {
   if (S.cupLoading) return; S.cupLoading = true;
@@ -4557,7 +4558,7 @@ function viewCup() {
     const ordered = gc === 0 && ga; // streepjes alleen bij Pos oplopend (zoals League)
     const head = `<div class="lg-r lg-h cup-g" role="row"><i class="lg-mk"></i>${CUP_GCOLS.map(([t, tip], i) => `<button type="button" role="columnheader" class="lg-c${i === 1 ? ' lg-nm' : ''}" data-cgs="${i}" title="${tip}" aria-sort="${i === gc ? (ga ? 'ascending' : 'descending') : 'none'}">${t}</button>`).join('')}</div>`;
     const rows = G.order.map((r, i) => `<div class="lg-r cup-g${G.row === i ? ' sel' : ''}${r.own ? ' own' : ''}" role="row" data-cgr="${i}"><i class="lg-mk ${ordered && mk[i] || ''}"></i>${r.cols.map((v, j) => `<span class="lg-c${j === 1 ? ' lg-nm' : ''}">${esc(v)}</span>`).join('')}</div>`).join('');
-    body += `<section class="ts-sec lg-sec cup-gsec" role="table" aria-label="Cup" style="--n:${Math.max(1, G.order.length)}"><h3>Cup</h3><div class="lg-body" id="cup-g">${head}${rows}</div></section>`;
+    body += `<section class="ts-sec lg-sec cup-gsec" role="table" aria-label="Group" style="--n:${Math.max(1, G.order.length)}"><h3>Group</h3><div class="lg-body" id="cup-g">${head}${rows}</div></section>`;
   }
   if (D.ko.length || !D.groups.length) body += mtHTML(C, 'cp', 'Cup');
   return `<div class="lg fx cup">
