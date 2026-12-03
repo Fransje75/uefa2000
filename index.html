@@ -670,7 +670,7 @@ div.lg{display:grid;grid-template-rows:auto minmax(0,1fr);gap:1vh;padding:1.2vh;
 .lg-ha .lg-r.lg-h>:nth-child(5),.lg-ha .lg-r.lg-h>:nth-child(10),.lg-ha .lg-r.lg-h>:nth-child(15){box-shadow:-1px 0 0 #C9D2C5}
 /* Fixtures: rijhoogte 0x1c (shirts 24px), hooguit 16 rijen zichtbaar */
 .fx-sec{max-width:40em;max-height:calc(16 * 32px + 4.4em);align-self:start}.fx-sec .fx-body{flex:0 1 auto}
-.fx-body{grid-template-rows:auto repeat(var(--n),minmax(var(--fxmin,26px),32px));align-content:start}
+.fx-body{grid-template-rows:max-content repeat(var(--n),minmax(var(--fxmin,26px),32px));align-content:start}
 .fx-r{display:grid;grid-template-columns:minmax(0,1fr) 7.5em minmax(0,1fr);align-items:center;gap:.5em;padding:0 .6em;min-height:0;border-top:1px solid #EDF0EB;font-size:clamp(10.5px,2.3vh,15px);cursor:pointer;touch-action:pan-x pan-y}
 .fx-r.fx-h{position:sticky;top:0;z-index:2;background:#F2F5F0;border-top:0;cursor:default;padding-top:.15em;padding-bottom:.15em}
 .fx-h .fx-c{font:600 .78em var(--body);color:var(--muted);background:none;border:0;padding:.2em 0;cursor:pointer;min-height:24px}
@@ -687,10 +687,14 @@ div.lg{display:grid;grid-template-rows:auto minmax(0,1fr);gap:1vh;padding:1.2vh;
 #fx-date.today,#fx-date option.today{color:#1E8E3E;font-weight:600}#fx-date option:not(.today){color:initial;font-weight:normal}
 .gf.gf-res .gn-grid,.gf.gf-res .gt{visibility:hidden}
 /* Cup: titelbalk met vier keuzes; groepen = stand (vaste hoogte) en daaronder de wedstrijden */
-div.lg.cup{display:flex;flex-direction:column}
+div.lg.cup{display:flex;flex-direction:column}.cup>.ts-top{align-self:stretch}
+.ts-co .nat{min-width:8em}.ts-co .nat span{font:inherit;letter-spacing:normal;text-transform:none;color:inherit}.ts-co .nat-btn .nat-ar{border-color:transparent;border-top-color:currentColor}.ts-co .nat-btn{min-height:max(2em,30px);padding:.3em .6em;border-width:1.5px;border-radius:.45em;font-size:.95em;gap:.4em}
+.ts-co .nat-list{right:auto;min-width:100%;width:max-content}.ts-co .nat-list li{min-height:34px;padding:.35em .6em;gap:.8em}.cup-top .ts-co .nat{min-width:6.5em}
 .cup-top{flex-wrap:nowrap;gap:.7em}.cup-top .ts-sel{gap:.35em;min-width:0;flex:0 1 auto}.cup-top .ts-sel span{font-size:.66em}.cup-top .ts-sel select{min-width:5.5em;max-width:100%;text-overflow:ellipsis}
-.cup .ts-sec{flex:0 1 auto;min-height:0}.cup .cup-gsec{flex:0 0 auto;max-width:40em;width:100%}
-.cup .cup-gsec .lg-body{grid-template-rows:auto repeat(var(--n),minmax(18px,26px))}
+.cup .ts-sec{flex:0 1 auto;min-height:0;width:100%;max-width:40em;max-height:none;align-self:center}.cup .cup-gsec{flex:0 0 auto}
+/* kopregel max-content: met auto kromp hij in een lange (scrollende) lijst tot 0 en lag hij over de eerste regel (opmerking Kevin) */
+.cup .fx-body,.cup .cup-gsec .lg-body{flex:0 1 auto;min-height:0;grid-template-rows:max-content repeat(var(--n),var(--cuprow,32px))}
+@media (max-height:500px){.cup{--cuprow:28px}}
 .ci.gmd{width:min(760px,100%);height:min(560px,100%)}
 .gm-body{display:flex;flex-direction:column;padding:.6em .8em}
 .gm-sec{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -704,7 +708,7 @@ div.lg.cup{display:flex;flex-direction:column}
 .gm-h .gm-c[aria-sort="ascending"],.gm-h .gm-c[aria-sort="descending"]{color:var(--turf)}
 .gm-h .gm-c[aria-sort="ascending"]::after{content:" ▲";font-size:.7em}.gm-h .gm-c[aria-sort="descending"]::after{content:" ▼";font-size:.7em}
 .gm-r.sel{background:#11335A;color:#FFD54A}
-@media (max-height:500px){.fx-body{--fxmin:22px}div.lg{gap:4px;padding:5px}.lg-body{--lgmin:14px}.lg .ts-sec h3{padding:.2em .6em;font-size:.66em}.lg-h .lg-c{min-height:0;padding:.05em 0}.lg .ts-sel select{min-height:26px;padding:.15em .5em}}
+@media (max-height:500px){.ts-co .nat-btn{min-height:26px;padding:.15em .5em}.fx-body{--fxmin:22px}div.lg{gap:4px;padding:5px}.lg-body{--lgmin:14px}.lg .ts-sec h3{padding:.2em .6em;font-size:.66em}.lg-h .lg-c{min-height:0;padding:.05em 0}.lg .ts-sel select{min-height:26px;padding:.15em .5em}}
 
 .it .ts-row{cursor:pointer;touch-action:pan-x pan-y}
 .it .ts-row{grid-template-columns:5px 1.3em minmax(9em,1fr) 1.7em 2.6em 2.1em repeat(10,2.15em)}
@@ -4401,7 +4405,7 @@ function viewLeague() {
   const rows = L.order.map((ri, k) => { const r = D.rows[ri], m = showMarks ? D.marks[k] : null, c = r.cols;
     return `<div class="lg-r${r.own ? ' own' : ''}${L.row === ri ? ' sel' : ''}" role="row" data-lgr="${ri}"><i class="lg-mk${m ? ' ' + m : ''}"></i><span class="lg-c lg-pos"><i class="lg-ar">${LG_ARROW[r.arrow] || ''}</i>${esc(c[0])}</span><span class="lg-c lg-nm">${esc(c[1])}</span>${c.slice(2).map((v) => `<span class="lg-c num">${esc(v)}</span>`).join('')}</div>`; }).join('');
   return `<div class="lg">
-    <div class="ts-top lg-top"><label class="ts-sel"><span>Country</span>${co ? flagHTML(co.nat) : ''}<select id="lg-co" title="Country">${D.countries.map((x) => `<option value="${x.id}" ${x.id === D.country ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <div class="ts-top lg-top">${tbCountry('lg-co', 'Country', D.countries.map((x) => ({ id: x.id, name: x.name, flag: x.nat })), D.country)}
       <label class="ts-sel"><span>Division</span><select id="lg-div" title="Division">${D.divisions.map((x) => `<option value="${x.id}" ${x.id === D.div ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
       <label class="ts-sel"><span>Date</span><select id="lg-date" title="Fixtures">${D.dates.map((x) => `<option value="${x.d}" ${x.d === D.date ? 'selected' : ''} ${x.ok ? '' : 'disabled'}>${esc(x.txt)}</option>`).join('')}</select></label></div>
     <section class="ts-sec lg-sec${D.view === 'ha' ? ' lg-ha' : ''}" role="table" aria-label="${D.view === 'ha' ? 'Home &amp; Away' : 'League'}" style="--n:${L.order.length}"><h3>${D.view === 'ha' ? 'Home &amp; Away' : 'League'}</h3><div class="lg-body" id="lg-body">${head}${rows}</div></section></div>`;
@@ -4478,13 +4482,30 @@ document.addEventListener('change', (e) => {
 // een regel omhoog/omlaag); Home/Away Team -> Club Details (nog niet in de web), niet in de uitslagenstand (+0x80).
 // Uitslagenstand: na een speeldag zet Continue dit scherm in de rij (zie emu/session.js continueFull); kader stand 5 (0x436f50): boom en
 // meldingen leeg (blkTree/blkIcon), bovenbalk leeg; de Continue-knop toont wat er na dit scherm komt (0x42 uitslagen, 0x6e Football Today).
+// Titelbalk Country met vlaggen in de lijst (zoals het origineel: naam en vlag in de keuze en in de uitklaplijst). Een native <select> kan geen
+// plaatjes tonen, dus comboHTML/natPicker (zoals Setup Manager(s)); de keuze gaat via een verborgen veld met hetzelfde id als 'change'-event
+// naar de bestaande handlers (lg-co, fx-co, cup-co).
+const TB_COMBO = {};
+function tbCountry(id, title, items, cur) {
+  TB_COMBO[id] = items;
+  return `<label class="ts-sel ts-co" title="${esc(title)}"><span id="${id}-lb">Country</span><input type="hidden" id="${id}" value="${cur}">${comboHTML(id + '-cb', id + '-lb', items, cur)}</label>`;
+}
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.ts-co .nat-btn'); if (!btn) return;
+  const box = btn.parentElement; if (box._bound) return; box._bound = true;
+  const inp = box.parentElement.querySelector('input[type=hidden]');
+  natPicker(box, TB_COMBO[inp.id], (v) => { inp.value = v; inp.dispatchEvent(new Event('change', { bubbles: true })); }, 'Country');
+  btn.onclick();
+});
 // Gedeelde lijst Home Team / Result / Away Team (Fixtures 0x5ac398, Cup 0x5ab1a8: kolommen 0x487 / 0x485 / 0x488, soort 1, tooltips uit
 // ControlScript.csc): thuisshirt links in de cel en de naam rechts uitgelijnd, uitnaam links en het shirt rechts (0x4f4cc0 kolom 0 links,
 // kolom 2 rechts), eigen club in de kleur van 0x520150. Na het vullen Home Team oplopend en de eerste regel gekozen.
 // Dubbeltik (0x44f800 / 0x44cd50): Result van een gespeelde wedstrijd -> Advanced Match Details met Previous/Next (een regel omhoog/omlaag);
 // Home/Away Team -> Club Details General (nog niet in de web), niet in de uitslagenstand.
 const MT_COLS = [['Home Team', 'Sort by Home Team Name'], ['Result', 'Sort by Result'], ['Away Team', 'Sort by Away Team Name']];
-function mtInit(F, rows) { F.order = colSort(rows.map((r) => ({ ...r, cols: [r.home.name, r.res, r.away.name] })), 0, true, 1); F.sort = [0, true]; F.row = F.order.length ? 0 : null; F.tap = null; }
+// own: in de uitslagenstand de regel met de eigen club kiezen (wens Kevin 3-12, valt beter op; het origineel kiest regel 0)
+function mtInit(F, rows, own) { F.order = colSort(rows.map((r) => ({ ...r, cols: [r.home.name, r.res, r.away.name] })), 0, true, 1); F.sort = [0, true];
+  const k = own ? F.order.findIndex((r) => r.home.own || r.away.own) : -1; F.row = F.order.length ? Math.max(0, k) : null; F.tap = null; }
 function mtHTML(F, k, title) {
   const [sc, asc] = F.sort;
   const head = `<div class="fx-r fx-h" role="row">${MT_COLS.map(([t, tip], i) => `<button type="button" role="columnheader" class="fx-c" data-mts="${k}:${i}" title="${tip}" aria-sort="${i === sc ? (asc ? 'ascending' : 'descending') : 'none'}">${t}</button>`).join('')}</div>`;
@@ -4511,7 +4532,7 @@ function mtClick(e, F, k) {
 const FX_ICON = { friendly: '<svg viewBox="0 0 12 11" aria-label="Friendly"><path d="M6 10.4 1.2 5.8A2.9 2.9 0 0 1 6 2.2a2.9 2.9 0 0 1 4.8 3.6z" fill="#E0463C"/></svg>',
   playoff: '<svg viewBox="0 0 12 11" aria-label="Play-off"><path d="M3.2 10.5.4 6.6h1.9V.5h1.8v6.1H6z" fill="#E0463C"/><path d="M8.8.5l2.8 3.9H9.7v6.1H7.9V4.4H6z" fill="#3FBF4A"/></svg>' };
 const FX_MARK = { friendly: ' ♥', playoff: ' ⇅' };
-function fxInit(D) { const F = S.fx; F.data = D; mtInit(F, D.rows); }
+function fxInit(D) { const F = S.fx; F.data = D; mtInit(F, D.rows, !!D.results); }
 async function loadFixtures() {
   if (S.fxLoading) return; S.fxLoading = true;
   const F = S.fx || (S.fx = { div: 0, date: 0 });
@@ -4523,7 +4544,7 @@ function viewFixtures() {
   const F = S.fx; if (!F || !F.data) return '<div class="ft-wait">Loading…</div>';
   const D = F.data, co = D.countries.find((x) => x.id === D.country), cur = D.dates.find((x) => x.d === D.date);
   return `<div class="lg fx">
-    <div class="ts-top lg-top"><label class="ts-sel"><span>Country</span>${co ? flagHTML(co.nat) : ''}<select id="fx-co" title="Country">${D.countries.map((x) => `<option value="${x.id}" ${x.id === D.country ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <div class="ts-top lg-top">${tbCountry('fx-co', 'Country', D.countries.map((x) => ({ id: x.id, name: x.name, flag: x.nat })), D.country)}
       <label class="ts-sel"><span>Division</span><select id="fx-div" title="Division">${D.divisions.map((x) => `<option value="${x.id}" ${x.id === D.div ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
       <label class="ts-sel"><span>Date</span><i class="fx-di">${cur && cur.icon ? FX_ICON[cur.icon] : ''}</i><select id="fx-date" title="Fixtures" class="${cur && cur.today ? 'today' : ''}">${D.dates.map((x) => `<option value="${x.d}" ${x.d === D.date ? 'selected' : ''} ${x.today ? 'class="today"' : ''}>${esc(x.txt + (FX_MARK[x.icon] || ''))}</option>`).join('')}</select></label></div>
     ${mtHTML(F, 'fx', 'Fixtures')}</div>`;
@@ -4538,7 +4559,7 @@ const CUP_GCOLS = [['Pos', 'Sort by Position', 2], ['Club', 'Sort by Club Name',
   ['D', 'Sort by Matches Drawn', 2], ['L', 'Sort by Matches Lost', 2], ['F', 'Sort by Goals For ', 2], ['A', 'Sort by Goals Against ', 2], ['GD', 'Sort by Goal Difference', 2], ['Pts', 'Sort by Points', 2]];
 function cupInit(D) {
   const C = S.cup; C.data = D;
-  mtInit(C, D.ko.map((r) => ({ home: { name: r.cols[0], own: r.own[0], shirt: r.homeKit }, away: { name: r.cols[2], own: r.own[1], shirt: r.awayKit }, res: r.cols[1], played: r.played, match: r.match })));
+  mtInit(C, D.ko.map((r) => ({ home: { name: r.cols[0], own: r.own[0], shirt: r.homeKit }, away: { name: r.cols[2], own: r.own[1], shirt: r.awayKit }, res: r.cols[1], played: r.played, match: r.match })), !!D.results);
   C.g = { order: colSort(D.groups.map((r, i) => ({ ...r, i })), 0, true, 2), sort: [0, true], row: null }; // stand: geen regel gekozen (screenshot Kevin)
 }
 async function loadCup(sel) {
@@ -4562,7 +4583,7 @@ function viewCup() {
   }
   if (D.ko.length || !D.groups.length) body += mtHTML(C, 'cp', 'Cup');
   return `<div class="lg fx cup">
-    <div class="ts-top lg-top cup-top"><label class="ts-sel"><span>Country</span>${co && co.nat >= 0 ? flagHTML(co.nat) : ''}<select id="cup-co" title="View Cup Country">${opt(D.countries, s.co, (x) => x.text)}</select></label>
+    <div class="ts-top lg-top cup-top">${tbCountry('cup-co', 'View Cup Country', D.countries.map((x, i) => ({ id: i, name: x.text, flag: x.nat })), s.co)}
       <label class="ts-sel"><span>Cup</span><select id="cup-cup" title="View Cup Type">${opt(D.cups, s.cup)}</select></label>
       <label class="ts-sel"><span>Round</span><select id="cup-round" title="View Cup Round">${opt(D.rounds, s.round, (x) => x.text)}</select></label>
       <label class="ts-sel"><span>Type</span><select id="cup-type" title="View Cup Round Type">${opt(D.types, s.type)}</select></label></div>
