@@ -690,7 +690,7 @@ div.lg{display:grid;grid-template-rows:auto minmax(0,1fr);gap:1vh;padding:1.2vh;
 div.lg.cup{display:flex;flex-direction:column}.cup>.ts-top{align-self:stretch}
 .ts-co .nat{min-width:8em}.ts-co .nat span{font:inherit;letter-spacing:normal;text-transform:none;color:inherit}.ts-co .nat-btn .nat-ar{border-color:transparent;border-top-color:currentColor}.ts-co .nat-btn{min-height:max(2em,30px);padding:.3em .6em;border-width:1.5px;border-radius:.45em;font-size:.95em;gap:.4em}
 .ts-co .nat-list{right:auto;min-width:100%;width:max-content}.ts-co .nat-list li{min-height:34px;padding:.35em .6em;gap:.8em}.cup-top .ts-co .nat{min-width:6.5em}
-.cup-top{flex-wrap:nowrap;gap:.7em}.cup-top .ts-sel{gap:.35em;min-width:0;flex:0 1 auto}.cup-top .ts-sel span{font-size:.66em}.cup-top .ts-sel select{min-width:5.5em;max-width:100%;text-overflow:ellipsis}
+.cup-top{flex-wrap:nowrap;gap:.7em}.cup-top .ts-sel{gap:.35em;min-width:0;flex:0 1 auto}.cup-top .ts-sel>span{font-size:.66em}.cup-top .ts-sel select{min-width:5.5em;max-width:100%;text-overflow:ellipsis}
 .cup .ts-sec{flex:0 1 auto;min-height:0;width:100%;max-width:40em;max-height:none;align-self:center}.cup .cup-gsec{flex:0 0 auto}
 /* kopregel max-content: met auto kromp hij in een lange (scrollende) lijst tot 0 en lag hij over de eerste regel (opmerking Kevin) */
 .cup .fx-body,.cup .cup-gsec .lg-body{flex:0 1 auto;min-height:0;grid-template-rows:max-content repeat(var(--n),var(--cuprow,32px))}
@@ -1010,6 +1010,23 @@ html,body{overscroll-behavior:none}
 .okb button:active,.okb button.dn{transform:translateY(1px);filter:brightness(.88)}
 html.kb-open .ci-back{padding-bottom:calc(var(--kbh,0px) + 8px)}
 html.kb-open body{padding-bottom:var(--kbh,0px)}
+
+/* Uniforme opmaak (wens Kevin 3-12): alle kopregels van tabellen en alle groene sectiebalken even hoog, met dezelfde letter,
+   per schermhoogte: laag (iPhone/XS), normaal (Duo), hoog (iPad). Alleen de tekst in de kopregel krijgt de vaste maat,
+   de kolombreedtes (em) hangen aan de regel zelf en blijven dus gelijk aan de regels eronder. */
+:root{--th-h:24px;--th-fs:11px;--sh-h:20px;--sh-fs:10.5px}
+@media (min-height:690px){:root{--th-h:27px;--th-fs:12px;--sh-h:22px;--sh-fs:11.5px}}
+@media (max-height:500px){:root{--th-h:20px;--th-fs:9.5px;--sh-h:12px;--sh-fs:8px}}
+.st-row.st-head,.ci-pr.ci-ph,.ts-row.ts-h,.lg-r.lg-h,.fx-r.fx-h,.gm-r.gm-h,.md-r.md-h,.mf-r.mf-h,.pd-tr.pd-th,.sv-r.sv-h{
+  height:var(--th-h);min-height:var(--th-h);max-height:var(--th-h);padding-top:0;padding-bottom:0;align-items:center;
+  background:#F2F5F0;border-top:0;font-weight:600;color:var(--muted);cursor:default}
+:is(.st-row.st-head,.ci-pr.ci-ph,.ts-row.ts-h,.lg-r.lg-h,.fx-r.fx-h,.gm-r.gm-h,.md-r.md-h,.mf-r.mf-h,.pd-tr.pd-th,.sv-r.sv-h)>*{
+  font-size:var(--th-fs);font-weight:600;line-height:1.15;color:var(--muted);min-height:0;padding-top:0;padding-bottom:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-row.ts-h>.ts-no{overflow:visible;text-overflow:clip}
+:is(.lg-h .lg-c,.fx-h .fx-c,.gm-h .gm-c)[aria-sort=ascending],:is(.lg-h .lg-c,.fx-h .fx-c,.gm-h .gm-c)[aria-sort=descending]{color:var(--turf)}
+:is(.ts-sec,.md-sec)>h3:not(._),.ft h3:not(._){height:var(--sh-h);min-height:var(--sh-h);padding-top:0;padding-bottom:0;display:flex;align-items:center;gap:.4em;font-size:var(--sh-fs);line-height:1}
+.ts-sel select:not(._),.ts-co .nat-btn:not(._){height:max(2em,30px);min-height:0}
+@media (max-height:500px){.ts-sel select:not(._),.ts-co .nat-btn:not(._){height:26px}}
 </style>
 </head>
 <body>
