@@ -4533,10 +4533,10 @@ document.addEventListener('click', (e) => {
 // Dubbeltik (0x44f800 / 0x44cd50): Result van een gespeelde wedstrijd -> Advanced Match Details met Previous/Next (een regel omhoog/omlaag);
 // Home/Away Team -> Club Details General (nog niet in de web), niet in de uitslagenstand.
 const MT_COLS = [['Home Team', 'Sort by Home Team Name'], ['Result', 'Sort by Result'], ['Away Team', 'Sort by Away Team Name']];
-// own: in de uitslagenstand alleen de regel met de eigen club kiezen; speelde de eigen club niet mee, dan geen regel (wens Kevin 3-12 en 4-12,
-// valt beter op; het origineel kiest regel 0). Buiten de uitslagen de eerste regel, zoals het origineel.
-function mtInit(F, rows, own) { F.order = colSort(rows.map((r) => ({ ...r, cols: [r.home.name, r.res, r.away.name] })), 0, true, 1); F.sort = [0, true];
-  const k = own ? F.order.findIndex((r) => r.home.own || r.away.own) : 0; F.row = F.order.length && k >= 0 ? k : null; F.tap = null; }
+// Alleen de regel met de eigen club kiezen; speelt de eigen club niet mee, dan geen regel (wens Kevin 3-12 en 4-12, valt beter op).
+// Geldt voor de uitslagen en voor de gewone schermen Fixtures en Cup; het origineel kiest altijd regel 0 (0x4f5870(0)).
+function mtInit(F, rows) { F.order = colSort(rows.map((r) => ({ ...r, cols: [r.home.name, r.res, r.away.name] })), 0, true, 1); F.sort = [0, true];
+  const k = F.order.findIndex((r) => r.home.own || r.away.own); F.row = k >= 0 ? k : null; F.tap = null; }
 function mtHTML(F, k, title) {
   const [sc, asc] = F.sort;
   const head = `<div class="fx-r fx-h" role="row">${MT_COLS.map(([t, tip], i) => `<button type="button" role="columnheader" class="fx-c" data-mts="${k}:${i}" title="${tip}" aria-sort="${i === sc ? (asc ? 'ascending' : 'descending') : 'none'}">${t}</button>`).join('')}</div>`;
@@ -4563,7 +4563,7 @@ function mtClick(e, F, k) {
 const FX_ICON = { friendly: '<svg viewBox="0 0 12 11" aria-label="Friendly"><path d="M6 10.4 1.2 5.8A2.9 2.9 0 0 1 6 2.2a2.9 2.9 0 0 1 4.8 3.6z" fill="#E0463C"/></svg>',
   playoff: '<svg viewBox="0 0 12 11" aria-label="Play-off"><path d="M3.2 10.5.4 6.6h1.9V.5h1.8v6.1H6z" fill="#E0463C"/><path d="M8.8.5l2.8 3.9H9.7v6.1H7.9V4.4H6z" fill="#3FBF4A"/></svg>' };
 const FX_MARK = { friendly: ' ♥', playoff: ' ⇅' };
-function fxInit(D) { const F = S.fx; F.data = D; mtInit(F, D.rows, !!D.results); }
+function fxInit(D) { const F = S.fx; F.data = D; mtInit(F, D.rows); }
 async function loadFixtures() {
   if (S.fxLoading) return; S.fxLoading = true;
   const F = S.fx || (S.fx = { div: 0, date: 0 });
@@ -4590,7 +4590,7 @@ const CUP_GCOLS = [['Pos', 'Sort by Position', 2], ['Club', 'Sort by Club Name',
   ['D', 'Sort by Matches Drawn', 2], ['L', 'Sort by Matches Lost', 2], ['F', 'Sort by Goals For ', 2], ['A', 'Sort by Goals Against ', 2], ['GD', 'Sort by Goal Difference', 2], ['Pts', 'Sort by Points', 2]];
 function cupInit(D) {
   const C = S.cup; C.data = D;
-  mtInit(C, D.ko.map((r) => ({ home: { name: r.cols[0], own: r.own[0], shirt: r.homeKit }, away: { name: r.cols[2], own: r.own[1], shirt: r.awayKit }, res: r.cols[1], played: r.played, match: r.match })), !!D.results);
+  mtInit(C, D.ko.map((r) => ({ home: { name: r.cols[0], own: r.own[0], shirt: r.homeKit }, away: { name: r.cols[2], own: r.own[1], shirt: r.awayKit }, res: r.cols[1], played: r.played, match: r.match })));
   C.g = { order: colSort(D.groups.map((r, i) => ({ ...r, i })), 0, true, 2), sort: [0, true], row: null }; // stand: geen regel gekozen (screenshot Kevin)
 }
 async function loadCup(sel) {
