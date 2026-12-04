@@ -12,6 +12,7 @@
 <style>
 /* geen tekst selecteren met muis of lang drukken (wens Kevin 2-12); invoervelden blijven selecteerbaar */
 html,body{user-select:none;-webkit-user-select:none;-ms-user-select:none;-webkit-touch-callout:none}
+img,svg{-webkit-user-drag:none;user-drag:none}
 input,textarea,[contenteditable]{user-select:text;-webkit-user-select:text;-ms-user-select:text}
 :root{
   --turf:#1F4D3A; --turf-2:#173B2C; --chalk:#F3F5F0; --ink:#17201B; --amber:#FFB627; --muted:#6B7A71; --line:#D9DED7; --win:#2E8B57; --loss:#B5403A; --draw:#8A8F86;
@@ -4120,7 +4121,7 @@ const PTD = { d: null };
 function ptField(d, cx, cy) { const r = d.r; return { x: Math.round(100 + Math.max(0, Math.min(1, (cx - r.left) / r.width)) * 400), y: Math.round(4 + Math.max(0, Math.min(1, (cy - r.top) / r.height)) * 300) }; }
 document.addEventListener('pointerdown', (e) => {
   if (S.tab !== 'pitch' || !S.pt || !S.pt.data || S.ptBusy || e.button > 0) return;
-  const pitch = e.target.closest('.pt-pitch'); if (!pitch) return;
+  const pitch = e.target.closest('.pt-pitch'); if (!pitch || PTD.d) return; // tweede vinger tijdens het slepen: negeren
   const dot = e.target.closest('[data-k]');
   PTD.d = { pitch, r: pitch.getBoundingClientRect(), k: dot ? +dot.dataset.k : -1, dot, x0: e.clientX, y0: e.clientY, id: e.pointerId, moved: false };
   e.preventDefault();
@@ -4310,7 +4311,7 @@ async function trainTeamClick(e) {
 const TTD = { d: null };
 document.addEventListener('pointerdown', (e) => {
   if (S.tab !== 'tteam' || !S.tt || !S.tt.data || S.ttBusy || e.button > 0) return;
-  const t = e.target.closest('.tt-t[data-drill]'); if (!t) return;
+  const t = e.target.closest('.tt-t[data-drill]'); if (!t || TTD.d) return; // tweede vinger tijdens het slepen: negeren
   const r = t.getBoundingClientRect(), g = t.cloneNode(true);
   g.classList.add('tt-ghost'); g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
   TTD.d = { t, drill: +t.dataset.drill, id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, ghost: g, over: null };
@@ -4766,6 +4767,7 @@ const TSD = { d: null, tap: null };
 function tsDown(e) {
   if (S.tab !== 'teamsel' || e.button > 0) return;
   const row = e.target.closest('.ts-row[data-p]'); if (!row) return;
+  if (TSD.d) { if (TSD.d.drag) return; tsAbort(); } // tweede vinger tijdens het slepen: negeren (anders bleef het oude spook staan)
   const d = TSD.d = { row, l: row.dataset.l, i: +row.dataset.i, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId, mouse: e.pointerType === 'mouse', drag: false, role: !!e.target.closest('[data-rolecell]') };
   if (!d.mouse) d.timer = setTimeout(() => { if (TSD.d === d && !d.drag) tsStart(d); }, 230);
 }
@@ -4785,6 +4787,18 @@ function tsMove(d) {
     if (d.x < br.left || d.x > br.right || d.y < br.top - 30 || d.y > br.bottom + 30) continue;
     const v = d.y < br.top + 32 ? -1 : d.y > br.bottom - 32 ? 1 : 0; if (v) d.scroll = setInterval(() => { box.scrollTop += v * 10; tsMove(d); }, 30); }
 }
+// sleepactie afbreken zonder iets te doen en wees-spoken opruimen (gemeld door Kevin 4-12: op de iPhone Duo bleef een gesleepte regel soms
+// in beeld staan, ook op andere schermen; iOS brak het gebaar af met pointercancel/touchcancel zonder pointerup of touchend)
+function tsAbort() {
+  const d = TSD.d; TSD.d = null;
+  if (d) { clearTimeout(d.timer); clearInterval(d.scroll); d.ghost?.remove(); d.row.classList.remove('ts-src'); d.over?.classList.remove('ts-over'); }
+  dragSweep();
+}
+function dragSweep() {
+  const keep = [TSD.d?.ghost, TTD.d?.ghost];
+  document.querySelectorAll('.ts-ghost, .tt-ghost').forEach((g) => { if (!keep.includes(g)) g.remove(); });
+  if (!TSD.d) document.querySelectorAll('.ts-src, .ts-over').forEach((x) => x.classList.remove('ts-src', 'ts-over'));
+}
 function tsEnd(e, cancel) {
   const d = TSD.d; if (!d || (e && e.pointerId !== d.id)) return; TSD.d = null; clearTimeout(d.timer); clearInterval(d.scroll);
   if (d.drag) {
@@ -4803,9 +4817,15 @@ document.addEventListener('pointermove', (e) => { const d = TSD.d; if (!d || e.p
   if (!d.drag) { const dx = d.x - d.x0, dy = d.y - d.y0; if (Math.hypot(dx, dy) > 8) { if (d.mouse || Math.abs(dx) > Math.abs(dy)) tsStart(d); else { clearTimeout(d.timer); TSD.d = null; } } return; }
   e.preventDefault(); tsMove(d); });
 document.addEventListener('pointerup', (e) => tsEnd(e, false));
-document.addEventListener('pointercancel', (e) => { const d = TSD.d; if (d && d.drag) return; tsEnd(e, true); });
-document.addEventListener('touchmove', (e) => { if (TSD.d && TSD.d.drag) e.preventDefault(); }, { passive: false });
-document.addEventListener('touchend', () => { const d = TSD.d; if (d && d.drag) tsEnd({ pointerId: d.id }, false); });
+// pointercancel tijdens het slepen: met touch volgt het spook daarna de touch-events (de browser kan pointer-events stoppen terwijl de vinger
+// nog op het scherm ligt); touchend = loslaten, touchcancel = afbreken. Muis/pen: meteen afbreken.
+document.addEventListener('pointercancel', (e) => { const d = TSD.d; if (d && d.drag && e.pointerId === d.id) { if (d.mouse) tsAbort(); else d.touch = true; return; } tsEnd(e, true); });
+document.addEventListener('touchmove', (e) => { const d = TSD.d; if (!d || !d.drag) return; e.preventDefault();
+  if (d.touch && e.touches.length) { const t = e.touches[0]; d.x = t.clientX; d.y = t.clientY; tsMove(d); } }, { passive: false });
+document.addEventListener('touchend', (e) => { const d = TSD.d; if (d && d.drag && !e.touches.length) tsEnd({ pointerId: d.id }, false); });
+document.addEventListener('touchcancel', () => { if (TSD.d) tsAbort(); if (TTD.d) ttUp({ pointerId: TTD.d.id }, true); });
+for (const ev of ['blur', 'pagehide']) window.addEventListener(ev, () => { if (TSD.d) tsAbort(); if (TTD.d) ttUp({ pointerId: TTD.d.id }, true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (TSD.d) tsAbort(); if (TTD.d) ttUp({ pointerId: TTD.d.id }, true); } });
 
 // navigation: history (red Back/Forward), tree, notification icons
 async function gotoScreen(k, fromHist) {
@@ -4813,6 +4833,7 @@ async function gotoScreen(k, fromHist) {
   const fn = GLEAF[k]; if (!fn) { toast('Not available in the web version yet.'); return; }
   if (!fromHist) { S.hist = (S.hist || []).slice(0, (S.hpos ?? -1) + 1); if (S.hist[S.hist.length - 1] !== k) S.hist.push(k); S.hpos = S.hist.length - 1; }
   if (k !== 'ts-league' && k !== 'ts-ha' && k !== 'ts-fix') S.lgDiv = 0; // titelbalk 0x606634+0x160: League en Home & Away kiezen de divisie, Fixtures opent ermee (0x436718)
+  if (TSD.d) tsAbort(); if (TTD.d) ttUp({ pointerId: TTD.d.id }, true);
   S.scr = k; S.open = GSEC[k]; S.sel = null; S.page = null; fn();
   document.querySelector('.sheet')?.remove();
   if (k === 'today') { S.ft = S.ft || { show: { pos: true, pts: true, bal: true, proj: true } }; S.ft.sel = null; S.ft.y = S.ft.m = null; S.ft.data = null; }
@@ -5003,7 +5024,7 @@ function fitPitch() {
 if (NO_CQ) addEventListener('resize', () => requestAnimationFrame(fitPitch));
 addEventListener('resize', () => requestAnimationFrame(() => { if (S.tab === 'pitch') ptFitNames(); }));
 function renderGame() {
-  document.documentElement.lang = 'en'; START.busy = false; clearInterval(S.timer);
+  document.documentElement.lang = 'en'; START.busy = false; clearInterval(S.timer); dragSweep();
   if (!S.scr) { S.scr = 'today'; S.tab = 'today'; S.open = 'today'; S.hist = ['today']; S.hpos = 0; }
   const old = { mail: viewMail, squad: viewSquad, table: viewComp, menu: viewMenu }[S.tab];
   const body = old ? `<div class="gf-old" lang="nl">${old()}</div>` : S.tab === 'teamsel' ? viewTeamSel() : S.tab === 'pitch' ? viewPitch() : S.tab === 'tteam' ? viewTrainTeam() : S.tab === 'tind' ? viewTrainInd() : S.tab === 'league' ? viewLeague() : S.tab === 'fix' ? viewFixtures() : S.tab === 'cup' ? viewCup() : viewToday();
