@@ -879,6 +879,7 @@ div.lg.cup{display:flex;flex-direction:column}.cup>.ts-top{align-self:stretch}
 .op-tg{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .op-tg:hover{background:rgba(31,77,58,.06)}
 .msg-ft.sv-ft{justify-content:flex-end}
+.sv-ft .btn.sv-io{background:#2f6f52}
 .hlp-back{z-index:65}
 .ci.pd{width:min(1000px,100%);height:min(720px,100%)}
 .pd-hd{flex-wrap:nowrap}.pd-hd h2{margin:0 .3em;min-width:0;flex:1}
@@ -5196,6 +5197,39 @@ const saveLine = (x) => `${esc(x.meta.club)} · ${fmtDate(x.meta.date)} · opges
 // Left: Filename (save only), list Date | Filename (newest first; the first is chosen), Delete. Right: details of the chosen save. OK / Cancel.
 const fmtUpd = (t, f) => { const d = new Date(t), p = [String(d.getDate()).padStart(2, '0'), String(d.getMonth() + 1).padStart(2, '0'), String(d.getFullYear() % 100).padStart(2, '0')]; return (f === 1 ? [p[1], p[0], p[2]] : f === 2 ? [p[2], p[1], p[0]] : p).join('/'); };
 const saveName = (x) => x.meta.name || x.meta.club;
+// Export / Import van bewaarde spellen (web-aanvulling, wens Kevin 4-12; niet in het origineel).
+// Bestand .um2000: "UM2000SAVE1\n" (12 bytes), u32 lengte kop, kop = JSON {format, version, saves: [{name, meta, size}]}, daarna de gegevens achter elkaar.
+// De gegevens zijn precies wat de browseropslag bewaart (gzip van de spelstand), dus een geëxporteerd spel laadt op elk toestel met dezelfde spelbestanden.
+const SAVE_MAGIC = 'UM2000SAVE1\n';
+function saveFileBlob(list) {
+  const head = new TextEncoder().encode(JSON.stringify({ format: 'UEFA Manager 2000 web save', version: 1,
+    saves: list.map((x) => ({ name: saveName(x), meta: x.meta, size: x.data.byteLength })) }));
+  const len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, head.length, true);
+  return new Blob([new TextEncoder().encode(SAVE_MAGIC), len, head, ...list.map((x) => new Uint8Array(x.data))], { type: 'application/octet-stream' });
+}
+function parseSaveFile(buf) {
+  const u = new Uint8Array(buf), bad = () => { throw new Error('This is not a UEFA Manager 2000 save file.'); };
+  if (u.length < 16 || new TextDecoder().decode(u.subarray(0, 12)) !== SAVE_MAGIC) bad();
+  const hl = new DataView(u.buffer, u.byteOffset + 12, 4).getUint32(0, true); if (16 + hl > u.length) bad();
+  let head; try { head = JSON.parse(new TextDecoder().decode(u.subarray(16, 16 + hl))); } catch (e) { bad(); }
+  if (!head || head.version !== 1 || !Array.isArray(head.saves)) bad();
+  let o = 16 + hl; const out = [];
+  for (const x of head.saves) { if (!x || !x.meta || !(x.size > 0) || o + x.size > u.length) bad(); out.push({ name: x.name || x.meta.club, meta: x.meta, data: u.slice(o, o + x.size) }); o += x.size; }
+  if (!out.length) bad();
+  return out;
+}
+// Delen (iPhone/iPad: deelblad met "Bewaar in Bestanden", AirDrop, mail) of downloaden (computer). Direct in de klik aanroepen: iOS eist een gebruikersactie.
+function exportSaveFile(list) {
+  const x = list[0], nm = (list.length === 1 ? `${saveName(x)} ${x.meta.date ? x.meta.date.map((n, i) => String(i === 2 ? n % 100 : n).padStart(2, '0')).join('-') : ''}` : 'UEFA Manager 2000 saves')
+    .replace(/[\\/:*?"<>|]+/g, '_').trim() + '.um2000';
+  const blob = saveFileBlob(list), touch = matchMedia('(pointer:coarse)').matches;
+  let file = null; try { file = new File([blob], nm, { type: 'application/octet-stream' }); } catch (e) { /* oude browser */ }
+  if (touch && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    return navigator.share({ files: [file], title: nm }).catch((e) => { if (e && e.name !== 'AbortError') toast('Exporting failed: ' + (e.message || e)); });
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = nm; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000); toast(`Exported: ${nm}`);
+}
 async function saveLoadPopup(mode, onCancel) {
   const load = mode === 'load';
   let saves = [];
@@ -5226,7 +5260,7 @@ async function saveLoadPopup(mode, onCancel) {
           <div class="ci-f"><span class="k">Bank</span><b>${esc(v(m.bank))}</b></div>
           <div class="ci-f"><span class="k">Date</span><div class="sv-3 two"><span><i>Game</i><b>${esc(m.gameDate || (m.date ? `${String(m.date[0]).padStart(2, '0')}/${String(m.date[1]).padStart(2, '0')}/${String(m.date[2] % 100).padStart(2, '0')}` : '—'))}</b></span><span><i>Updated</i><b>${fmtUpd(m.saved, f)}</b></span></div></div>` : ''}</div>
       </div>
-      <footer class="mf-ft msg-ft sv-ft"><button class="btn red" data-del ${sel ? '' : 'disabled'}>Delete</button><span style="flex:1"></span>${RED_OK(`data-ok ${load && !sel ? 'disabled' : ''}`)}${RED_X()}</footer>`;
+      <footer class="mf-ft msg-ft sv-ft"><button class="btn red" data-del ${sel ? '' : 'disabled'}>Delete</button><button class="btn sv-io" data-exp title="Export the chosen saved game to a file" ${sel ? '' : 'disabled'}>Export</button><button class="btn sv-io" data-imp title="Import saved games from a file">Import</button><span style="flex:1"></span>${RED_OK(`data-ok ${load && !sel ? 'disabled' : ''}`)}${RED_X()}</footer>`;
     const inp = back.querySelector('#sv-name'); if (inp) inp.oninput = () => { name = inp.value; };
     // single click highlights; a second tap on the same row within 450 ms = OK on that save (help 090/105: "double-click it in the list box").
     // Done by hand: draw() replaces the rows, so the browser's own dblclick would not fire (and touch has none).
@@ -5242,6 +5276,22 @@ async function saveLoadPopup(mode, onCancel) {
       await dbDel('saves', sel.key); if (S.saveKey === sel.key) S.saveKey = null;
       saves = saves.filter((x) => x !== sel); sel = saves[0] || null; name = sel ? saveName(sel) : name; draw();
     };
+    back.querySelector('[data-exp]').onclick = () => { if (sel) exportSaveFile([sel]); };
+    back.querySelector('[data-imp]').onclick = () => { const f = document.createElement('input'); f.type = 'file'; f.hidden = true; back.append(f);
+      f.onchange = async () => { const file = f.files && f.files[0]; f.remove(); if (!file) return;
+        let list; try { list = parseSaveFile(await file.arrayBuffer()); } catch (e) { return toast(e.message || String(e)); }
+        let last = null, n = 0;
+        for (const [i, x] of list.entries()) {
+          const same = saves.find((y) => saveName(y).toLowerCase() === x.name.toLowerCase());
+          if (same && !(await confirm(`"${x.name}": Are you sure you want to overwrite this file ?`))) continue;
+          const k = same ? same.key : `save-${Date.now()}-${i}`, rec = { key: k, meta: { ...x.meta, name: x.name }, data: x.data };
+          try { await dbPut('saves', k, rec); } catch (e) { return toast('Importing is not possible in this browser: storage is not available.'); }
+          saves = saves.filter((y) => y.key !== k).concat(rec); last = rec; n++;
+        }
+        saves.sort((a, b) => b.meta.saved - a.meta.saved);
+        if (last) { sel = last; name = saveName(last); toast(n === 1 ? `Imported: ${saveName(last)}` : `Imported: ${n} saved games`); }
+        draw(); };
+      f.click(); };
     back.querySelector('[data-ok]').onclick = async () => {
       if (load) { if (!sel) return; close(true); return loadSave(sel); }
       const nm = (name || '').trim(); if (!nm) return;
@@ -5304,7 +5354,7 @@ function frame(main, opts = {}) {
         ${item('st-career', 'Start Career', 'Start Management Career (not available in the web version yet)', false)}
         ${item('st-game', 'Start Game', 'Start a normal game', ready, ready && (v === 'name' || v === 'club'))}
         ${item('st-scen', 'Play Scenario', 'Play Scenario Game (not available in the web version yet)', false)}
-        ${item('st-load', 'Load Game', 'Load Game', ready && sv.length, v === 'load')}
+        ${item('st-load', 'Load Game', 'Load Game', ready, v === 'load')}
         ${item('st-last', 'Load Last Saved Game', 'Load last saved game', ready && sv.length)}
         ${item('st-cred', 'Credits', 'Credits', !START.busy, v === 'credits')}
       </nav>
