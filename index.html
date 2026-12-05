@@ -5366,7 +5366,8 @@ function notchSide() {
   h.classList.toggle('notch-l', o === 90); h.classList.toggle('notch-r', o === -90);
 }
 // iPhone Duo (5-12, Kevin): binnenscherm liggend 890x626; gewone iPhones zijn liggend hooguit ± 440 px hoog. Het iOS-balkje onderin verdwijnt op de Duo vanzelf.
-function duoCheck() { document.documentElement.classList.toggle('duo', /iPhone/.test(navigator.userAgent) && Math.min(screen.width, screen.height) >= 560); }
+function duoCheck() { const short = Math.max(Math.min(screen.width, screen.height), Math.min(innerWidth, innerHeight)); // screen kan op een vouwtoestel het buitenscherm zijn; daarom ook het venster
+  document.documentElement.classList.toggle('duo', /iPhone/.test(navigator.userAgent) && short >= 560); }
 duoCheck(); addEventListener('resize', duoCheck);
 notchSide(); addEventListener('orientationchange', notchSide); addEventListener('resize', notchSide);
 // Vangnet iOS-webapp (4-12): na draaien of terugkomen uit multitasking kan de pagina verschoven blijven staan; terug naar boven.

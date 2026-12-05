@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>UEFA Manager 2000 - device check</title>
+<style>
+html,body{margin:0;height:100%;font:15px/1.4 system-ui,-apple-system,sans-serif;background:#F3F5F0;color:#17201B}
+#probe{position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#fill{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;border:3px solid #B5403A;box-sizing:border-box;pointer-events:none}
+main{padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 16px calc(env(safe-area-inset-left,0px) + 16px)}
+h1{font-size:17px;margin:0 0 8px;color:#1F4D3A}
+table{border-collapse:collapse;background:#fff}td{border:1px solid #D9DED7;padding:3px 8px;vertical-align:top}td:first-child{color:#6B7A71;white-space:nowrap}
+</style></head><body>
+<div id="probe"></div><div id="fill"></div>
+<main><h1>Device check (send a screenshot of this page to Claude)</h1><table id="t"></table></main>
+<script>
+function show() {
+  const p = getComputedStyle(document.getElementById('probe')), f = document.getElementById('fill').getBoundingClientRect();
+  const vv = window.visualViewport;
+  const rows = [
+    ['userAgent', navigator.userAgent],
+    ['platform / touch points', navigator.platform + ' / ' + navigator.maxTouchPoints],
+    ['screen (w x h)', screen.width + ' x ' + screen.height],
+    ['window inner (w x h)', innerWidth + ' x ' + innerHeight],
+    ['visualViewport (w x h)', vv ? Math.round(vv.width) + ' x ' + Math.round(vv.height) : '-'],
+    ['100dvh box height', Math.round(f.height)],
+    ['safe-area top / right / bottom / left', [p.paddingTop, p.paddingRight, p.paddingBottom, p.paddingLeft].join(' / ')],
+    ['devicePixelRatio', devicePixelRatio],
+    ['orientation', (screen.orientation && screen.orientation.type) || window.orientation],
+    ['standalone (home screen app)', String(navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)],
+  ];
+  document.getElementById('t').innerHTML = rows.map(([a, b]) => '<tr><td>' + a + '</td><td>' + String(b).replace(/</g, '&lt;') + '</td></tr>').join('');
+}
+show(); addEventListener('resize', show); addEventListener('orientationchange', () => setTimeout(show, 300));
+</script></body></html>
