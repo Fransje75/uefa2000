@@ -29,6 +29,9 @@ function show() {
     ['safe-area top / right / bottom / left', [p.paddingTop, p.paddingRight, p.paddingBottom, p.paddingLeft].join(' / ')],
     ['devicePixelRatio', devicePixelRatio],
     ['orientation', (screen.orientation && screen.orientation.type) || window.orientation],
+    ['documentElement client (w x h)', document.documentElement.clientWidth + ' x ' + document.documentElement.clientHeight],
+    ['iPhone Duo herkend (zelfde regel als de app)', (() => { const de = document.documentElement, short = Math.max(Math.min(screen.width, screen.height), Math.min(innerWidth, innerHeight), Math.min(de.clientWidth, de.clientHeight), vv ? Math.min(vv.width, vv.height) : 0);
+      let m = ''; try { m = localStorage.getItem('um2000.duo') || '-'; } catch (e) { m = 'geen opslag'; } return (/iPhone/.test(navigator.userAgent) && short >= 560 ? 'ja' : 'nee') + ' (korte kant ' + Math.round(short) + ', onthouden: ' + m + ')'; })()],
     ['standalone (home screen app)', String(navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)],
   ];
   document.getElementById('t').innerHTML = rows.map(([a, b]) => '<tr><td>' + a + '</td><td>' + String(b).replace(/</g, '&lt;') + '</td></tr>').join('');

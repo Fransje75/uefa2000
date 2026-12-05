@@ -783,7 +783,7 @@ div.mk{display:flex;flex-direction:column;gap:1vh;padding:1.2vh;height:100%;box-
 .mk .ts-h [aria-sort=ascending],.mk .ts-h [aria-sort=descending]{color:var(--turf);overflow:visible;text-overflow:clip}
 .mk .ts-h [aria-sort=ascending]::after{content:"\25B2";font-size:.7em;margin-left:.15em}.mk .ts-h [aria-sort=descending]::after{content:"\25BC";font-size:.7em;margin-left:.15em}
 .mk .ts-h .ts-n{text-align:right}
-.mk-empty{padding:.5em .8em;color:var(--muted);font-size:.85em}
+.mk .mk-blank{cursor:default;min-height:var(--tsrow);height:var(--tsrow)}
 @media (max-height:500px){.mk{--tsrow:20px;--mkdt:4.85em}div.mk{gap:4px;padding:5px}.mk .ts-sel select{min-height:26px;padding:.15em .5em}.mk .ts-sec h3{padding:.2em .6em}
   .mk .ts-row{grid-template-columns:var(--mkdt) minmax(7em,1.5fr) minmax(5.5em,1fr) 1.6em 2.1em 2.1em 2.5em 4em 6.2em;width:max(100%,39.8em)}
   .mk .mk-ln .ts-row{grid-template-columns:var(--mkdt) minmax(7em,1.5fr) minmax(5.5em,1fr) 1.6em 2.1em 2.1em 2.5em 4em;width:max(100%,33em)}
@@ -4811,7 +4811,8 @@ function mkTable(k) {
     return `<div class="ts-row${r.green ? ' own' : ''}${L.row === ri ? ' sel' : ''}" role="row" data-mkr="${k}:${ri}"><span class="mk-dt num">${esc(c[0])}</span><span class="ts-nm"><span>${esc(c[1])}</span>${r.foreign ? flagHTML(r.nat) : ''}</span>`
       + `<span class="mk-cl">${esc(c[2])}</span><span class="ts-c"><span class="ci-pos p${r.pos}${vbc(POSL[r.pos])}" title="${['Goalkeeper', 'Defender', 'Midfielder', 'Attacker'][r.pos]}">${glyHTML(POSL[r.pos], r.pos)}</span></span>`
       + c.slice(4).map((v, j) => cols[j + 4][3] ? rtgHTML(v, 'ts-n') : `<span class="ts-n num">${esc(v)}</span>`).join('') + '</div>'; }).join('');
-  return `${head}${body}`;
+  // lege shortlist: één lege regel (wens Kevin 5-12), zoals een leeg lijstvak in het origineel
+  return `${head}${body || (k === 'sl' ? '<div class="ts-row mk-blank" aria-hidden="true"></div>' : '')}`;
 }
 function viewMarket() {
   const P = S.mk; if (!P || !P.data) return '<div class="ft-wait">Loading…</div>';
@@ -5491,9 +5492,20 @@ function notchSide() {
   h.classList.toggle('notch-l', o === 90); h.classList.toggle('notch-r', o === -90);
 }
 // iPhone Duo (5-12, Kevin): binnenscherm liggend 890x626; gewone iPhones zijn liggend hooguit ± 440 px hoog. Het iOS-balkje onderin verdwijnt op de Duo vanzelf.
-function duoCheck() { const short = Math.max(Math.min(screen.width, screen.height), Math.min(innerWidth, innerHeight)); // screen kan op een vouwtoestel het buitenscherm zijn; daarom ook het venster
-  document.documentElement.classList.toggle('duo', /iPhone/.test(navigator.userAgent) && short >= 560); }
-duoCheck(); addEventListener('resize', duoCheck);
+// 5-12 avond (Kevin: de marge onderin was terug): bij het opstarten van een beginschermapp kunnen de maten van iOS even niet kloppen en komt er
+// niet altijd een resize achteraan. Daarom alle bronnen (scherm, venster, documentvak, visualViewport), opnieuw kijken bij pageshow, terugkomen,
+// draaien en na 0,4 / 1,5 / 4 s, en eenmaal herkend onthouden op dit toestel (localStorage um2000.duo; alleen iPhones, gewone iPhones komen nooit aan 560).
+function duoCheck() {
+  const ip = /iPhone/.test(navigator.userAgent), vv = window.visualViewport, de = document.documentElement;
+  const short = Math.max(Math.min(screen.width, screen.height), Math.min(innerWidth, innerHeight), Math.min(de.clientWidth, de.clientHeight), vv ? Math.min(vv.width, vv.height) : 0);
+  let duo = ip && short >= 560;
+  try { if (duo) localStorage.setItem('um2000.duo', '1'); else if (ip && localStorage.getItem('um2000.duo') === '1') duo = true; } catch (e) { /* geen opslag */ }
+  de.classList.toggle('duo', duo);
+}
+duoCheck(); for (const ev of ['resize', 'orientationchange', 'pageshow']) addEventListener(ev, duoCheck);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) duoCheck(); });
+if (window.visualViewport) visualViewport.addEventListener('resize', duoCheck);
+for (const t of [400, 1500, 4000]) setTimeout(duoCheck, t);
 notchSide(); addEventListener('orientationchange', notchSide); addEventListener('resize', notchSide);
 // Vangnet iOS-webapp (4-12): na draaien of terugkomen uit multitasking kan de pagina verschoven blijven staan; terug naar boven.
 // Alleen als de pagina zelf niet hoort te scrollen (het kader .gf en het startscherm .fr zijn precies schermvullend).
