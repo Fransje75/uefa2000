@@ -787,22 +787,16 @@ div.lg.cup{display:flex;flex-direction:column}.cup>.ts-top{align-self:stretch}
 
 /* Manager Factfile */
 .ci.mf{display:flex;flex-direction:column}
-.mf-gen{display:grid;grid-template-columns:1fr 1fr;gap:.4em 1.6em}
-.mf-col{display:grid;gap:.55em;align-content:start}
-.mf-col .ci-f{display:grid;grid-template-columns:minmax(7em,auto) 1fr;align-items:center;gap:.6em}
-.mf-col .ci-f b{display:flex;align-items:center;gap:.5em}
-.mf-col select{font:inherit;padding:.35em .5em;border-radius:.45em;border:1.5px solid var(--line);background:#fff;min-height:max(2em,32px)}
-.mf-t{display:grid;font-size:.92em;border:1px solid var(--line);border-radius:.5em;overflow:hidden}
-.mf-r{display:grid;gap:.5em;padding:.3em .6em;border-top:1px solid var(--line)}
-.mf-h{background:#EEF2EC;font-weight:600;border-top:0}.mf-h span{font-size:.85em}
+.ci.mf{width:min(1000px,100%)}
+.mf-b .mf-sec{flex:1 1 0}.mf-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 .4em}
+.pd-f.mf-f{grid-template-columns:max-content minmax(0,1fr)}
+.mf-f select{font:inherit;font-weight:600;padding:.2em .45em;border-radius:.35em;border:1.5px solid var(--line);background:#fff;min-height:max(1.9em,30px);min-width:0;width:100%}
+.mf-lg .pd-tr{grid-template-columns:6.6em minmax(5em,1fr) repeat(8,minmax(0,3.2em));grid-auto-flow:row}.mf-lg .pd-tr span:nth-child(n+3){text-align:center}
+.mf-cp .pd-tr{grid-template-columns:6.6em minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);grid-auto-flow:row}
+.mf-ft2{justify-content:flex-end;gap:.5em}
 .gsheet{z-index:60}
-.mf-t.lg .mf-r{grid-template-columns:6.5em 1fr repeat(8,2.6em)}
-.mf-t.lg .mf-r span:nth-child(n+3){text-align:right}
-.mf-t.cp .mf-r{grid-template-columns:6.5em 1fr 1.4fr 1fr}
-.mf-none{color:var(--muted)}
 .mf-ft{display:flex;justify-content:flex-end;gap:.6em;padding:.6em 1em;border-top:1px solid var(--line)}
 .mf-help{margin-left:auto}
-@media (max-width:640px){.mf-gen{grid-template-columns:1fr}}
 
 /* Save Game / Load Game */
 .ci.sv{height:min(600px,100%)}
@@ -3542,28 +3536,33 @@ async function managerFactfile(club) {
   const key = (e) => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', key);
   back.addEventListener('click', (e) => { if (e.target === back) close(); });
-  const f = (k, v, extra = '') => `<div class="ci-f"><span class="k">${esc(k)}</span><b>${esc(v)}${extra}</b></div>`;
-  const sel = (id, label, items, v, cls = '') => `<div class="ci-f ${cls}"><label class="k" for="${id}">${esc(label)}</label><select id="${id}">${items.map((t, i) => `<option value="${i}" ${i === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
-  const table = (title, head, rows, cls) => `<section class="ci-sec"><h3>${esc(title)}</h3><div class="mf-t ${cls}" role="table"><div class="mf-r mf-h" role="row">${head.map((x) => `<span>${esc(x)}</span>`).join('')}</div>
-    ${rows.length ? rows.map((r) => `<div class="mf-r" role="row">${r.map((x) => `<span>${esc(String(x).trim())}</span>`).join('')}</div>`).join('') : '<div class="mf-r mf-none">—</div>'}</div></section>`;
+  // standaardopmaak van de popups (5-12, opmerking Kevin): witte vakken met groene balk (md-sec), grijze waardevakjes (pd-f), tabellen pd-t,
+  // rood vinkje / rode X. Balktitels uit het origineel: tooltips van de tabbladen (ControlScript 0x260 "Manager General", 0x261 "Manager
+  // Style") en teksttabel 0xd8 (League History, Cup History).
+  const v = (x) => esc(x == null ? '' : String(x).trim());
+  const fv = (k, val, extra = '') => `<span class="k">${esc(k)}</span><b>${extra}${v(val)}</b>`;
+  const sel = (id, label, items, val) => `<label class="k" for="${id}">${esc(label)}</label><select id="${id}">${items.map((t, i) => `<option value="${i}" ${i === val ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  const sec = (title, inner, cls = '') => `<section class="md-sec pd-sec ${cls}"><h3>${esc(title)}</h3>${inner}</section>`;
+  const tbl = (cls, head, rows, minRows = 4) => `<div class="pd-t ${cls}" role="table"><div class="pd-tr pd-th">${head.map((x) => `<span>${esc(x)}</span>`).join('')}</div>${rows.map((r) => `<div class="pd-tr">${r.map((x) => `<span>${v(x)}</span>`).join('')}</div>`).join('')}${'<div class="pd-tr pd-empty"></div>'.repeat(Math.max(0, minRows - rows.length))}</div>`;
   const STY = [['mf-s1', 'Team Selection', 'team', 1], ['mf-s2', 'Training', 'training', 2], ['mf-s3', 'Squad Numbers', 'auto', 3], ['mf-s4', 'Sponsorship & Advertising', 'auto', 4], ['mf-s5', 'Ground Hoardings', 'auto', 5], ['mf-s6', 'Ticket Prices', 'shop', 6], ['mf-s7', 'Merchandise & Catering', 'shop', 7]];
   const draw = () => {
     const tabs = [['general', 'General'], ['career', 'Career']].concat(Sx ? [['style', 'Style']] : []);
     let body = '';
-    if (tab === 'general') body = `<div class="mf-gen"><div class="mf-col">${f('D.O.B', G.dob)}${f('Age', G.age)}${f('Nationality', G.natName, flagHTML(G.nat))}${f('Rating', G.rating)}${f('Salary', G.salary)}
+    if (tab === 'general') body = sec('Manager General', `<div class="mf-2"><div class="pd-f mf-f">${fv('D.O.B', G.dob)}${fv('Age', G.age)}${fv('Nationality', G.natName, flagHTML(G.nat))}${fv('Rating', G.rating)}${fv('Salary', G.salary)}
         ${sel('mf-form', 'Match Formation', G.formations, 0)}</div>
-      <div class="mf-col">${f('Championship / Promotion', G.champ)}${f('Domestic', G.domestic)}${f('European', G.european)}${sel('mf-mstyle', 'Match Style', G.styles, 0)}</div></div>`;
-    else if (tab === 'career') body = table(F.headers[0] || 'League History', ['Season', 'Club', 'Pos', 'P', 'W', 'D', 'L', 'F', 'A', 'Pts'], F.career.league, 'lg') + table(F.headers[1] || 'Cup History', ['Season', 'Club', 'Name', 'Round'], F.career.cup, 'cp');
+      <div class="pd-f mf-f">${fv('Championship / Promotion', G.champ)}${fv('Domestic', G.domestic)}${fv('European', G.european)}${sel('mf-mstyle', 'Match Style', G.styles, 0)}</div></div>`, 'mf-sec');
+    else if (tab === 'career') body = sec(F.headers[0] || 'League History', tbl('mf-lg', ['Season', 'Club', 'Pos', 'P', 'W', 'D', 'L', 'F', 'A', 'Pts'], F.career.league), 'mf-sec')
+      + sec(F.headers[1] || 'Cup History', tbl('mf-cp', ['Season', 'Club', 'Name', 'Round'], F.career.cup), 'mf-sec');
     else { if (!disp) applyOverall(stored[0]); const T = Sx.tables;
-      body = `<div class="mf-gen"><div class="mf-col">${sel('mf-s0', 'Overall Style', T.overall, stored[0])}${STY.slice(0, 3).map(([id, l, t, k]) => sel(id, l, T[t], disp[k])).join('')}</div>
-        <div class="mf-col">${STY.slice(3).map(([id, l, t, k]) => sel(id, l, T[t], disp[k])).join('')}</div></div>`; }
+      body = sec('Manager Style', `<div class="mf-2"><div class="pd-f mf-f">${sel('mf-s0', 'Overall Style', T.overall, stored[0])}${STY.slice(0, 3).map(([id, l, t, k]) => sel(id, l, T[t], disp[k])).join('')}</div>
+        <div class="pd-f mf-f">${STY.slice(3).map(([id, l, t, k]) => sel(id, l, T[t], disp[k])).join('')}</div></div>`, 'mf-sec'); }
     back.firstChild.innerHTML = `<header class="ci-hd">
         <button class="ci-nav" aria-label="Previous manager" disabled>◀</button><button class="ci-nav" aria-label="Next manager" disabled>▶</button>
         <h2><span>${esc(G.name)}</span></h2>
         <div class="ci-tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
         <button class="ci-nav mf-help" data-help aria-label="Help">?</button></header>
-      <div class="ci-body">${body}</div>
-      <footer class="mf-ft"><button class="btn" data-ok>OK</button><button class="btn alt" data-x>Cancel</button></footer>`;
+      <div class="ci-body pd-b mf-b">${body}</div>
+      <footer class="mf-ft pd-ft2 mf-ft2">${RED_OK()}${RED_X()}</footer>`;
     back.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; draw(); });
     back.querySelector('[data-x]').onclick = close;
     back.querySelector('[data-help]').onclick = () => { const n = { general: 172, career: 178, style: 173 }[tab]; helpSheet(n); };
