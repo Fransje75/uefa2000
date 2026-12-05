@@ -764,11 +764,11 @@ div.mk{display:flex;flex-direction:column;gap:1vh;padding:1.2vh;height:100%;box-
 .mk-sec.mk-sl{flex:0 0 auto;max-height:38%}
 .mk-sec h3{display:flex;align-items:center;gap:.6em}
 .mk-body{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
-.mk{--tsrow:clamp(22px,3.7vh,28px);--mkdt:4.9em}
+.mk{--tsrow:clamp(22px,3.7vh,28px);--mkdt:4.85em}
 .mk .ts-row{cursor:pointer;touch-action:pan-x pan-y;overflow:visible;padding-left:.5em;
-  grid-template-columns:var(--mkdt) minmax(9em,1.5fr) minmax(7em,1fr) 1.7em 2.4em 2.4em 2.8em 4.4em 6.6em;width:max(100%,calc(43em + 1em))}
-.mk .mk-ln .ts-row{grid-template-columns:var(--mkdt) minmax(9em,1.5fr) minmax(7em,1fr) 1.7em 2.4em 2.4em 2.8em 4.4em;width:max(100%,calc(36em + 1em))}
-.mk .mk-sl .ts-row{grid-template-columns:var(--mkdt) minmax(9em,1.5fr) minmax(7em,1fr) 1.7em 2.4em 2.4em 2.8em 6.6em;width:max(100%,calc(38em + 1em))}
+  grid-template-columns:var(--mkdt) minmax(7em,1.5fr) minmax(5.5em,1fr) 1.7em 2.2em 2.2em 2.6em 4.1em 6.2em;width:max(100%,40.8em)}
+.mk .mk-ln .ts-row{grid-template-columns:var(--mkdt) minmax(7em,1.5fr) minmax(5.5em,1fr) 1.7em 2.2em 2.2em 2.6em 4.1em;width:max(100%,34em)}
+.mk .mk-sl .ts-row{grid-template-columns:var(--mkdt) minmax(7em,1.5fr) minmax(5.5em,1fr) 1.7em 2.2em 2.2em 2.6em 6.2em;width:max(100%,36.8em)}
 .mk .ts-h{position:sticky;top:0;z-index:3}
 .mk .mk-dt{position:sticky;left:0;z-index:1;background:inherit;align-self:stretch;display:flex;align-items:center;margin-left:-.5em;padding-left:.5em;white-space:nowrap}
 .mk .ts-nm{position:sticky;left:calc(var(--mkdt) + .3em);z-index:1;background:inherit;align-self:stretch;display:flex;align-items:center;margin-right:-.4em;padding-right:.4em}
@@ -776,16 +776,18 @@ div.mk{display:flex;flex-direction:column;gap:1vh;padding:1.2vh;height:100%;box-
 .mk .ts-row .flag{margin-left:auto;height:.95em;width:auto;flex:none}
 .mk-cl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mk .ts-n{text-align:right;white-space:pre}
+.mk .ts-row:not(.ts-h)>.ts-n,.mk .mk-cl{overflow:hidden;text-overflow:clip}  /* niets rechts buiten de rij (Safari, wat bredere cijfers: anders een stukje horizontaal scrollen, Kevin 5-12) */
+.mk .ts-row{padding-right:.3em;box-sizing:border-box}
 .mk .ts-row.own{color:#1E8E3E;font-weight:600}.mk .ts-row.own.sel{color:#FFD54A}
 .mk .ts-h [data-mks]{cursor:pointer}
 .mk .ts-h [aria-sort=ascending],.mk .ts-h [aria-sort=descending]{color:var(--turf);overflow:visible;text-overflow:clip}
 .mk .ts-h [aria-sort=ascending]::after{content:"\25B2";font-size:.7em;margin-left:.15em}.mk .ts-h [aria-sort=descending]::after{content:"\25BC";font-size:.7em;margin-left:.15em}
 .mk .ts-h .ts-n{text-align:right}
 .mk-empty{padding:.5em .8em;color:var(--muted);font-size:.85em}
-@media (max-height:500px){.mk{--tsrow:20px;--mkdt:4.9em}div.mk{gap:4px;padding:5px}.mk .ts-sel select{min-height:26px;padding:.15em .5em}.mk .ts-sec h3{padding:.2em .6em}
-  .mk .ts-row{grid-template-columns:var(--mkdt) minmax(8em,1.5fr) minmax(6.5em,1fr) 1.6em 2.2em 2.2em 2.6em 4.1em 6em;width:max(100%,calc(40em + 1em))}
-  .mk .mk-ln .ts-row{grid-template-columns:var(--mkdt) minmax(8em,1.5fr) minmax(6.5em,1fr) 1.6em 2.2em 2.2em 2.6em 4.1em;width:max(100%,calc(34em + 1em))}
-  .mk .mk-sl .ts-row{grid-template-columns:var(--mkdt) minmax(8em,1.5fr) minmax(6.5em,1fr) 1.6em 2.2em 2.2em 2.6em 6em;width:max(100%,calc(36em + 1em))}}
+@media (max-height:500px){.mk{--tsrow:20px;--mkdt:4.85em}div.mk{gap:4px;padding:5px}.mk .ts-sel select{min-height:26px;padding:.15em .5em}.mk .ts-sec h3{padding:.2em .6em}
+  .mk .ts-row{grid-template-columns:var(--mkdt) minmax(7em,1.5fr) minmax(5.5em,1fr) 1.6em 2.1em 2.1em 2.5em 4em 6.2em;width:max(100%,39.8em)}
+  .mk .mk-ln .ts-row{grid-template-columns:var(--mkdt) minmax(7em,1.5fr) minmax(5.5em,1fr) 1.6em 2.1em 2.1em 2.5em 4em;width:max(100%,33em)}
+  .mk .mk-sl .ts-row{grid-template-columns:var(--mkdt) minmax(7em,1.5fr) minmax(5.5em,1fr) 1.6em 2.1em 2.1em 2.5em 6.2em;width:max(100%,35.8em)}}
 .it .ts-row{cursor:pointer;touch-action:pan-x pan-y}
 .it .ts-row{grid-template-columns:5px 1.3em minmax(9em,1fr) 1.7em 2.6em 2.1em repeat(10,2.15em)}
 /* wensen Kevin 2-12: No. smal en vooraan, de lijst scrolt ook horizontaal (XS) met de naam vast links, de kolomkoppen blijven staan */
