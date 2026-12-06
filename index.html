@@ -4811,7 +4811,8 @@ function playersClick(e) {
   if (act === 'club') openClubGen(row.cid, 0, false);
   else if (typeof act === 'number') generalMatches(row.cid, 0, act, row.pid, D.flags & 0xff);
   else if (row.unknown) uefaMsg(D.noData, 'ok'); // 0x4bf510(1, 0x42) = [0x5f][0x42]
-  else playerDetails(row.id, P.order.map((i) => D.rows[i].id), 'status', () => { S.pl.data = null; loadPlayers(); });
+  // na Player Details vult het origineel de lijst niet opnieuw (0x4551a0 reageert alleen op Pop Listfilter): sortering, regel en scrollpositie blijven (opmerking Kevin 6-12)
+  else playerDetails(row.id, P.order.map((i) => D.rows[i].id), 'status');
   return true;
 }
 document.addEventListener('change', (e) => {
