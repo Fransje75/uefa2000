@@ -807,38 +807,41 @@ div.mk{display:flex;flex-direction:column;gap:1vh;padding:1.2vh;height:100%;box-
 /* Transfers > Scout (scherm 0x14): titelbalk Name / View Mode; Query = zoekvelden (links keuzelijsten en Age/Value, rechts negen schuiven met
    twee handvatten, keuze Kevin 7-12) met daaronder de lijst en Research/Recall, Cost, Duration, Results; Results = alleen de lijst.
    Lage schermen (keuze Kevin 7-12): zoekvelden links in een eigen scrollkolom, lijst rechts. */
-.mk.sc .ts-row{grid-template-columns:minmax(8em,1.4fr) minmax(6em,1fr) 1.7em 2.2em 2.6em 6.2em 1.9em;width:max(100%,31em)}
-.mk.sc.sc-res .ts-row{grid-template-columns:minmax(8em,1.4fr) minmax(6em,1fr) 1.7em 2.2em 2.6em 6.2em;width:max(100%,29em)}
+.mk.sc .ts-row{grid-template-columns:minmax(8em,1.4fr) minmax(6em,1fr) 1.7em 2.2em 3.6em 6.2em 1.9em;width:max(100%,32em)}
+.sc-rt{display:flex;justify-content:flex-end;align-items:center;align-self:stretch;overflow:visible!important}.sc-rt .rtgb{flex:none;width:2.6em;font-size:.88em;margin:.2em 0}
+.mk.sc.sc-res .ts-row{grid-template-columns:minmax(8em,1.4fr) minmax(6em,1fr) 1.7em 2.2em 3.6em 6.2em;width:max(100%,30em)}
 .mk.sc .ts-nm{left:0;margin-left:-.5em;padding-left:.5em}
 .mk.sc .ts-h [data-scs]{cursor:pointer}
+.mk.sc .ts-row:not(.ts-h) .mk-cl{text-overflow:ellipsis}
 .sc-x{display:flex;align-items:center;justify-content:center;align-self:stretch}.sc-tk{width:1.05em;height:1.05em}
 .mk .ts-row.sel .sc-tk path{stroke:#FFD54A}
 .sc-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:1vh}
-.sc-q{flex:none;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:.5em 1.6em;background:#fff;border:1px solid var(--line);border-radius:.55em;padding:.55em .8em;box-sizing:border-box}
+.sc-q{flex:none;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:.5em 1.6em;background:#fff;border:1px solid var(--line);border-radius:.55em;padding:.55em .8em;box-sizing:border-box}
 .sc-fl{display:flex;flex-direction:column;gap:.3em;min-width:0}
-.sc-f{display:grid;grid-template-columns:7.2em minmax(0,1fr);align-items:center;gap:.5em;min-width:0}
+.sc-f{display:grid;grid-template-columns:6.6em minmax(0,1fr);align-items:center;gap:.5em;min-width:0}
 .sc-f>span{font:600 .72em var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .sc-f select{width:100%;min-width:0;font-size:.95em;padding:.2em .5em;min-height:max(1.9em,28px);border-radius:.45em;border:1.5px solid var(--line)}
 .sc-f .nat{min-width:0}.sc-f .nat-btn{width:100%;min-height:max(1.9em,28px)}
-.nat-img{height:1.05em;width:auto;flex:none;margin-left:.4em}
-.sc-rg{grid-template-columns:7.2em minmax(0,1fr) auto minmax(0,1fr)}.sc-rg i{font-style:normal;color:var(--muted)}
+.nat-img{height:1.05em;width:auto;flex:none;margin-right:.45em}
+.sc-rg{grid-template-columns:6.6em minmax(0,1fr) auto minmax(0,1fr)}.sc-rg i{font-style:normal;color:var(--muted)}
 .sc-spin{max-width:none;min-width:0}.sc-spin input{padding:.15em .4em;min-width:0;width:100%}.sc-spin button{min-width:1.5em}
 .sc-ft{flex-wrap:nowrap}.sc-v{white-space:nowrap}
 .sc-btns{display:flex;gap:.6em;margin-top:.15em}
 .sc-b{min-height:max(2em,30px);padding:.2em 1.2em}
 .sc-sks{display:flex;flex-direction:column;justify-content:space-between;gap:.1em;min-width:0}
-.sc-sk{display:grid;grid-template-columns:6.4em minmax(0,1fr) 4.4em;align-items:center;gap:.6em}
+.sc-sk{display:grid;grid-template-columns:5.9em minmax(0,1fr) 4.2em;align-items:center;gap:.6em}
 .sc-skl{font:600 .72em var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 .sc-skv{text-align:right;font-size:.9em;white-space:nowrap}
-.sc-rng{--th:max(1.15em,18px);position:relative;height:max(1.45em,22px)}
-.sc-rng::before,.sc-rng::after{content:"";position:absolute;top:50%;height:6px;margin-top:-3px;border-radius:3px;pointer-events:none}
-.sc-rng::before{left:calc(var(--th) / 2);right:calc(var(--th) / 2);background:#E3E7EA}
-.sc-rng::after{left:calc(var(--th) / 2 + (100% - var(--th)) * var(--lo) / 100);right:calc(var(--th) / 2 + (100% - var(--th)) * (100 - var(--hi)) / 100);background:var(--turf)}
+.sc-rng{--tw:max(.75em,11px);position:relative;height:max(1.45em,22px)}
+.sc-rng::before{content:"";position:absolute;left:0;right:0;top:50%;height:1.15em;transform:translateY(-50%);border-radius:.3em;background:linear-gradient(90deg,#1FA34A,#9BC23A 45%,#E0A030 55%,#D2362E);pointer-events:none}
+.sc-rng::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.15em;transform:translateY(-50%);border-radius:.3em;pointer-events:none;
+  --a:calc(var(--tw) / 2 + (100% - var(--tw)) * var(--lo) / 100);--b:calc(var(--tw) / 2 + (100% - var(--tw)) * var(--hi) / 100);
+  background:linear-gradient(90deg,rgba(255,255,255,.62) var(--a),transparent var(--a),transparent var(--b),rgba(255,255,255,.62) var(--b))}
 .sc-rng input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;pointer-events:none;z-index:1}
 .sc-rng input::-webkit-slider-runnable-track{background:transparent;border:0;height:100%}
-.sc-rng input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:var(--th);height:var(--th);border-radius:50%;background:#fff;border:2px solid var(--turf-d,#1B5E20);box-shadow:0 1px 3px rgba(0,0,0,.3);margin-top:calc((max(1.45em,22px) - var(--th)) / 2);cursor:pointer}
+.sc-rng input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:var(--tw);height:max(1.45em,22px);border-radius:.2em;background:#C8CDD3;border:1px solid #555;box-shadow:0 1px 2px rgba(0,0,0,.3);cursor:pointer}
 .sc-rng input::-moz-range-track{background:transparent;border:0}
-.sc-rng input::-moz-range-thumb{pointer-events:auto;width:var(--th);height:var(--th);border-radius:50%;background:#fff;border:2px solid var(--turf-d,#1B5E20);box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:pointer;box-sizing:border-box}
+.sc-rng input::-moz-range-thumb{pointer-events:auto;width:var(--tw);height:max(1.45em,22px);border-radius:.2em;background:#C8CDD3;border:1px solid #555;cursor:pointer;box-sizing:border-box}
 .sc-rng input:focus-visible::-webkit-slider-thumb{outline:2px solid #E0B000}
 .sc-lst{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:.6vh}
 .sc-sec{flex:0 1 auto;max-height:100%}
@@ -849,8 +852,9 @@ div.mk{display:flex;flex-direction:column;gap:1vh;padding:1.2vh;height:100%;box-
 @media (max-height:500px){.sc-main{flex-direction:row;gap:5px}.sc-q{flex:0 0 clamp(17em,40%,21em);grid-template-columns:minmax(0,1fr);overflow:auto;overscroll-behavior:contain;padding:.4em .55em;gap:.4em;align-content:start}
   .sc-f{grid-template-columns:6.2em minmax(0,1fr)}.sc-rg{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.15em .4em}.sc-rg>span{grid-column:1/-1}
   .sc-v b{min-width:2.6em;padding:.1em .4em}
-  .mk.sc .ts-row{grid-template-columns:minmax(6.5em,1.3fr) minmax(5em,1fr) 1.6em 2em 2.4em 5.6em 1.7em;width:max(100%,26.5em)}
-  .mk.sc.sc-res .ts-row{grid-template-columns:minmax(7em,1.4fr) minmax(5.5em,1fr) 1.6em 2.1em 2.5em 6em;width:max(100%,26em)}
+  .mk.sc .ts-row{grid-template-columns:minmax(6.5em,1.3fr) minmax(5em,1fr) 1.6em 2em 3.3em 5.6em 1.7em;width:max(100%,27.5em)}
+  .mk.sc.sc-res .ts-row{grid-template-columns:minmax(7em,1.4fr) minmax(5.5em,1fr) 1.6em 2.1em 3.4em 6em;width:max(100%,27em)}
+  .sc-rt .rtgb{width:2.4em}
   .sc-sk{grid-template-columns:5.6em minmax(0,1fr) 3.9em;gap:.4em}.sc-sks{gap:.15em}
   .sc-lst{min-width:0}.sc-ft{gap:.6em}.sc-b{min-height:26px;padding:.1em .9em}.sc-f select,.sc-f .nat-btn{min-height:26px}}
 @media (max-height:500px){.mk{--tsrow:20px;--mkdt:4.85em}div.mk{gap:4px;padding:5px}.mk .ts-sel select{min-height:26px;padding:.15em .5em}.mk .ts-sec h3{padding:.2em .6em}
@@ -5187,7 +5191,8 @@ document.addEventListener('change', (e) => {
 // 0x445fa0; de jeugdstanden alleen vanuit een melding, fout 48). Query: zoekvelden Location (0x15), Contract (0x70), Position (0x75), Preferred
 // Role (0x76 met rolplaatje), Age (14..45), Value (0..99.999.999, stap 10.000), negen schuiven met een onder- en bovengrens (keuze Kevin 7-12:
 // twee handvatten), Search; lijst "Query" (Name, Club, Pos, Age, Rtg = schatting van de scout, Value, !), Research / Recall, Cost, Duration,
-// Results; Rtg altijd als balk (help 149: de balken zijn niet de echte beoordeling, kolomsoort 0x7a). Results: alleen de lijst (zoals het origineel: alle besturingen weg). Kolom ! = één tik (0x4453d0 geval 0xca), dubbeltik (0x445900):
+// Results; Rtg altijd als balk (help 149: de balken zijn niet de echte beoordeling, kolomsoort 0x7a), rechts uitgelijnd met de schatting in wit erop
+// (wens Kevin 7-12, afwijking: het origineel toont alleen de balk; het getal is dezelfde schatting, geen extra informatie). Results: alleen de lijst (zoals het origineel: alle besturingen weg). Kolom ! = één tik (0x4453d0 geval 0xca), dubbeltik (0x445900):
 // Club -> Club Details General of "No Data Available", anders Player Details (of "No Data Available"). De zoekvelden gaan pas bij Search, een
 // andere scout of het verlaten naar het spel (0x448a10); View Mode en Research/Recall zetten ze terug uit het spel (0x446490). Help 149.
 // Lage schermen (keuze Kevin 7-12): zoekvelden links in een eigen scrollkolom, de lijst rechts.
@@ -5200,7 +5205,7 @@ function scRow(r, ri, P) {
   const c = r.cols, res = scRes(P.data);
   return `<div class="ts-row${r.green ? ' own' : ''}${P.row === ri ? ' sel' : ''}" role="row" data-scw="${ri}"><span class="ts-nm"><span>${esc(c[0])}</span>${r.foreign ? flagHTML(r.nat) : ''}</span>`
     + `<span class="mk-cl">${esc(c[1])}</span><span class="ts-c"><span class="ci-pos p${r.pos}${vbc(POSL[r.pos])}" title="${['Goalkeeper', 'Defender', 'Midfielder', 'Attacker'][r.pos]}">${glyHTML(POSL[r.pos], r.pos)}</span></span>`
-    + `<span class="ts-n num">${esc(c[3])}</span><span class="ts-n rtgb sc-rb" style="--v:${Math.max(0, Math.min(100, +c[4] || 0))}%" role="img" aria-label="Rating estimate"></span><span class="ts-n num">${esc(c[5])}</span>${res ? '' : `<span class="ts-c sc-x" data-sct="${ri}">${r.tick ? SC_TICK : ''}</span>`}</div>`;
+    + `<span class="ts-n num">${esc(c[3])}</span><span class="ts-n sc-rt"><span class="rtgb" style="--v:${Math.max(0, Math.min(100, +c[4] || 0))}%" aria-label="Rating estimate ${esc(c[4])}">${esc(c[4])}</span></span><span class="ts-n num">${esc(c[5])}</span>${res ? '' : `<span class="ts-c sc-x" data-sct="${ri}">${r.tick ? SC_TICK : ''}</span>`}</div>`;
 }
 function scTable() {
   const P = S.sc, D = P.data, cols = SC_COLS(scRes(D)), [sc, asc] = P.sort;
@@ -5227,7 +5232,7 @@ function viewScout() {
   const list = `<section class="ts-sec mk-sec sc-sec" role="table" aria-label="${esc(D.title)}"><h3>${esc(D.title)}</h3><div class="mk-body" id="sc-body" title="Scout's Results">${scTable()}</div></section>`;
   if (res || !U) return `<div class="mk sc sc-res">${top}${list}</div>`;
   const sel = (id, lb, tip, items, v) => `<label class="sc-f"><span>${lb}</span><select id="${id}" title="${tip}">${items.map((x) => `<option value="${x.id}" ${x.id === v ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>`;
-  const roles = D.roles.map((x) => ({ id: x.id, name: x.name, img: x.id < 17 ? x.id : null, noflag: true }));
+  const roles = D.roles.map((x) => ({ id: x.id, name: x.name, img: x.id < 17 ? x.id : null, noflag: true })); TB_COMBO['sc-role'] = roles; TB_LABEL['sc-role'] = 'Preferred Role';
   const crit = `<div class="sc-q" id="sc-q"><div class="sc-fl">
       ${sel('sc-loc', 'Location', 'Location', D.locations, U.location)}${sel('sc-con', 'Contract', 'Contract', D.contracts, U.contract)}${sel('sc-pos', 'Position', 'Position', D.positions, U.position)}
       <label class="sc-f ts-co"><span id="sc-role-lb">Preferred Role</span><input type="hidden" id="sc-role" value="${U.role}">${comboHTML('sc-role-cb', 'sc-role-lb', roles, U.role)}</label>
@@ -6559,12 +6564,13 @@ async function clubInfo(list, idx, onMove) {
 }
 
 // drop-down list with flags (a native <select> cannot show pictures); items {id, name, flag?} (flag defaults to id)
-const itemFlag = (n) => n.img != null ? `<img class="nat-img" src="${VEC.role(n.img)}" alt="">` : n.noflag ? '' : flagHTML(n.flag != null ? n.flag : n.id);
+const itemFlag = (n) => n.img != null || n.noflag ? '' : flagHTML(n.flag != null ? n.flag : n.id);
+const itemLead = (n) => n.img != null ? `<img class="nat-img" src="${VEC.role(n.img)}" alt="">` : ''; // rolplaatje voor de tekst (Scout, Preferred Role)
 function comboHTML(id, labelId, items, sel, disabled) {
   const n = items.find((x) => x.id === sel) || { name: '' };
   return `<div class="nat" id="${id}" data-v="${sel}">
       <button type="button" class="nat-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="${labelId} ${id}-v" ${disabled ? 'disabled' : ''}>
-        <span id="${id}-v" class="nat-v">${esc(n.name)}</span>${itemFlag(n)}<span class="nat-ar" aria-hidden="true"></span></button></div>`;
+        ${itemLead(n)}<span id="${id}-v" class="nat-v">${esc(n.name)}</span>${itemFlag(n)}<span class="nat-ar" aria-hidden="true"></span></button></div>`;
 }
 function natPicker(box, items, onPick, label = 'Choose') {
   const btn = box.querySelector('.nat-btn');
@@ -6572,19 +6578,20 @@ function natPicker(box, items, onPick, label = 'Choose') {
   const outside = (e) => { if (!box.contains(e.target)) close(false); };
   const pick = (id) => {
     box.dataset.v = id; const n = items.find((x) => x.id === id);
-    btn.innerHTML = `<span class="nat-v" id="${btn.getAttribute('aria-labelledby').split(' ')[1]}">${esc(n.name)}</span>${itemFlag(n)}<span class="nat-ar" aria-hidden="true"></span>`;
+    btn.innerHTML = `${itemLead(n)}<span class="nat-v" id="${btn.getAttribute('aria-labelledby').split(' ')[1]}">${esc(n.name)}</span>${itemFlag(n)}<span class="nat-ar" aria-hidden="true"></span>`;
     onPick(id); close(true);
   };
   btn.onclick = () => {
     if (box.querySelector('.nat-list')) { close(true); return; }
     const cur = +box.dataset.v;
-    const l = h(`<ul class="nat-list" role="listbox" aria-label="${esc(label)}">${items.map((n) => `<li role="option" aria-selected="${n.id === cur}" tabindex="-1" data-id="${n.id}"><span>${esc(n.name)}</span>${itemFlag(n)}</li>`).join('')}</ul>`).firstChild;
+    const l = h(`<ul class="nat-list" role="listbox" aria-label="${esc(label)}">${items.map((n) => `<li role="option" aria-selected="${n.id === cur}" tabindex="-1" data-id="${n.id}">${itemLead(n)}<span>${esc(n.name)}</span>${itemFlag(n)}</li>`).join('')}</ul>`).firstChild;
     box.append(l); btn.setAttribute('aria-expanded', 'true');
     // open upwards when there is more room above (landscape phones are low)
     const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom, above = r.top;
     if (below < 220 && above > below) { l.classList.add('up'); l.style.maxHeight = Math.max(140, above - 12) + 'px'; } else l.style.maxHeight = Math.max(140, below - 12) + 'px';
     const sel = l.querySelector('[aria-selected="true"]') || l.firstChild; sel.scrollIntoView({ block: 'center' }); sel.focus({ preventScroll: true });
-    l.onclick = (e) => { const li = e.target.closest('li'); if (li) pick(+li.dataset.id); };
+    // preventDefault: de lijst staat in een <label>; anders klikt het label daarna zelf op de knop en gaat de lijst onzichtbaar weer open
+    l.onclick = (e) => { e.preventDefault(); const li = e.target.closest('li'); if (li) pick(+li.dataset.id); };
     l.onkeydown = (e) => {
       const li = document.activeElement.closest('li'); if (!li) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const nx = e.key === 'ArrowDown' ? li.nextElementSibling : li.previousElementSibling; if (nx) nx.focus(); }
