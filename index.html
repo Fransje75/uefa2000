@@ -4775,7 +4775,11 @@ async function loadPlayers() {
   try { const r = await rpc('players', { co: P.co || 0, div: P.div || 0, all: !!P.all, view: P.view | 0, flags: P.flags });
     P.data = r.pl; P.co = 0; if (!r.pl.all) P.div = S.lgDiv = r.pl.div; S.plView = P.view; S.plAll = P.all;
     // na het vullen Name oplopend (0x4f69d0(0, 1, 4)); de bovenste regel gekozen (screenshots Kevin)
-    const arr = plSort(r.pl.rows.slice(), 0, true, 4); P.order = arr.map((x) => r.pl.rows.indexOf(x)); P.sort = [0, true]; P.row = P.order.length ? P.order[0] : null; }
+    const arr = plSort(r.pl.rows.slice(), 0, true, 4); P.sort = [0, true];
+    // wens Kevin (7-12, afwijking): na een andere Country of Division dezelfde sortering als daarvoor, alsof je daarna zelf op die kolom tikt
+    const ks = P.keepSort; P.keepSort = null;
+    if (ks && (ks[0] !== 0 || !ks[1]) && plCols(r.pl)[ks[0]]) { plSort(arr, ks[0], ks[1], plCols(r.pl)[ks[0]][2]); P.sort = ks; }
+    P.order = arr.map((x) => r.pl.rows.indexOf(x)); P.row = P.order.length ? P.order[0] : null; }
   catch (e) { toast('Error: ' + e.message); }
   S.plLoading = false; renderGame();
 }
@@ -4818,12 +4822,13 @@ function playersClick(e) {
 document.addEventListener('change', (e) => {
   if (S.tab !== 'pl' || !S.pl) return;
   const P = S.pl, t = e.target;
-  // titelbalk 0x454a50: Country / Division / View Mode -> frame+0x15c/+0x160/+0x164 en het scherm opnieuw openen (0x436510(0xd, 1)): filter weer 0xff1
-  if (t.id === 'pl-co') { P.co = +t.value; P.div = 0; P.all = false; }
-  else if (t.id === 'pl-div') { P.div = +t.value; P.all = !P.div; if (P.all) P.co = P.data.country; }
-  else if (t.id === 'pl-mode') { P.view = +t.value; if (P.data.all) { P.all = true; P.co = P.data.country; } }
+  // titelbalk 0x454a50: Country / Division / View Mode -> frame+0x15c/+0x160/+0x164 en het scherm opnieuw openen (0x436510(0xd, 1)): in het origineel
+  // filter weer 0xff1 en Name oplopend. Wens Kevin (7-12, afwijking): bij Country en Division blijven filter en sortering; View Mode zoals het origineel
+  if (t.id === 'pl-co') { P.co = +t.value; P.div = 0; P.all = false; P.keepSort = P.sort; }
+  else if (t.id === 'pl-div') { P.div = +t.value; P.all = !P.div; if (P.all) P.co = P.data.country; P.keepSort = P.sort; }
+  else if (t.id === 'pl-mode') { P.view = +t.value; if (P.data.all) { P.all = true; P.co = P.data.country; } P.flags = 0xff1; }
   else return;
-  P.flags = 0xff1; P.data = null; renderGame(); loadPlayers();
+  P.data = null; renderGame(); loadPlayers();
 });
 // ---- Tables and Statistics > Referees (scherm 14 = 0xe "Client Tablesstatistics Referees", vtable 0x5891b4; worker referees, emu/league.js
 // League.referees / refereesState). Titelbalk Country / Division (gedeeld met League e.a., geen All). Kolommen 0x5ad0d0: Name 0xaf (soort 4,
