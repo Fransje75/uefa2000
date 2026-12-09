@@ -783,7 +783,7 @@ div.mk{display:flex;flex-direction:column;gap:1vh;padding:1.2vh;height:100%;box-
 .mk .ts-h [aria-sort=ascending],.mk .ts-h [aria-sort=descending]{color:var(--turf);overflow:visible;text-overflow:clip}
 .mk .ts-h [aria-sort=ascending]::after{content:"\25B2";font-size:.7em;margin-left:.15em}.mk .ts-h [aria-sort=descending]::after{content:"\25BC";font-size:.7em;margin-left:.15em}
 .mk .ts-h .ts-n{text-align:right}
-.mk .mk-blank{cursor:default;min-height:var(--tsrow);height:var(--tsrow)}
+.mk .mk-blank,.ts-row.mk-blank{cursor:default;min-height:var(--tsrow,22px);height:var(--tsrow,22px)}.fx-r.fx-blank{min-height:32px;cursor:default}.cg-blank{min-height:1.6em;cursor:default}.md-blank{cursor:default}
 /* Transfers > Offers (scherm 0x11): opzet van Market, twee lijsten onder elkaar, elk zo hoog als de inhoud en hooguit de helft */
 .of .of-sec{flex:0 1 auto;max-height:calc(50% - 1vh)}
 .mk.of .ts-row{grid-template-columns:var(--mkdt) minmax(7em,1fr) minmax(5.5em,.9fr) 1.7em 2.6em 6.2em minmax(12em,1.3fr);width:max(100%,43.5em)}
@@ -818,7 +818,7 @@ div.mk.ss{gap:.7em}
 .ss-slot .ss-r{text-align:right}.ss-nm{display:flex;align-items:center;gap:.3em;min-width:0}.ss-nm>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ss-nm .flag{margin-left:auto;height:.9em;width:auto;flex:none}
 .ss-remove .ss-drop{background:repeating-linear-gradient(135deg,#F2F5F0 0 6px,#E6ECE3 6px 12px);cursor:default}
 .ss-box.ss-over{outline:2px solid var(--amber);outline-offset:1px}.ss-box.ss-over h3{background:#2E6B50}
-.ss-src{opacity:.45}
+.ss-src{opacity:.45}.ss-slot.ss-tg{background:#FFF1CF;box-shadow:inset 0 0 0 2px var(--amber)}
 .ss-ghost{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;padding:.3em .7em;border-radius:.45em;background:#11335A;color:#FFD54A;font:600 .85em/1.2 var(--body);box-shadow:0 6px 18px rgba(0,0,0,.3);white-space:nowrap}
 .ss-staff{flex:1 1 auto;min-height:0}
 .mk.ss .ss-staff .ts-row{grid-template-columns:minmax(7em,1.4fr) 2.6em 2.2em 2.4em minmax(5.6em,.8fr) minmax(7em,1.2fr) 4.4em;width:max(100%,35em);-webkit-touch-callout:none}
@@ -828,7 +828,7 @@ div.mk.ss{gap:.7em}
 /* lage schermen (wens Kevin 7-12): vakken links, twee naast elkaar, eigen scrollkolom; Your Staff zo breed dat hij niet horizontaal scrolt */
 @media (max-height:520px){
   div.mk.ss{flex-direction:row;gap:.6em}
-  .ss-org{flex:none;width:17.5em;align-self:stretch;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"mg rm" "tr gr" "sc ac" "ph me";column-gap:.45em;row-gap:.45em;align-content:start;padding-bottom:.3em}
+  .ss-org{flex:none;width:17.5em;align-self:stretch;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"mg rm" "tr gr" "sc ac" "ph me";grid-template-rows:repeat(4,max-content);column-gap:.45em;row-gap:.45em;align-content:start;padding-bottom:.3em}
   .ss-ln{display:none}
   .ss-slot{font-size:.8em;grid-template-columns:minmax(0,1fr) 2.3em;padding:0 .3em}
   .ss-staff{flex:1 1 0;min-width:0;align-self:stretch}
@@ -1755,6 +1755,7 @@ function kbEdit(ins, del) {
   const el = KB.input; if (!el) return;
   const v = el.value; let a, b; try { a = el.selectionStart; b = el.selectionEnd; } catch (e) { a = b = null; }
   if (a == null) a = b = v.length;
+  if (del && a === b && a >= 2 && v[a - 1] === '.' && el.matches('[data-money]')) a = b = a - 1; // punt overslaan (bedragen)
   let nv, c;
   if (del) { if (a === b && a === 0) return; nv = a !== b ? v.slice(0, a) + v.slice(b) : v.slice(0, a - 1) + v.slice(b); c = a !== b ? a : a - 1; }
   else { const max = el.maxLength > 0 ? el.maxLength : 1e9; if (v.length - (b - a) + ins.length > max) return; nv = v.slice(0, a) + ins + v.slice(b); c = a + ins.length; }
@@ -1831,6 +1832,46 @@ function pageCanScroll(el, dx, dy) {
   return false;
 }
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// ---- Duizendtallen met punten (wens Kevin 7-12, afwijking van het origineel, dat komma's gebruikt: 0x4746b0 / 0x474a00).
+// Alleen de weergave: het spel en de worker blijven met de originele teksten werken (sorteren, terugrekenen met 0x475240).
+// Elke tekst in de pagina met cijfer,ddd krijgt een punt (MutationObserver, dus ook schermen die later bijkomen); invoervelden voor bedragen
+// (data-money) tonen de punten al tijdens het typen. Gelezen worden ze overal als alleen cijfers (num/numVal/scout strippen alles behalve 0-9).
+const DOTS_T = /\d,\d{3}(?!\d)/, DOTS_G = /(\d),(?=\d{3}(?!\d))/g;
+const dotNum = (s) => String(s ?? '').replace(DOTS_G, '$1.');
+const fmtMoneyIn = (v) => { const s = String(v ?? ''), neg = /^\s*[-−]/.test(s), d = s.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+  return (neg ? '-' : '') + d.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+function dotsIn(root) {
+  if (root.nodeType === 3) { if (DOTS_T.test(root.data)) root.data = dotNum(root.data); return; }
+  if (root.nodeType !== 1 || root.closest && root.closest('script,style')) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) if (DOTS_T.test(n.data) && !(n.parentNode && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))) n.data = dotNum(n.data);
+  const ins = root.matches && root.matches('input[data-money]') ? [root] : root.querySelectorAll ? root.querySelectorAll('input[data-money]') : [];
+  for (const el of ins) { const f = fmtMoneyIn(el.value); if (el.value !== f) el.value = f; }
+}
+new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'characterData') dotsIn(m.target); else for (const n of m.addedNodes) dotsIn(n); } })
+  .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+addEventListener('DOMContentLoaded', () => dotsIn(document.body));
+// bedrag in een invoerveld opnieuw opmaken met de cursor achter hetzelfde aantal cijfers
+function moneyReformat(el) {
+  const v = el.value; let a = v.length; try { a = el.selectionStart ?? v.length; } catch (e) {}
+  const digits = v.slice(0, a).replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').length, f = fmtMoneyIn(v);
+  if (f === v) return; el.value = f;
+  let c = f.length; if (digits === 0) c = /^-/.test(f) ? 1 : 0; else for (let i = 0, k = 0; i < f.length; i++) if (/\d/.test(f[i]) && ++k === digits) { c = i + 1; break; }
+  try { el.setSelectionRange(c, c); } catch (e) {}
+}
+document.addEventListener('input', (e) => { const el = e.target; if (el && el.matches && el.matches('input[data-money]')) moneyReformat(el); }, true);
+// backspace/delete op een punt slaat de punt over en haalt het cijfer ervoor/erna weg (anders zet de opmaak de punt meteen terug)
+document.addEventListener('beforeinput', (e) => {
+  const el = e.target; if (!el || !el.matches || !el.matches('input[data-money]')) return;
+  let a, b; try { a = el.selectionStart; b = el.selectionEnd; } catch (x) { return; }
+  if (a == null || a !== b) return;
+  const v = el.value; let i = -1;
+  if (e.inputType === 'deleteContentBackward' && v[a - 1] === '.' && a >= 2) i = a - 2;
+  else if (e.inputType === 'deleteContentForward' && v[a] === '.' && a + 1 < v.length) i = a + 1;
+  if (i < 0) return;
+  e.preventDefault(); el.value = v.slice(0, i) + v.slice(i + 1); try { el.setSelectionRange(i, i); } catch (x) {}
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}, true);
 const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 const fmtDate = (d) => d ? `${d[0]} ${MONTHS[d[1] - 1]} ${d[2]}` : '';
 const money = (n) => n < 0 ? '−' + money(-n) : n >= 1e6 ? `£${(n / 1e6).toLocaleString('nl-NL', { maximumFractionDigits: 2 })} mln` : n >= 1e3 ? `£${Math.round(n / 1e3)}k` : `£${n}`;
@@ -2378,7 +2419,7 @@ async function openMarketPlayer(id) {
       ${o ? `<p class="st st-${o.status}">${offerLine(o)}. Je bod: ${money(o.fee)}${o.terms ? `, ${termsLine(o.terms)}` : ''}${o.swap ? `, plus ${esc(o.swap.last)}` : ''}.</p>` : `<p class="note" style="padding:0">${p.listed === 1 ? `Staat op de transferlijst voor ${money(p.asking)}.` : 'Staat niet op de transferlijst; de club kan weigeren.'}</p>`}
       ${o && o.status === 'bevestigen' ? `<button class="btn wide" data-bconfirm="${o.offer}">Transfer bevestigen</button>` : ''}
       ${canContract ? '<button class="btn wide" data-contract>Contract aanbieden</button>' : ''}
-      ${canBid ? `<label>Transfersom in ponden<input type="text" inputmode="numeric" id="bidv" value="${start}"></label>
+      ${canBid ? `<label>Transfersom in ponden<input type="text" inputmode="numeric" data-money id="bidv" value="${start}"></label>
         ${bidTermsHtml(o && o.terms, o && o.swap, r.swaps || [])}<p class="note" style="padding:0" id="bidm">${money(start)}</p>
         <button class="btn wide" data-bid>${o ? 'Nieuw bod doen' : 'Bod doen'}</button>` : ''}
       ${o && !['rond', 'wachtVerkoper', 'vervallen'].includes(o.status) ? '<button class="btn alt wide" data-withdraw>Bod intrekken</button>' : ''}</div>
@@ -2428,9 +2469,9 @@ async function contractSheet(p, renew = false) {
   const week = Math.round(d.wage / 52), years = Math.min(5, Math.max(1, d.years));
   const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Contract voor ${esc(p.last)}"><div>
     <h3>${renew ? 'Contract verlengen' : 'Contract voor'} ${esc(p.last)}</h3><p class="note" style="font-size:14px">Voorstel volgens wat spelers van zijn niveau verwachten. Nu verdient hij ${money(p.wage)} per jaar${renew ? `, contract tot ${p.contractEnd.join('-')}` : ''}.</p>
-    <div class="deal"><label>Salaris per week<input type="text" inputmode="numeric" id="cw" value="${week}"></label><p class="note" style="padding:0" id="cwm">${money(week * 52)} per jaar</p>
+    <div class="deal"><label>Salaris per week<input type="text" inputmode="numeric" data-money id="cw" value="${week}"></label><p class="note" style="padding:0" id="cwm">${money(week * 52)} per jaar</p>
     <label>Looptijd<select id="cy">${[1, 2, 3, 4, 5].map((y) => `<option value="${y}" ${y === years ? 'selected' : ''}>${y} jaar</option>`).join('')}</select></label>
-    <label>Tekengeld<input type="text" inputmode="numeric" id="cs" value="${d.signing}"></label>
+    <label>Tekengeld<input type="text" inputmode="numeric" data-money id="cs" value="${d.signing}"></label>
     <button class="btn wide" data-send>Contract aanbieden</button><button class="btn alt wide" data-close>Annuleren</button></div></div></div>`).firstChild;
   const cw = $('#cw', el); cw.addEventListener('input', () => { $('#cwm', el).textContent = `${money(numVal(cw) * 52)} per jaar`; });
   el.addEventListener('click', async (e) => {
@@ -2480,7 +2521,7 @@ function loanedActions(p) {
 function ownPlayerActions(p) {
   if (p.listed === 3) return loanedActions(p);
   return { html: `<div class="deal">${p.listed === 1 ? `<p class="note" style="padding:0">Staat op de transferlijst voor ${money(p.asking)}.</p>` : ''}
-      <label>Vraagprijs in ponden<input type="text" inputmode="numeric" id="lp" value="${p.listed === 1 ? p.asking : p.value}"></label><p class="note" style="padding:0" id="lpm">${money(p.listed === 1 ? p.asking : p.value)}</p>
+      <label>Vraagprijs in ponden<input type="text" inputmode="numeric" data-money id="lp" value="${p.listed === 1 ? p.asking : p.value}"></label><p class="note" style="padding:0" id="lpm">${money(p.listed === 1 ? p.asking : p.value)}</p>
       <button class="btn ${p.listed === 1 ? 'alt ' : ''}wide" data-list>${p.listed === 1 ? 'Vraagprijs aanpassen' : 'Op de transferlijst zetten'}</button>
       ${p.listed === 1 ? '<button class="btn alt wide" data-unlist>Van de transferlijst halen</button>' : ''}
       <p class="note" style="padding:0;margin-top:8px" id="rnst">Contract loopt tot ${p.contractEnd.join('-')}.</p><button class="btn alt wide" data-renewc>Contract verlengen</button><button class="btn alt wide" data-insp>Verzekering</button>${p.no != null ? shirtHtml(p) : ''}</div>`,
@@ -2530,7 +2571,7 @@ function loanBlock(L) {
   if (!L) return '';
   const x = L.loan && L.loan.kind === 0 ? L.loan : null;
   const form = L.maxWeeks >= 4 ? `<label>Huurperiode<select id="lnw">${weekOpts(L.maxWeeks, x ? Math.min(L.maxWeeks, Math.max(4, x.weeks)) : Math.min(L.maxWeeks, 12))}</select></label>
-      <label>Salaris per week dat jij betaalt<input type="text" inputmode="numeric" id="lnv" value=""></label><p class="note" style="padding:0" id="lnm"></p>
+      <label>Salaris per week dat jij betaalt<input type="text" inputmode="numeric" data-money id="lnv" value=""></label><p class="note" style="padding:0" id="lnm"></p>
       <button class="btn ${x ? 'alt ' : ''}wide" data-lnoffer>${x ? 'Nieuw huurvoorstel doen' : 'Huren'}</button>` : '<p class="note" style="padding:0">Huren kan pas weer volgend seizoen.</p>';
   const canNew = !x || x.status === 'clubNee' || x.status === 'wachtClub' || x.status === 'spelerNee';
   return `<section><h2>Huren</h2><div class="deal">${x ? `<p class="st st-${x.status}">${loanLine(x)} Voorstel: ${x.weeks} weken, ${money(Math.round(x.wage / 52))} per week.</p>
@@ -2657,7 +2698,7 @@ function staffSheet(s, own) {
     <ul class="list" style="margin-top:12px"><li><div class="grow">Niveau</div><div class="end num">${s.ability}</div></li>
       ${own ? `<li><div class="grow">Tevredenheid</div><div class="end">${s.morale} · ${mood(s.morale)}</div></li><li><div class="grow">Salaris per jaar</div><div class="end num">${money(s.wage)}</div></li>` : ''}
       <li><div class="grow">Wil minimaal verdienen</div><div class="end num">${money(s.demand)}</div></li></ul>
-    <div class="deal"><label>${own ? 'Nieuw jaarsalaris' : 'Jaarsalaris dat je biedt'}<input type="text" inputmode="numeric" id="sw" value="${start}"></label><p class="note" style="padding:0" id="swm">${money(start)} per jaar</p>
+    <div class="deal"><label>${own ? 'Nieuw jaarsalaris' : 'Jaarsalaris dat je biedt'}<input type="text" inputmode="numeric" data-money id="sw" value="${start}"></label><p class="note" style="padding:0" id="swm">${money(start)} per jaar</p>
       <button class="btn wide" data-swage>${own ? 'Salaris aanpassen' : 'Benaderen'}</button>
       ${own ? `<button class="btn alt wide" data-ssack>Ontslaan (vergoeding ${money(comp)})</button>` : ''}
       <button class="btn alt wide" data-close>Sluiten</button></div></div></div>`).firstChild;
@@ -3340,7 +3381,7 @@ function bankSheet(kind) {
   const start = loan ? Math.min(B.maxLoan, 1000000) : od ? (B.overdraft.limit || Math.min(B.maxOverdraft, 1000000)) : 0;
   const monthsOpts = loan ? [6, 12, 18, 24, 36, 48, 60, 72, 84, 96] : [3, 6, 12, 18, 24];
   const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="${title}"><div><h3>${title}</h3>
-    <div class="deal"><label>${od ? 'Limiet' : 'Bedrag'} in ponden<input type="text" inputmode="numeric" id="ba" value="${start || ''}"></label><p class="note" style="padding:0" id="bam"></p>
+    <div class="deal"><label>${od ? 'Limiet' : 'Bedrag'} in ponden<input type="text" inputmode="numeric" data-money id="ba" value="${start || ''}"></label><p class="note" style="padding:0" id="bam"></p>
     ${move ? '' : `<label>Looptijd<select id="bm">${monthsOpts.map((m) => `<option value="${m}" ${m === (loan ? 24 : 12) ? 'selected' : ''}>${m} maanden</option>`).join('')}</select></label>`}
     <button class="btn wide" data-bgo>${move ? 'Overmaken' : 'Aanvragen'}</button><button class="btn alt wide" data-close>Annuleren</button></div></div></div>`).firstChild;
   const ba = $('#ba', el), bm = $('#bm', el);
@@ -4126,9 +4167,9 @@ async function youthDetails(p, order = [p], onDone = null) {
 function pdSmall(kind, I, calc = null) {
   const T = { free: ['Free Transfer', 85], sell: ['Sell Player', 108], nfs: ['Not For Sale', 96], insurance: ['Insurance', 89], negotiate: ['Player Negotiation', 101],
     buy: ['Approach Club Buy', 78], loanin: ['Approach Club Loan', 79], staffneg: ['Staff Negotiation', 176] }[kind];
-  const sep = (t) => (/[^0-9]/.exec(t || '') || [','])[0];
   const fmt = (n, sp) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, sp);
-  const spin = (name, f, L = I) => `<div class="pd-spin" data-spin="${esc(name)}" data-key="${L.key || ''}" data-min="${L.min}" data-max="${L.max}" data-step="${L.step}" data-sep="${esc(sep(f.text))}"><input inputmode="numeric" aria-label="${esc(name)}" value="${esc(f.text)}"><span><button type="button" data-up aria-label="Up">▲</button><button type="button" data-dn aria-label="Down">▼</button></span></div>`;
+  // bedragen (stap 100 of meer: Fee, Value, Salary, bonussen ...) met punten, ook tijdens het typen (data-money, wens Kevin 7-12); aantallen zonder scheiding
+  const spin = (name, f, L = I) => { const m = +L.step >= 100; return `<div class="pd-spin" data-spin="${esc(name)}" data-key="${L.key || ''}" data-min="${L.min}" data-max="${L.max}" data-step="${L.step}" data-sep="${m ? '.' : ''}"><input inputmode="numeric"${m ? ' data-money' : ''} aria-label="${esc(name)}" value="${esc(m ? fmtMoneyIn(f.text) : f.text)}"><span><button type="button" data-up aria-label="Up">▲</button><button type="button" data-dn aria-label="Down">▼</button></span></div>`; };
   let flags = I.flags & 0xf, body = '';
   const ICY = '<svg class="rl-ic" viewBox="0 0 16 16" role="img" aria-label="Insured"><path d="M2.5 8.6l3.6 3.6 7.4-8.4" fill="none" stroke="#1E9E45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const ICN = '<svg class="rl-ic" viewBox="0 0 16 16" role="img" aria-label="Not insured"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="#D8242C" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -4224,7 +4265,7 @@ function pdSmall(kind, I, calc = null) {
       let r; try { r = await calc(v); } catch (e) { return; } if (my !== calcSeq || !back.isConnected) return;
       const set = (sel, t) => { const e = back.querySelector(sel); if (e && t != null) e.textContent = t; };
       set('.ap-total', r.total); set('.ap-value', r.value);
-      if (r.above != null) { const a = back.querySelector('[data-key=above] input'); if (a) a.value = r.above; }
+      if (r.above != null) { const a = back.querySelector('[data-key=above] input'); if (a) a.value = fmtMoneyIn(r.above); }
     };
     if (kind === 'buy') {
       const b = back.querySelector('.ap-exb'), l = back.querySelector('.ap-exl');
@@ -4302,7 +4343,7 @@ async function matchDetails(match, nav = null) {
       <span class="ts-c"><img class="ci-role" src="${VEC.role(r.role)}" alt="" aria-hidden="true"></span>
       <span class="md-rtg num" style="--v:${Math.max(0, Math.min(100, r.rtg))}%" aria-label="Rating ${r.rtg}">${r.rtg}</span></div>`).join('')}</div></section>`;
   const evs = (title, list) => `<section class="md-sec md-ev"><h3>${esc(title)}</h3><div class="md-t" role="table"><div class="md-r md-h" role="row"><span>Min</span><span>Event</span></div>
-    <div class="md-evb">${list.length ? list.map((e) => `<div class="md-r" role="row"><span class="num">${e.min}</span><span class="md-nm"><span>${esc(e.name)}</span>${e.icons.map(mdIcon).join('')}</span></div>`).join('') : ''}</div></div></section>`;
+    <div class="md-evb">${list.length ? list.map((e) => `<div class="md-r" role="row"><span class="num">${e.min}</span><span class="md-nm"><span>${esc(e.name)}</span>${e.icons.map(mdIcon).join('')}</span></div>`).join('') : '<div class="md-r md-blank" aria-hidden="true"><span>&nbsp;</span><span></span></div>'}</div></div></section>`;
   const f = (k, v, extra = '') => `<div class="md-f"><span class="k">${k}</span><b>${v == null ? '' : esc(v)}${extra}</b></div>`;
   const draw = () => {
     let body = '';
@@ -4856,7 +4897,7 @@ function viewPlayers() {
       <label class="ts-sel"><span>Division</span><select id="pl-div" title="Division">${D.divisions.map((x) => `<option value="${x.id}" ${x.id === D.div ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
       <label class="ts-sel"><span>View Mode</span><select id="pl-mode" title="View Team Mode">${D.modes.map((m, i) => `<option value="${i}" ${i === D.view ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label></div>
     <section class="ts-sec pl-sec" role="table" aria-label="Players"><h3>Players<button type="button" class="it-flt" data-plf title="Filter" aria-label="Filter" aria-pressed="${D.flags !== 0xff1}">+</button></h3>
-      <div class="pl-body" id="pl-body">${head}${rows}</div></section></div>`;
+      <div class="pl-body" id="pl-body">${head}${rows || '<div class="ts-row mk-blank" aria-hidden="true"></div>'}</div></section></div>`;
 }
 async function loadPlayers() {
   if (S.plLoading) return; S.plLoading = true;
@@ -4937,7 +4978,7 @@ function viewReferees() {
     <div class="ts-top lg-top">${tbCountry('rf-co', 'Country', D.countries.map((x) => ({ id: x.id, name: x.name, flag: x.nat })), D.country)}
       <label class="ts-sel"><span>Division</span><select id="rf-div" title="Division">${D.divisions.map((x) => `<option value="${x.id}" ${x.id === D.div ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label></div>
     <section class="ts-sec pl-sec rf-sec" role="table" aria-label="Referees"><h3>Referees<button type="button" class="it-flt" data-rff title="Filter" aria-label="Filter" aria-pressed="${D.flags !== 1}">+</button></h3>
-      <div class="pl-body" id="rf-body">${head}${rows}</div></section></div>`;
+      <div class="pl-body" id="rf-body">${head}${rows || '<div class="ts-row mk-blank" aria-hidden="true"></div>'}</div></section></div>`;
 }
 async function loadReferees() {
   if (S.rfLoading) return; S.rfLoading = true;
@@ -5002,7 +5043,7 @@ function mkTable(k) {
       + `<span class="mk-cl">${esc(c[2])}</span><span class="ts-c"><span class="ci-pos p${r.pos}${vbc(POSL[r.pos])}" title="${['Goalkeeper', 'Defender', 'Midfielder', 'Attacker'][r.pos]}">${glyHTML(POSL[r.pos], r.pos)}</span></span>`
       + c.slice(4).map((v, j) => cols[j + 4][3] ? rtgHTML(v, 'ts-n') : `<span class="ts-n num">${esc(v)}</span>`).join('') + '</div>'; }).join('');
   // lege shortlist: één lege regel (wens Kevin 5-12), zoals een leeg lijstvak in het origineel
-  return `${head}${body || (k === 'sl' ? '<div class="ts-row mk-blank" aria-hidden="true"></div>' : '')}`;
+  return `${head}${body || '<div class="ts-row mk-blank" aria-hidden="true"></div>'}`; // lege lijst: één lege regel (uniform, wens Kevin 7-12)
 }
 function viewMarket() {
   const P = S.mk; if (!P || !P.data) return '<div class="ft-wait">Loading…</div>';
@@ -5236,7 +5277,7 @@ document.addEventListener('change', (e) => {
 const SC_COLS = (res) => [['Name', 'Sort by Name', 4], ['Club', 'Sort by Club Name', 1], ['Pos', 'Sort by Position', 2], ['Age', 'Sort by Age', 2],
   ['Rtg', 'Sort by Rating', 2], ['Value', 'Sort by Value', 6], ...(res ? [] : [['!', 'Player Selected', 0]])];
 const SC_TICK = '<svg class="sc-tk" viewBox="0 0 16 16" role="img" aria-label="Selected"><path d="M2.5 8.6l3.6 3.6 7.4-8.4" fill="none" stroke="#1E9E45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const scFmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); // zoals de bedragen van het spel (0x4746b0)
+const scFmt = (n) => fmtMoneyIn(n); // bedragen met punten (wens Kevin 7-12; het spel gebruikt komma's, 0x4746b0)
 const scRes = (D) => D.mode === 1 || D.mode === 3;
 function scRow(r, ri, P) {
   const c = r.cols, res = scRes(P.data);
@@ -5252,7 +5293,7 @@ function scTable() {
 }
 function scSpin(key, i, v, L) {
   const t = key === 'value' ? scFmt(v) : String(v);
-  return `<div class="pd-spin sc-spin" data-scn="${key}:${i}" data-min="${L[0]}" data-max="${L[1]}" data-step="${L[2]}"><input inputmode="numeric" aria-label="${key === 'value' ? 'Value' : 'Age'} ${i ? 'maximum' : 'minimum'}" value="${esc(t)}"><span><button type="button" data-up aria-label="Up">▲</button><button type="button" data-dn aria-label="Down">▼</button></span></div>`;
+  return `<div class="pd-spin sc-spin" data-scn="${key}:${i}" data-min="${L[0]}" data-max="${L[1]}" data-step="${L[2]}"><input inputmode="numeric"${key === 'value' ? ' data-money' : ''} aria-label="${key === 'value' ? 'Value' : 'Age'} ${i ? 'maximum' : 'minimum'}" value="${esc(t)}"><span><button type="button" data-up aria-label="Up">▲</button><button type="button" data-dn aria-label="Down">▼</button></span></div>`;
 }
 function scSlider(name, i, lo, hi) {
   return `<div class="sc-sk"><span class="sc-skl">${esc(name)}</span><div class="sc-rng" style="--lo:${lo};--hi:${hi}">`
@@ -5407,7 +5448,7 @@ function mtHTML(F, k, title) {
   const [sc, asc] = F.sort;
   const head = `<div class="fx-r fx-h" role="row">${MT_COLS.map(([t, tip], i) => `<button type="button" role="columnheader" class="fx-c" data-mts="${k}:${i}" title="${tip}" aria-sort="${i === sc ? (asc ? 'ascending' : 'descending') : 'none'}">${t}</button>`).join('')}</div>`;
   const rows = F.order.map((r, i) => `<div class="fx-r${F.row === i ? ' sel' : ''}" role="row" data-mtr="${k}:${i}"><span class="fx-c fx-hm${r.home.own ? ' own' : ''}">${shirtHTML(r.home.shirt)}<span class="fx-nm">${esc(r.home.name)}</span></span><span class="fx-c fx-res${r.played ? '' : ' np'}">${esc(r.res)}</span><span class="fx-c fx-aw${r.away.own ? ' own' : ''}"><span class="fx-nm">${esc(r.away.name)}</span>${shirtHTML(r.away.shirt)}</span></div>`).join('');
-  return `<section class="ts-sec lg-sec fx-sec" role="table" aria-label="${title}" style="--n:${Math.max(1, F.order.length)}"><h3>${title}</h3><div class="lg-body fx-body" id="mt-${k}">${head}${rows}</div></section>`;
+  return `<section class="ts-sec lg-sec fx-sec" role="table" aria-label="${title}" style="--n:${Math.max(1, F.order.length)}"><h3>${title}</h3><div class="lg-body fx-body" id="mt-${k}">${head}${rows || '<div class="fx-r fx-blank" aria-hidden="true"></div>'}</div></section>`;
 }
 function mtClick(e, F, k) {
   const hd = e.target.closest(`[data-mts^="${k}:"]`);
@@ -5568,7 +5609,7 @@ function viewClubGen() {
           <div class="lg-r cg-dr" role="row" data-cgd>${CG_DCOLS.map((x, i) => `<span class="lg-c num">${esc(t[i] ?? '')}</span>`).join('')}</div></div></section>
         <section class="ts-sec lg-sec cg-cup" role="table" aria-label="Cup"><h3>Cup</h3><div class="lg-body cg-body" id="cg-cups">
           <div class="lg-r lg-h cg-cr" role="row"><button type="button" role="columnheader" class="lg-c lg-nm" data-cgcs="0" title="Sort by Cup name" aria-sort="${cs === 0 ? (ca ? 'ascending' : 'descending') : 'none'}">Name</button><button type="button" role="columnheader" class="lg-c lg-nm" data-cgcs="1" title="Sort by Cup round" aria-sort="${cs === 1 ? (ca ? 'ascending' : 'descending') : 'none'}">Round</button></div>
-          ${cups}</div></section>
+          ${cups || '<div class="lg-r cg-cr cg-blank" aria-hidden="true"></div>'}</div></section>
         <section class="ts-sec lg-sec cg-pos" role="table" aria-label="Position"><h3>Position</h3><div class="lg-body cg-body">
           <div class="lg-r lg-h cg-pr" role="row">${['Current', 'Previous', 'Highest', 'Lowest'].map((k) => `<span class="lg-c">${k}</span>`).join('')}</div>
           <div class="lg-r cg-pr" role="row">${D.pos.map((v) => `<span class="lg-c num">${esc(v)}</span>`).join('')}</div></div></section>
@@ -6236,7 +6277,7 @@ function ssStart(p, e) {
 function ssTarget(x, y) {
   const el = document.elementFromPoint(x, y), box = el && el.closest('#ss-org [data-box]'); if (!box) return null;
   const k = box.dataset.box, s = el.closest('.ss-slot[data-slot]');
-  return { box: k, el: box, slot: k === 'remove' ? -1 : s ? +s.dataset.slot : (S.ss.data[k] || []).length };
+  return { box: k, el: box, slotEl: k === 'remove' || k === 'manager' ? null : s, slot: k === 'remove' ? -1 : s ? +s.dataset.slot : (S.ss.data[k] || []).length };
 }
 function ssAuto() { const d = SSD.d, o = $('#ss-org'); if (!d || !o || o.scrollHeight <= o.clientHeight + 1) return; const r = o.getBoundingClientRect(), x = d.lx, y = d.ly;
   const v = x < r.left || x > r.right ? 0 : y < r.top + 36 ? -1 : y > r.bottom - 36 ? 1 : 0;
@@ -6244,8 +6285,11 @@ function ssAuto() { const d = SSD.d, o = $('#ss-org'); if (!d || !o || o.scrollH
 function ssMove(e) {
   const d = SSD.d; if (!d || e.pointerId !== d.pid) return; d.lx = e.clientX; d.ly = e.clientY; if (!d.raf) d.raf = requestAnimationFrame(ssAuto);
   d.ghost.style.transform = `translate(${e.clientX + 10}px,${e.clientY - 28}px)`;
-  const t = ssTarget(e.clientX, e.clientY), el = t && t.box !== 'manager' && !(t.box === 'remove' && d.from === 'staff') ? t.el : null;
+  const t = ssTarget(e.clientX, e.clientY), ok = t && t.box !== 'manager' && !(t.box === 'remove' && d.from === 'staff');
+  // vak: amber rand (niet bij slepen binnen hetzelfde vak); regel onder de vinger geel zoals Team Selection (wens Kevin 7-12)
+  const el = ok && t.box !== d.from ? t.el : null, row = ok && t.slotEl && t.slotEl !== d.el ? t.slotEl : null;
   if (el !== d.over) { d.over?.classList.remove('ss-over'); el?.classList.add('ss-over'); d.over = el; }
+  if (row !== d.tg) { d.tg?.classList.remove('ss-tg'); row?.classList.add('ss-tg'); d.tg = row; }
 }
 document.addEventListener('pointerdown', (e) => {
   if (S.tab !== 'ss' || !S.ss || !S.ss.data || S.ssBusy || e.button > 0 || SSD.d) return;
@@ -6263,7 +6307,7 @@ document.addEventListener('pointermove', (e) => {
 function ssUp(e, cancel) {
   const p = SSD.p; if (p && (!e || e.pointerId === p.pid)) { clearTimeout(p.timer); SSD.p = null; }
   const d = SSD.d; if (!d || (e && e.pointerId !== d.pid)) return; SSD.d = null;
-  d.ghost.remove(); d.el.classList.remove('ss-src'); d.over?.classList.remove('ss-over'); if (d.raf) cancelAnimationFrame(d.raf);
+  d.ghost.remove(); d.el.classList.remove('ss-src'); d.over?.classList.remove('ss-over'); d.tg?.classList.remove('ss-tg'); if (d.raf) cancelAnimationFrame(d.raf);
   if (cancel || !e) return;
   SSD.justDropped = true; setTimeout(() => { SSD.justDropped = false; }, 400);
   const t = ssTarget(e.clientX, e.clientY); if (!t || t.box === 'manager') return;
@@ -6853,7 +6897,7 @@ async function clubInfo(list, idx, onMove) {
   const players = (title, rows, lb) => `<section class="md-sec ci-sec"><h3>${esc(title)}</h3>
     <div class="ci-tab" role="table"><div class="ci-pr ci-ph" role="row"><span>Name</span><span>Pos</span><span>Role</span><span class="r">Age</span><span class="r">Rtg</span><span class="r">Value</span></div>
     ${rows.map((p) => `<div class="ci-pr" role="row"><span class="ci-pn"><span>${esc(p.name)}</span>${p.nonEC ? ecHTML() : ''}${p.flag ? flagHTML(p.nat) : ''}</span>
-      <span>${posIcon(p.line, lb)}</span><span>${roleIcon(p.role, lb)}</span><span class="r">${p.age}</span><span class="r">${p.rtg}</span><span class="r">${esc(p.value)}</span></div>`).join('')}</div></section>`;
+      <span>${posIcon(p.line, lb)}</span><span>${roleIcon(p.role, lb)}</span><span class="r">${p.age}</span><span class="r">${p.rtg}</span><span class="r">${esc(p.value)}</span></div>`).join('') || '<div class="ci-pr ci-blank" aria-hidden="true"><span>&nbsp;</span></div>'}</div></section>`;
   const draw = () => {
     const i = info, lb = i.labels, f = (k, v) => `<div class="ci-f"><span class="k">${esc(k)}</span><b>${esc(v)}</b></div>`;
     const body = tab === 'general' ? `<section class="md-sec ci-gsec"><h3>${esc(lb.tabs[0])}</h3><div class="ci-gen">
@@ -6901,10 +6945,21 @@ function natPicker(box, items, onPick, label = 'Choose') {
     const cur = +box.dataset.v;
     const l = h(`<ul class="nat-list" role="listbox" aria-label="${esc(label)}">${items.map((n) => `<li role="option" aria-selected="${n.id === cur}" tabindex="-1" data-id="${n.id}">${itemLead(n)}<span>${esc(n.name)}</span>${itemFlag(n)}</li>`).join('')}</ul>`).firstChild;
     box.append(l); btn.setAttribute('aria-expanded', 'true');
-    // open upwards when there is more room above (landscape phones are low)
-    const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom, above = r.top;
-    if (below < 220 && above > below) { l.classList.add('up'); l.style.maxHeight = Math.max(140, above - 12) + 'px'; } else l.style.maxHeight = Math.max(140, below - 12) + 'px';
-    const sel = l.querySelector('[aria-selected="true"]') || l.firstChild; sel.scrollIntoView({ block: 'center' }); sel.focus({ preventScroll: true });
+    // open upwards when there is more room above (landscape phones are low). De lijst staat vast in het venster (position fixed), zodat een
+    // scrollkolom eromheen hem niet afknipt (Scout > Preferred Role op de iPhone XS, opmerking Kevin 7-12); scrollen of draaien sluit hem.
+    const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom, above = r.top, up = below < 220 && above > below;
+    l.classList.toggle('up', up); l.style.maxHeight = Math.max(0, Math.min(up ? above : below, innerHeight) - 12) + 'px';
+    l.style.position = 'fixed'; l.style.right = 'auto'; l.style.bottom = 'auto'; l.style.minWidth = r.width + 'px';
+    if (!l.closest('.ts-co')) l.style.width = r.width + 'px';
+    l.style.left = r.left + 'px'; l.style.top = (up ? r.top - 4 - l.offsetHeight : r.bottom + 4) + 'px';
+    { const q = l.getBoundingClientRect(), want = up ? r.top - 4 - q.height : r.bottom + 4; // correctie als een voorouder fixed verschuift (transform)
+      l.style.left = (r.left + r.left - q.left) + 'px'; l.style.top = (parseFloat(l.style.top) + want - q.top) + 'px';
+      const q2 = l.getBoundingClientRect(); if (q2.right > innerWidth - 4) l.style.left = (parseFloat(l.style.left) - (q2.right - innerWidth + 4)) + 'px'; }
+    const onScroll = (e) => { if (!l.contains(e.target)) close(false); };
+    setTimeout(() => { if (l.isConnected) { addEventListener('scroll', onScroll, true); addEventListener('resize', onScroll); } }, 50);
+    const mo = new MutationObserver(() => { if (!l.isConnected) { removeEventListener('scroll', onScroll, true); removeEventListener('resize', onScroll); mo.disconnect(); } });
+    mo.observe(box, { childList: true });
+    const sel = l.querySelector('[aria-selected="true"]') || l.firstChild; l.scrollTop = Math.max(0, sel.offsetTop - (l.clientHeight - sel.offsetHeight) / 2); sel.focus({ preventScroll: true });
     // preventDefault: de lijst staat in een <label>; anders klikt het label daarna zelf op de knop en gaat de lijst onzichtbaar weer open
     l.onclick = (e) => { e.preventDefault(); const li = e.target.closest('li'); if (li) pick(+li.dataset.id); };
     l.onkeydown = (e) => {
