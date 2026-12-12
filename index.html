@@ -1271,8 +1271,10 @@ html.kb-open body{padding-bottom:var(--kbh,0px)}
   .cr-sk .pd-pc{min-height:19px;padding:0;font-size:.76em}.cr-sk .pd-bar{height:.85em}.cr-gr .gsvg{margin:.25em .3em .3em;min-height:60px}}
 /* Football Today zonder club (0x4174e9): Potential Vacancies over de volle breedte onder kalender en Schedule/Mail; bovenbalk alleen de naam */
 .ft.unemp{grid-template-rows:minmax(0,1.5fr) minmax(0,1fr)} /* zoals het origineel: kalender en Schedule/Mail hoger, de vacatures eronder */
-.ft-vac{grid-column:1/-1;display:flex;flex-direction:column;min-height:0}.ft-vac .mk{flex:1;min-height:0;display:flex;flex-direction:column;padding:0}
-.ft-vac .mk-body{flex:1;min-height:0;overflow:auto}.ft-vac .fg-b{padding:.35em .5em .45em}
+/* vacatures zo hoog als de inhoud (leeg = één lege regel), scrollen pas als het niet past; Manager Factfile los eronder (wens Kevin 12-12) */
+.ft-vw{grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;gap:1.4vh;min-height:0}
+.ft-vac{flex:0 1 auto;display:flex;flex-direction:column;min-height:0}.ft-vac .mk{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:0}
+.ft-vac .mk-body{flex:0 1 auto;min-height:0;overflow:auto}.ft-vb{flex:none;display:flex;justify-content:flex-end;margin-top:auto}
 .gm-mgr b{display:inline-block;padding:.25em 1.4em;border-radius:.4em;background:rgba(0,0,0,.25);color:#fff;font-weight:600;letter-spacing:.02em}
 .gt-node[aria-disabled=true]{opacity:.42;cursor:default}
 </style>
@@ -3768,8 +3770,8 @@ function viewToday() {
       <section class="fs card"><h3>Schedule</h3><ul class="fs-l">${sched || '<li class="fs-none">Nothing planned.</li>'}</ul></section>
       <section class="fm card"><h3>Mail Messages</h3><div class="fm-hd"><span>From</span><span>Total</span><span>UnRead</span></div><ul class="fm-l">${mail}</ul></section>
     </div>
-    ${D.vac ? `<section class="ts-sec ft-vac" role="table" aria-label="Potential Vacancies"><h3>Potential Vacancies</h3><div class="mk mm"><div class="mk-body" id="mm-body" title="Potential Vacancies">${mmTable('va')}</div></div>
-      <div class="fg-b"><span class="sp"></span><button class="fgb red" data-ff title="Display your factfile">Manager Factfile</button></div></section>` : ftGraphsHTML(g)}
+    ${D.vac ? `<div class="ft-vw"><section class="ts-sec ft-vac" role="table" aria-label="Potential Vacancies"><h3>Potential Vacancies</h3><div class="mk mm"><div class="mk-body" id="mm-body" title="Potential Vacancies">${mmTable('va')}</div></div></section>
+      <div class="ft-vb"><button class="fgb red" data-ff title="Display your factfile">Manager Factfile</button></div></div>` : ftGraphsHTML(g)}
   </div>`;
 }
 // graphs are drawn at the real pixel size of their box (readable scale labels), again after every render and on resize
