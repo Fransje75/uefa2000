@@ -4525,8 +4525,14 @@ async function loadPitch() {
   try { const r = await rpc('pitch'); S.pt = { data: r.pt }; if (r.frame) S.fr = r.frame; } catch (e) { toast('Error: ' + e.message); }
   S.ptLoading = false; renderGame();
 }
-async function ptAct(args, rpcName = 'pitchAct') {
-  if (S.ptBusy) return; S.ptBusy = true;
+function ptAct(args, rpcName = 'pitchAct') { return actQueue('pt', () => ptActNow(args, rpcName)); }
+// Acties op een scherm met een werkkopie in de worker (Pitch Tactics, Team/Individual Training, Club Details General, Staff Selection) lopen
+// achter elkaar: een actie die binnenkomt terwijl de vorige nog loopt, wacht op zijn beurt. Tot 13-12 viel hij stil weg (`if (S.xBusy) return`);
+// dan toonde bv. de View Mode-keuzelijst van Individual Training al Youth terwijl het scherm op het eerste elftal bleef (ui-train faalde onder belasting).
+const ACTQ = {};
+function actQueue(k, fn) { const p = (ACTQ[k] || Promise.resolve()).then(() => fn(), () => fn()); ACTQ[k] = p.catch(() => {}); return p; }
+async function ptActNow(args, rpcName) {
+  S.ptBusy = true;
   try { const r = await rpc(rpcName, args); S.pt = { data: r.pt }; if (r.frame) S.fr = r.frame; S.lineup = null; if (S.ts) S.ts.data = null; S.ptBusy = false; renderGame();
     for (const m of r.msgs || []) await uefaMsg(m, 'ok'); return r; }
   catch (e) { S.ptBusy = false; toast('Error: ' + e.message); renderGame(); }
@@ -4720,8 +4726,9 @@ async function loadTrainTeam() {
   try { const r = await rpc('teamTrain'); S.tt = { data: r.tt }; if (r.frame) S.fr = r.frame; } catch (e) { toast('Error: ' + e.message); }
   S.ttLoading = false; renderGame();
 }
-async function ttAct(args, rpcName = 'teamTrainAct') {
-  if (S.ttBusy) return; S.ttBusy = true;
+function ttAct(args, rpcName = 'teamTrainAct') { return actQueue('tt', () => ttActNow(args, rpcName)); }
+async function ttActNow(args, rpcName) {
+  S.ttBusy = true;
   try { const r = await rpc(rpcName, args); S.tt = { data: r.tt }; if (r.frame) S.fr = r.frame; S.ttBusy = false; renderGame(); return r; }
   catch (e) { S.ttBusy = false; toast('Error: ' + e.message); renderGame(); }
 }
@@ -5732,8 +5739,9 @@ function drawClubGen() {
 addEventListener('resize', () => { if (S.tab === 'cg') { clearTimeout(S.cgT); S.cgT = setTimeout(drawClubGen, 80); } });
 // baanknoppen (0x402a00): eerst de vraag van het origineel (berichtvenster, teksttabel 0x5f: 0xc Permission, 0xd Apply, 0x2f Accept, 0x30 Retract);
 // bij het vinkje het antwoord 0x402c70. Na Accept hoort de manager bij de nieuwe club: alles opnieuw en Football Today, zoals het origineel.
-async function clubGenPress(id) {
-  const G = S.cg; if (!G || !G.data || S.cgBusy) return; S.cgBusy = true;
+function clubGenPress(id) { return actQueue('cg', () => clubGenPressNow(id)); }
+async function clubGenPressNow(id) {
+  const G = S.cg; if (!G || !G.data) return; S.cgBusy = true;
   try {
     const q = await rpc('clubGenPress', { club: G.data.club, id });
     if (q.r.msg != null && await uefaMsg(q.r.text)) {
@@ -6052,8 +6060,9 @@ async function loadTrainInd() {
   try { const r = await rpc('indTrain'); S.it = { data: r.it, pcOn: null }; if (r.frame) S.fr = r.frame; } catch (e) { toast('Error: ' + e.message); }
   S.itLoading = false; renderGame();
 }
-async function itAct(args, { keepPc = true } = {}) {
-  if (S.itBusy) return; S.itBusy = true;
+function itAct(args, opts) { return actQueue('it', () => itActNow(args, opts)); }
+async function itActNow(args, { keepPc = true } = {}) {
+  S.itBusy = true;
   const sc = $('#it-body')?.scrollTop || 0, sl = $('#it-body')?.scrollLeft || 0;
   try { const r = await rpc('indTrainAct', args); const pc = keepPc && S.it ? S.it.pcOn : null; S.it = { data: r.it, pcOn: pc }; if (r.frame) S.fr = r.frame; }
   catch (e) { toast('Error: ' + e.message); }
@@ -6643,8 +6652,9 @@ async function loadStaffSel() {
   try { const r = await rpc('staffSel'); ssApply(r.ss, false); S.ss.bsel = null; } catch (e) { toast('Error: ' + e.message); }
   S.ssLoading = false; renderGame();
 }
-async function ssAct(op, args) {
-  if (S.ssBusy) return; S.ssBusy = true;
+function ssAct(op, args) { return actQueue('ss', () => ssActNow(op, args)); }
+async function ssActNow(op, args) {
+  S.ssBusy = true;
   const b = $('#ss-body'), pos = b ? [b.scrollTop, b.scrollLeft] : null;
   try { const r = await rpc(op, args); ssApply(r.ss, true); if (r.ss.err) toast(r.ss.err); } catch (e) { toast('Error: ' + e.message); }
   S.ssBusy = false; renderGame(); const nb = $('#ss-body'); if (nb && pos) { nb.scrollTop = pos[0]; nb.scrollLeft = pos[1]; }
