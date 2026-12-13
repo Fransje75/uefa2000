@@ -622,7 +622,7 @@ div.tt{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,6.3fr);grid-tem
 .tt-hrs .tt-hd0{display:none}
 .tt-day{display:grid;grid-template-rows:auto minmax(0,1fr);gap:2px;min-height:0}
 .tt-dl{display:flex;align-items:center;justify-content:center;gap:.4em;position:relative;font:600 .74em/1.25 var(--body);background:#E7ECEF;border-radius:.25em;padding:0 .5em;min-width:0;white-space:nowrap}
-.tt-dl.today b{color:#1A8F2E}.tt-dl .vtc{width:1.3em;height:1em;flex:none}
+.tt-dl.today b{color:#1A8F2E}.tt-dl .vtc{width:1.1em;height:1.1em;flex:none}
 .tt-mt{position:absolute;right:.5em;max-width:40%;overflow:hidden;text-overflow:ellipsis;color:#11335A;font-weight:600}
 .tt-cells{min-height:0}
 .tt-t{min-height:0;min-width:0;display:grid;place-items:center;background:#1E2A44;border:1px solid #B79A45;border-radius:.3em;padding:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1633,12 +1633,12 @@ const VEC = (() => {
     const s = `<svg class="vdr" viewBox="${DRILL_VB[i] || '0 0 48 48'}" aria-hidden="true" focusable="false">${DRILL[i] || ''}<\/svg>`;
     cache.set(k, s); return s;
   }
-  // trainingskamp (icnTCamp.bmp): tentje
+  // trainingskamp (icnTCamp.bmp): eigen ontwerp, oranje pion met witte streep (wens Kevin 13-12, was een tentje)
+  const CONE = '<rect x="1.4" y="13" width="13.2" height="2.2" rx=".7" fill="#D9581A" stroke="#A9420E" stroke-width=".6"/><path d="M6.6 1.3h2.8L12.6 13.3H3.4z" fill="#F57C21" stroke="#A9420E" stroke-width=".6" stroke-linejoin="round"/><path d="M5.34 6.1h5.32l.65 2.5H4.69z" fill="#fff"/>';
   function tent() {
-    return '<svg class="vtc" viewBox="0 0 20 16" aria-hidden="true" focusable="false"><path d="M10 1.5L19 14.5H1Z" fill="#F2C14E" stroke="#7A5A14" stroke-width="1" stroke-linejoin="round"/>'
-      + '<path d="M10 6L13.5 14.5H6.5Z" fill="#7A5A14"/><path d="M10 1.5V0.5" stroke="#7A5A14"/><\/svg>';
+    return '<svg class="vtc" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' + CONE + '<\/svg>';
   }
-  return { flag, shirt, role, globe, glyphs, badge, drill, tent, hasGlyph: (c) => !!GL[c], POSCOL };
+  return { flag, shirt, role, globe, glyphs, badge, drill, tent, CONE, hasGlyph: (c) => !!GL[c], POSCOL };
 })();
 
 // Inflate/deflate in gewone JS, voor browsers zonder DecompressionStream/CompressionStream (Safari < 16.4, bv. iPad Air 2 met iPadOS 15).
@@ -4011,7 +4011,7 @@ const POSL = 'GDMA', roleLine = (r) => (r === 0 ? 0 : r <= 6 ? 1 : r <= 11 ? 2 :
 // Transferstatus (wens Kevin 4-12, zoals het origineel): wapperende vlaggetjes met euroteken: groen icnTranb (te koop, 0x606208), geel icnTranL (te leen,
 // 0x606238), rood icnFree (transfervrij, 0x60623c); geel met pijl icnLoanO (0x606234) / icnLoanI (0x606230). Eigen vectortekening.
 const TS_IC = {
-  camp: ['Training Camp', '<path d="M8 2 1.5 13.5h13z" fill="#3E8E4A"/><path d="M8 2 1.5 13.5H5.6L8 8.6l2.4 4.9h4.1z" fill="#57B565"/><path d="M8 8.6 5.9 13.5h4.2z" fill="#1E3A24"/><path d="M8 .8v2.4" stroke="#C9CED3" stroke-width="1.1"/>'],
+  camp: ['Training Camp', VEC.CONE], // oranje pion met witte streep (wens Kevin 13-12), zelfde als Team Training (VEC.tent)
   derby: ['Derby', '<circle cx="5.6" cy="8" r="4.4" fill="none" stroke="#E0463C" stroke-width="1.8"/><circle cx="10.4" cy="8" r="4.4" fill="none" stroke="#3B7DD8" stroke-width="1.8"/>'],
   superDerby: ['Big Derby', '<circle cx="5.6" cy="8" r="4.4" fill="#E0463C" fill-opacity=".35" stroke="#E0463C" stroke-width="1.8"/><circle cx="10.4" cy="8" r="4.4" fill="#3B7DD8" fill-opacity=".35" stroke="#3B7DD8" stroke-width="1.8"/><path d="M8 4.6 8.9 7h2.5l-2 1.5.8 2.4L8 9.4l-2.2 1.5.8-2.4-2-1.5h2.5z" fill="#F2C21C"/>'],
   injured: ['Injured', '<rect x="1" y="1" width="14" height="14" rx="3" fill="#D8242C"/><path d="M8 3.5v9M3.5 8h9" stroke="#fff" stroke-width="2.6"/>'],
