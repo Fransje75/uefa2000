@@ -1276,22 +1276,24 @@ html.kb-open body{padding-bottom:var(--kbh,0px)}
 .ft-vac{flex:0 1 auto;display:flex;flex-direction:column;min-height:0}.ft-vac .mk{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:0}
 .ft-vac .mk-body{flex:0 1 auto;min-height:0;overflow:auto}.ft-vb{flex:none;display:flex;justify-content:flex-end;margin-top:auto}
 /* Club Details > Players (scherm 0x1a): opzet van Tables and Statistics > Players; kolommen per view mode; nummerbalk en Delegate! onder de lijst */
-div.cp{grid-template-rows:auto minmax(0,1fr) auto}
-.cp .cp-sec{align-self:stretch;max-height:100%}
-.cp .ts-row{grid-template-columns:2.4em minmax(9em,1.6fr) 1.7em 2.6em repeat(4,2.6em) 4.6em 5.6em 6.2em;width:max(100%,calc(46em + 1em))}
-.cp.cp-v1 .ts-row{grid-template-columns:2.4em minmax(9em,1.6fr) 1.7em 2.6em 2.8em 3.4em repeat(4,2.4em) 2.9em;width:max(100%,calc(39em + 1em))}
-.cp.cp-v2 .ts-row{grid-template-columns:2.4em minmax(9em,1.6fr) 1.7em 2.6em repeat(11,2.45em);width:max(100%,calc(43.5em + 1em))}
-.cp.cp-v3 .ts-row{grid-template-columns:minmax(9em,1.6fr) 1.7em 2.6em repeat(4,2.6em) 5.6em 6.2em;width:max(100%,calc(36em + 1em))}
-.cp.cp-v4 .ts-row{grid-template-columns:minmax(9em,1.6fr) 1.7em 2.6em repeat(11,2.45em);width:max(100%,calc(41em + 1em))}
-.cp{--cpno:2.4em}
+div.cp{grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+/* tabel zo hoog als de inhoud (algemene regel, wens Kevin 13-12); de lijst scrolt pas als hij niet past */
+.cp .cp-sec{align-self:start;max-height:100%}
+/* grotere schermen (wens Kevin 13-12): geen horizontaal scrollen; kolommen delen de breedte (Name het meest), getallen houden hun vaste minimum */
+.cp .ts-row{grid-template-columns:2em minmax(0,3fr) 1.7em 2.6em repeat(4,minmax(2.2em,1fr)) minmax(4.4em,1.7fr) minmax(4.6em,1.9fr) minmax(5.4em,2.2fr);width:100%}
+.cp.cp-v1 .ts-row{grid-template-columns:2em minmax(0,3fr) 1.7em 2.6em minmax(2.4em,1fr) minmax(3.2em,1.3fr) repeat(4,minmax(2em,1fr)) minmax(2.6em,1fr);width:100%}
+.cp.cp-v2 .ts-row{grid-template-columns:2em minmax(0,3fr) 1.7em 2.6em repeat(11,minmax(1.9em,1fr));width:100%}
+.cp.cp-v3 .ts-row{grid-template-columns:minmax(0,3fr) 1.7em 2.6em repeat(4,minmax(2.2em,1fr)) minmax(4.6em,1.9fr) minmax(5.4em,2.2fr);width:100%}
+.cp.cp-v4 .ts-row{grid-template-columns:minmax(0,3fr) 1.7em 2.6em repeat(11,minmax(1.9em,1fr));width:100%}
+.cp{--cpno:2em}
 .cp:not(.cp-v3):not(.cp-v4) .ts-row>:first-child{position:sticky;left:0;z-index:2;background:inherit;align-self:stretch;display:flex;align-items:center;justify-content:center;margin-left:-.5em;padding-left:.5em}
-.cp:not(.cp-v3):not(.cp-v4) .ts-row .ts-nm{left:var(--cpno);margin-left:0;padding-left:.2em}
+.cp:not(.cp-v3):not(.cp-v4) .ts-row .ts-nm{left:calc(var(--cpno) + .5em);margin-left:0;padding-left:.2em}
 .cp .ts-h>:first-child{z-index:4}
 .cp .cp-no{text-align:center;padding-right:.2em}.cp .ts-h [data-cps]{cursor:pointer}
 .cp .ts-row.cp-tg{background:#FFF3C4;outline:2px solid var(--amber);outline-offset:-2px}
-.cp-foot{display:flex;align-items:center;gap:1vh;min-height:0}
-.cp-nums{flex:1;display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:2px;max-width:46em}
-.cp-num{display:flex;align-items:center;justify-content:center;height:clamp(18px,3vh,24px);border-radius:4px;border:1px solid #c9d3c6;background:#fff;color:var(--ink);font-size:.78em;font-weight:600;
+.cp-foot{display:flex;align-items:center;gap:1vh;min-height:0;min-width:0}
+.cp-nums{flex:1 1 0;min-width:0;display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:2px;max-width:46em}
+.cp-num{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;height:clamp(18px,3vh,24px);border-radius:4px;border:1px solid #c9d3c6;background:#fff;color:var(--ink);font-size:.78em;font-weight:600;
   font-variant-numeric:tabular-nums;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .cp-num.held{background:var(--turf);border-color:var(--turf);color:#fff}
 .cp-ghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-120%);min-width:2em;padding:.2em .4em;border-radius:5px;background:var(--amber);color:#1b1b1b;font-weight:700;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.3)}
