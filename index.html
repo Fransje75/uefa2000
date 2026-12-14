@@ -2100,8 +2100,6 @@ document.addEventListener('beforeinput', (e) => {
 const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 const fmtDate = (d) => d ? `${d[0]} ${MONTHS[d[1] - 1]} ${d[2]}` : '';
 const money = (n) => n < 0 ? '−' + money(-n) : n >= 1e6 ? `£${(n / 1e6).toLocaleString('nl-NL', { maximumFractionDigits: 2 })} mln` : n >= 1e3 ? `£${Math.round(n / 1e3)}k` : `£${n}`;
-const POS = ['K', 'V', 'M', 'A'];
-const ATTR_NL = ['Keepen', 'Tackelen', 'Passen', 'Dribbelen', 'Koppen', 'Schieten', 'Kracht', 'Snelheid', 'Fitheid', 'Moraal', 'Behendigheid', 'Agressie', 'Zelfvertrouwen', 'Empathie', 'Hebzucht', 'Intelligentie', 'Wilskracht', 'Invloed', 'Blessuregevoelig', 'Dekken', 'Potentieel', 'Beoordeling'];
 const KEY_ATTRS = [[0, 10, 17], [1, 19, 4, 6], [2, 3, 15, 8], [5, 7, 4, 3]];
 const overall = (p) => Math.round(KEY_ATTRS[p.pos].reduce((s, k) => s + p.attrs[k], 0) / KEY_ATTRS[p.pos].length);
 
@@ -2301,149 +2299,7 @@ function scoreboard(d, busyText) {
   </div></header>`;
 }
 
-const ICON = {
-  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-  squad: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.1 4.6 1.7 5.5 4.4"/>',
-  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/>',
-  fixtures: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
-  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
-};
-function dock() {
-  const tabs = [['home', 'Overzicht'], ['mail', 'Post'], ['squad', 'Selectie'], ['table', 'Competitie'], ['menu', 'Menu']];
-  const un = S.dash && S.dash.unread ? S.dash.unread.mail + S.dash.unread.news : 0;
-  return `<div class="dock"><div class="inner">
-    <button class="go" id="go" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Bezig met spelen…' : 'Doorgaan'}<small>${S.busy ? 'De originele spellogica verwerkt de dagen' : 'Naar het volgende moment in de agenda'}</small></button>
-    <nav class="tabs">${tabs.map(([k, l]) => `<button data-tab="${k}" ${S.tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}${k === 'mail' && un ? `<i class="badge" aria-label="${un} ongelezen">${un > 99 ? '99+' : un}</i>` : ''}</button>`).join('')}</nav>
-  </div></div>`;
-}
-
-function fixtureRow(f, clubName) {
-  const won = f.played && ((f.isHome && f.hg > f.ag) || (!f.isHome && f.ag > f.hg)), lost = f.played && ((f.isHome && f.hg < f.ag) || (!f.isHome && f.ag < f.hg));
-  const r = !f.played ? '' : won ? 'W' : lost ? 'V' : 'G';
-  return `<li>${f.played ? `<span class="res ${r}" aria-label="${{ W: 'gewonnen', V: 'verloren', G: 'gelijk' }[r]}"></span>` : ''}
-    <div class="grow"><div>${esc(f.homeName)} – ${esc(f.awayName)}</div><div class="sub">${fmtDate(f.date)} · ${esc(f.comp)}${f.leg ? ` · ${f.leg}e wedstrijd` : ''}${f.played && f.att ? ` · ${f.att.toLocaleString('nl-NL')} toeschouwers` : ''}</div>${cupNote(f)}</div>
-    <div class="score">${f.played ? `${f.hg}–${f.ag}` : f.isHome ? 'thuis' : 'uit'}</div></li>`;
-}
-
-// tweeluik en beslissing van een bekerwedstrijd (zie View.cupFixtures)
-function cupNote(f) {
-  if (!f.cup || !f.played) return '';
-  const parts = [];
-  if (f.agg) parts.push(`totaal ${f.agg[0]}–${f.agg[1]}`);
-  if (f.winner) {
-    const how = { pen: 'na strafschoppen', aet: 'na verlenging', away: 'op uitdoelpunten' }[f.decided];
-    parts.push(`${esc(f.winner === 'home' ? f.homeName : f.awayName)} door ${how}`);
-  }
-  return parts.length ? `<div class="sub cupnote">${parts.join(' · ')}</div>` : '';
-}
-function viewHome() {
-  const d = S.dash; if (!d) return '';
-  const top = d.table.slice(0, Math.max(5, Math.min(d.table.length, d.pos + 1)));
-  const un = d.unread || { mail: 0, news: 0 };
-  return `${d.mail && d.mail.length ? `<section><h2>Nieuwe post <span class="count">${un.mail}</span></h2><ul class="list">${d.mail.map(mailRow).join('')}
-    ${un.mail > d.mail.length ? `<li class="tap" data-tab="mail" tabindex="0"><div class="grow sub">Alle ${un.mail} ongelezen berichten bekijken</div></li>` : ''}</ul></section>` : ''}
-  <section><h2>Volgende wedstrijden</h2><ul class="list">${d.next.length ? d.next.slice(0, 3).map((f) => fixtureRow(f)).join('') : '<li class="empty">Geen wedstrijden gepland.</li>'}</ul></section>
-  <section><h2>Laatste uitslagen</h2><ul class="list">${d.last.length ? d.last.map((f) => fixtureRow(f)).join('') : '<li class="empty">Nog geen wedstrijden gespeeld. Tik op Doorgaan om het seizoen te starten.</li>'}</ul></section>
-  <section><h2>${esc(d.club.division)}</h2>${tableHtml(top)}</section>
-  ${d.balance != null ? `<section><h2>Financiën</h2><ul class="list"><li class="tap" data-gofin tabindex="0"><div class="grow">Banksaldo</div><div class="end num ${d.balance < 0 ? 'neg' : ''}">${money(d.balance)}</div></li></ul></section>` : ''}`;
-}
-function tableHtml(rows, mode = 'all') {
-  if (mode === 'form') return `<table class="tbl"><thead><tr><th>#</th><th class="n">Club</th><th class="n">Laatste 6</th><th>P</th></tr></thead><tbody>
-  ${rows.map((r) => `<tr class="${r.me ? 'me' : ''}"><td>${r.pos}</td><td class="n">${esc(r.name)}</td><td class="n form">${r.form.map((x) => `<span class="res ${x}" aria-label="${{ W: 'gewonnen', V: 'verloren', G: 'gelijk' }[x]}"></span>`).join('') || '–'}</td><td>${r.pts}</td></tr>`).join('')}</tbody></table>`;
-  const pick = (r) => (mode === 'home' ? r.home : mode === 'away' ? r.away : r);
-  const pts = (r) => (mode === 'all' ? r.pts : 3 * pick(r).w + pick(r).d);
-  return `<table class="tbl"><thead><tr><th>#</th><th class="n">Club</th><th>G</th><th>W</th><th>GL</th><th>V</th><th>+/−</th><th>P</th></tr></thead><tbody>
-  ${rows.map((r) => { const x = pick(r); return `<tr class="${r.me ? 'me' : ''}"><td>${r.pos}</td><td class="n">${esc(r.name)}</td><td>${x.p}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td>${x.gf - x.ga > 0 ? '+' : ''}${x.gf - x.ga}</td><td>${pts(r)}</td></tr>`; }).join('')}</tbody></table>`;
-}
 // ---- Competitie: stand, programma en statistieken van alle competities (zie emu/stats.js) ----
-function csState() { if (!S.cs) S.cs = { div: S.dash.club.divId, view: 'all', fkey: 'mine', sdiv: S.dash.club.divId, scomp: 0, sstat: 'goals' }; return S.cs; }
-function compSelect(id, value, withCups, withMine) {
-  const C = S.comps || [];
-  return `<select id="${id}" aria-label="Competitie">${withMine ? `<option value="mine" ${value === 'mine' ? 'selected' : ''}>Mijn club (${esc(S.dash.club.name)})</option>` : ''}${C.map((co) => {
-    const opts = [...co.divs.map((d) => ({ v: withCups ? d.key : d.key.slice(1), n: d.name })), ...(withCups ? co.cups.map((k) => ({ v: k.key, n: k.name })) : [])];
-    return opts.length ? `<optgroup label="${esc(co.name)}">${opts.map((o) => `<option value="${esc(String(o.v))}" ${String(o.v) === String(value) ? 'selected' : ''}>${esc(o.n)}</option>`).join('')}</optgroup>` : '';
-  }).join('')}</select>`;
-}
-function viewComp() {
-  const sub = S.csub || 'table';
-  const seg = `<div class="seg three" role="group" aria-label="Weergave">${[['table', 'Stand'], ['fixtures', 'Programma'], ['stats', 'Statistieken']].map(([k, l]) => `<button data-csub="${k}" aria-pressed="${sub === k}">${l}</button>`).join('')}</div>`;
-  return seg + (sub === 'fixtures' ? viewFixtures() : sub === 'stats' ? viewPStats() : viewTable());
-}
-function viewTable() {
-  const cs = csState(), T = S.ctable;
-  const chips = `<div class="chips" role="group" aria-label="Soort stand">${[['all', 'Totaal'], ['home', 'Thuis'], ['away', 'Uit'], ['form', 'Vorm']].map(([k, l]) => `<button data-tview="${k}" aria-pressed="${cs.view === k}">${l}</button>`).join('')}</div>`;
-  const me = T && T.rows.find((r) => r.me);
-  return `<section><div class="deal" style="margin-top:12px"><label>Competitie${compSelect('ctsel', cs.div, false)}</label></div>${chips}
-    ${T ? `<h2>${esc(T.name)}</h2>${tableHtml(T.rows, cs.view)}
-    <p class="note" style="margin-top:10px">G gespeeld, W gewonnen, GL gelijk, V verloren, +/− doelsaldo, P punten. Bij gelijke punten telt hier ${T.tiebreak === 'saldo' ? 'het doelsaldo' : 'het aantal gemaakte doelpunten'}.${cs.view === 'home' || cs.view === 'away' ? ' De volgorde blijft die van de echte stand.' : ''}${me && me.best ? ` ${esc(me.name)}: hoogste plaats ${me.best}, laagste ${me.worst}.` : ''}</p>` : '<p class="empty">Stand laden…</p>'}</section>`;
-}
-function viewFixtures() {
-  const cs = csState(), sel = `<section><div class="deal" style="margin-top:12px"><label>Programma van${compSelect('cfsel', cs.fkey, true, true)}</label></div></section>`;
-  if (cs.fkey !== 'mine') {
-    const F = S.cfix; if (!F) return sel + '<p class="empty">Programma laden…</p>';
-    const groups = []; for (const f of F.fixtures) { const k = fmtDate(f.date); if (!groups.length || groups[groups.length - 1].k !== k) groups.push({ k, list: [] }); groups[groups.length - 1].list.push(f); }
-    return sel + (groups.length ? groups.map((gr) => `<section><h2>${gr.k}</h2><ul class="list">${gr.list.map((f) => `<li class="${f.mine ? 'mine' : ''}"><div class="grow"><div>${esc(f.homeName)} – ${esc(f.awayName)}</div>${f.leg || f.played && f.att ? `<div class="sub">${f.leg ? `${f.leg}e wedstrijd` : ''}${f.leg && f.played && f.att ? ' · ' : ''}${f.played && f.att ? `${f.att.toLocaleString('nl-NL')} toeschouwers` : ''}</div>` : ''}${cupNote(f)}</div><div class="score">${f.played ? `${f.hg}–${f.ag}` : '–'}</div></li>`).join('')}</ul></section>`).join('') : '<p class="empty">Nog geen wedstrijden bekend.</p>');
-  }
-  const fx = S.fixtures; if (!fx) return sel + '<p class="empty">Programma laden…</p>';
-  const fr = (S.friendlies || []).filter((f) => !f.played && !f.past);
-  return `${sel}<section><h2>Oefenwedstrijden</h2><ul class="list">${fr.map((f) => `<li><div class="grow"><div>${f.isHome ? 'Thuis' : 'Uit'} tegen ${esc(f.opp)}</div>
-      <div class="sub">${fmtDate(f.date)} · ${f.pending ? 'wacht op antwoord van de club' : 'afgesproken'}</div></div><button class="btn small alt" data-frcancel="${f.id}">Afzeggen</button></li>`).join('') || '<li class="empty">Geen oefenwedstrijden gepland.</li>'}</ul>
-    <div style="padding:12px 18px 0"><button class="btn wide" data-frnew>Oefenwedstrijd regelen</button></div></section>
-  <section><h2>Trainingskampen</h2><ul class="list">${(S.camps || []).filter((k) => k.state !== 'voorbij').map((k) => `<li><div class="grow"><div>${CAMP_PLACE_NL[k.place]}, ${CAMP_STAY_NL[k.stay].toLowerCase()} · ${k.days} dagen</div>
-      <div class="sub">${fmtDate(k.start)} tot ${fmtDate(k.end)} · ${CAMP_PLAN_NL[k.schedule].toLowerCase()} · ${money(k.cost)}${k.state === 'bezig' ? ' · bezig' : ''}</div></div><button class="btn small alt" data-campx="${k.id}">Afzeggen</button></li>`).join('') || '<li class="empty">Geen trainingskamp gepland. Boeken kan in Team Training (Arrange Training Camp).</li>'}</ul></section>
-  <section><h2>Programma en uitslagen</h2><ul class="list">${fx.map((f) => fixtureRow(f)).join('')}</ul></section>`;
-}
-const PSTAT = [['goals', 'Doelpunten'], ['apps', 'Optredens'], ['yellow', 'Gele kaarten'], ['red', 'Rode kaarten'], ['mom', 'Man van de wedstrijd']];
-const SKIND = [['players', 'Spelers'], ['managers', 'Managers'], ['referees', 'Scheidsrechters']];
-const RSTAT = [['games', 'Wedstrijden'], ['yellow', 'Gele kaarten'], ['red', 'Rode kaarten'], ['fouls', 'Overtredingen'], ['pens', 'Strafschoppen']];
-function viewPStats() {
-  const cs = csState(), kind = cs.skind || 'players';
-  const kinds = `<div class="seg three" role="group" aria-label="Soort" style="margin-top:12px">${SKIND.map(([k, l]) => `<button data-skind="${k}" aria-pressed="${kind === k}">${l}</button>`).join('')}</div>`;
-  if (kind === 'managers') return kinds + viewMgrs();
-  if (kind === 'referees') return kinds + viewRefs();
-  return kinds + viewPlayerStats();
-}
-// managers zoals "Client Tablesstatistics Managers": cijfers van de huidige club (seizoensregel van de manager, 0x5305c0)
-function viewMgrs() {
-  const cs = csState(), M = S.mgrs;
-  const list = M ? [...M.managers].sort((a, b) => (b.cur?.pts ?? -1) - (a.cur?.pts ?? -1) || ((b.cur?.gf ?? 0) - (b.cur?.ga ?? 0)) - ((a.cur?.gf ?? 0) - (a.cur?.ga ?? 0)) || (b.cur?.gf ?? 0) - (a.cur?.gf ?? 0) || a.name.localeCompare(b.name)) : [];
-  return `<section><div class="deal" style="margin-top:12px"><label>Competitie${compSelect('cssel', cs.sdiv, false)}</label></div>
-    ${!M ? '<p class="empty">Managers laden…</p>' : `<h2>${esc(M.name)}</h2><ul class="list">${list.map((m, i) => { const x = m.cur; return `<li class="tap ${m.mine ? 'mine' : ''}" data-mgr="${m.id}" tabindex="0"><span class="no">${i + 1}</span><div class="grow"><div>${esc(m.name)}</div><div class="sub">${esc(m.club)}${m.age ? ` · ${m.age} jaar` : ''}${x && x.p ? ` · ${x.p} gespeeld: ${x.w}W ${x.d}GL ${x.l}V · ${x.gf}–${x.ga}` : ' · nog niet gespeeld'}</div></div><div class="end num">${x ? x.pts : 0}<span class="sub"> ptn</span></div></li>`; }).join('')}</ul>`}
-    <p class="note">De cijfers van elke manager met zijn huidige club in de competitie, dit seizoen. Tik op een manager voor zijn loopbaan.</p></section>`;
-}
-async function mgrSheet(id) {
-  let M; try { M = (await rpc('mgr', { id })).mgr; } catch (e) { return toast(e.message); } if (!M) return;
-  const rows = M.seasons.filter((x) => x.club).reverse();
-  const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(M.name)}"><div>
-    <h3>${esc(M.name)}</h3><p class="note" style="font-size:14px">${M.club ? esc(M.club) : 'Zonder club'}${M.age ? ` · ${M.age} jaar (${fmtDate(M.born)})` : ''}</p>
-    <ul class="list">${rows.map((x) => `<li><div class="grow"><div>${x.year}/${String((x.year + 1) % 100).padStart(2, '0')} · ${esc(x.clubName)}</div><div class="sub">${x.p} gespeeld: ${x.w}W ${x.d}GL ${x.l}V · doelpunten ${x.gf}–${x.ga}${x.pos ? ` · ${x.pos}e plaats` : ''}</div></div><div class="end num">${x.pts}<span class="sub"> ptn</span></div></li>`).join('') || '<li class="empty">Nog geen seizoenen.</li>'}</ul>
-    <p class="note">Per seizoen en per club alleen de competitiewedstrijden. De plaats is de laatste stand na een competitiewedstrijd.</p>
-    <button class="btn alt wide" data-close>Sluiten</button></div></div>`).firstChild;
-  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-close]')) el.remove(); });
-  document.body.appendChild(el);
-}
-// scheidsrechters zoals "Client Tablesstatistics Referees" (land+0xe8; blokken per soort wedstrijd, 0x553db0)
-function viewRefs() {
-  const cs = csState(), R = S.refs, st = cs.rstat || 'games';
-  const list = R ? R.refs.referees.filter((r) => r.games > 0).sort((a, b) => b[st] - a[st] || b.games - a.games || a.name.localeCompare(b.name)).slice(0, 40) : [];
-  const sel = R ? `<div class="deal" style="margin-top:12px"><label>Land<select id="crsel">${R.countries.map((x) => `<option value="${x.id}" ${x.id === R.refs.co ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label></div>` : '';
-  return `<section>${sel}
-    <div class="chips" role="group" aria-label="Wedstrijden">${[[0, 'Competitie'], [1, 'Beker'], [2, 'Europa'], [4, 'Alles']].map(([k, l]) => `<button data-scomp="${k}" aria-pressed="${cs.scomp === k}">${l}</button>`).join('')}</div>
-    <div class="chips" role="group" aria-label="Statistiek" style="flex-wrap:wrap">${RSTAT.map(([k, l]) => `<button data-rstat="${k}" aria-pressed="${st === k}">${l}</button>`).join('')}</div>
-    ${!R ? '<p class="empty">Scheidsrechters laden…</p>' : `<h2>${esc(R.refs.name)} <span class="count">${R.refs.referees.length}</span></h2><ul class="list">${list.map((r, i) => `<li><span class="no">${i + 1}</span><div class="grow"><div>${esc(r.name)}</div><div class="sub">${r.games} wedstr. · ${r.yellow} geel · ${r.red} rood · ${r.fouls} overtr.${r.pens ? ` · ${r.pens} strafsch.` : ''}</div></div><div class="end num">${r[st]}</div></li>`).join('') || '<li class="empty">Nog geen wedstrijden gefloten.</li>'}</ul>`}
-    <p class="note">Alle wedstrijden sinds het begin van het spel: het spel zet deze tellers nooit op nul. Strafschoppen tijdens een wedstrijd komen in de snelle wedstrijdengine bijna nooit voor.</p></section>`;
-}
-function viewPlayerStats() {
-  const cs = csState(), P = S.pstats;
-  const val = (p) => (cs.sstat === 'apps' ? p.apps + p.subs : p[cs.sstat]);
-  const list = P ? P.players.filter((p) => val(p) > 0).sort((a, b) => val(b) - val(a) || (cs.sstat === 'apps' ? b.apps - a.apps : 0) || a.last.localeCompare(b.last)).slice(0, 30) : [];
-  return `<section><div class="deal" style="margin-top:12px"><label>Competitie${compSelect('cssel', cs.sdiv, false)}</label></div>
-    <div class="chips" role="group" aria-label="Wedstrijden">${[[0, 'Competitie'], [1, 'Beker'], [2, 'Europa'], [4, 'Alles']].map(([k, l]) => `<button data-scomp="${k}" aria-pressed="${cs.scomp === k}">${l}</button>`).join('')}</div>
-    <div class="chips" role="group" aria-label="Statistiek" style="flex-wrap:wrap">${PSTAT.map(([k, l]) => `<button data-sstat="${k}" aria-pressed="${cs.sstat === k}">${l}</button>`).join('')}</div>
-    ${!P ? '<p class="empty">Statistieken laden…</p>' : `<h2>${esc(P.name)}</h2><ul class="list">${list.map((p, i) => `<li class="${p.mine ? 'mine' : ''}"><span class="no">${i + 1}</span><div class="grow"><div>${esc(p.last)}</div><div class="sub">${esc(p.club)}${cs.sstat === 'apps' && p.subs ? ` · ${p.apps} basis, ${p.subs} als invaller` : ''}</div></div><div class="end num">${val(p)}</div></li>`).join('') || '<li class="empty">Nog niets te melden.</li>'}</ul>`}
-    <p class="note">Spelers van alle clubs in deze competitie, dit seizoen.${cs.scomp === 1 || cs.scomp === 2 ? ' Bekerwedstrijden tellen per speler, ook als ze voor een andere competitie zijn.' : ''}</p></section>`;
-}
 // oefenwedstrijd regelen zoals "Pop Arrangefriendly" (0x401000): land, divisie, club, thuis/uit en een vrije datum (0x4019e0)
 // ---- Popup Arrange Friendly = "Pop Arrangefriendly" (vtable 0x5873a8, init 0x401000, help 080; screenshot Kevin 13-12) ----
 // Country (met vlag; land+0x19 == 1, op naam gesorteerd, eerst het eigen land) / Division / Club (alle clubs behalve de eigen, op naam; eigen
@@ -2487,83 +2343,7 @@ async function friendlyPopup(after = null) {
   }
   wire(); loadDates();
 }
-async function friendlySheet(after = null) {
-  let C; try { C = (await rpc('friendlyClubs')).countries; } catch (e) { return toast(e.message); }
-  const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Oefenwedstrijd regelen"><div>
-    <h3>Oefenwedstrijd regelen</h3><p class="note" style="font-size:14px">De club antwoordt de volgende dag via de post. Clubs uit je eigen divisie spelen geen oefenwedstrijd tegen je, en per club is er maar één oefenwedstrijd tegelijk.</p>
-    <div class="deal"><label>Land<select id="frc">${C.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).join('')}</select></label>
-    <label>Divisie<select id="frd"></select></label><label>Club<select id="frk"></select></label>
-    <label>Waar<select id="frh"><option value="0">Thuis</option><option value="1">Uit</option></select></label>
-    <label>Datum<select id="frt"></select></label><p class="note" style="padding:0" id="frm"></p>
-    <button class="btn wide" data-frsave>Afspreken</button><button class="btn alt wide" data-close>Annuleren</button></div></div></div>`).firstChild;
-  const fc = $('#frc', el), fd = $('#frd', el), fk = $('#frk', el), ft = $('#frt', el);
-  let dates = [];
-  const loadDates = async () => {
-    ft.innerHTML = '<option>Laden…</option>';
-    try { dates = (await rpc('friendlyDates', { club: +fk.value })).dates; } catch (e) { dates = []; }
-    ft.innerHTML = dates.length ? dates.map((d, i) => `<option value="${i}">${fmtDate(d)}</option>`).join('') : '<option value="-1">Geen datum vrij</option>';
-    $('#frm', el).textContent = dates.length ? `${dates.length} mogelijke data: beide clubs hebben twee dagen ervoor en erna geen wedstrijd.` : 'Er is geen datum waarop beide clubs kunnen.';
-  };
-  const fillClubs = () => { const d = C[+fc.value].divs[+fd.value]; fk.innerHTML = d.clubs.map((k) => `<option value="${k.id}">${esc(k.name)}${k.sameDiv ? ' (eigen divisie)' : ''}</option>`).join(''); loadDates(); };
-  const fillDivs = () => { fd.innerHTML = C[+fc.value].divs.map((d, i) => `<option value="${i}">${esc(d.name)}</option>`).join(''); fillClubs(); };
-  fc.addEventListener('change', fillDivs); fd.addEventListener('change', fillClubs); fk.addEventListener('change', loadDates);
-  fillDivs();
-  el.addEventListener('click', async (e) => {
-    if (e.target === el || e.target.closest('[data-close]')) return el.remove();
-    if (e.target.closest('[data-frsave]')) {
-      const d = dates[+ft.value]; if (!d) return toast('Kies een datum.');
-      try { await rpc('friendlyArrange', { club: +fk.value, date: d, away: ft && +$('#frh', el).value === 1 }); } catch (err) { return toast(err.message); }
-      toast(`Oefenwedstrijd tegen ${fk.options[fk.selectedIndex].text.replace(/ \(eigen divisie\)$/, '')} voorgesteld voor ${fmtDate(d)}. De club antwoordt morgen.`);
-      el.remove(); S.fixtures = null; if (after) return after(); await refreshTab();
-    }
-  });
-  document.body.append(el);
-}
-function viewSquad() {
-  // Training staat sinds 30-11 in het nieuwe ontwerp (Team Training / Individual Training); de oude Nederlandse pagina is niet meer bereikbaar
-  const seg = `<div class="seg three" role="group" aria-label="Weergave"><button data-sub="lineup" aria-pressed="${S.sub === 'lineup'}">Opstelling</button><button data-sub="players" aria-pressed="${S.sub === 'players'}">Spelers</button><button data-sub="transfers" aria-pressed="${S.sub === 'transfers'}">Transfers</button></div>`;
-  return seg + (S.sub === 'lineup' ? viewLineup() : S.sub === 'transfers' ? viewTransfers() : S.sub === 'training' ? viewTraining() : viewPlayers());
-}
-function viewPlayers() {
-  const seg = `<div class="seg" role="group" aria-label="Spelers"><button data-psub="first" aria-pressed="${S.psub !== 'youth'}">Eerste elftal</button><button data-psub="youth" aria-pressed="${S.psub === 'youth'}">Jeugd</button></div>`;
-  return seg + (S.psub === 'youth' ? viewYouth() : viewFirstTeam());
-}
 // ---- Jeugd (zie emu/youth.js) ----
-function viewYouth() {
-  const Y = S.yo; if (!Y) return '<p class="empty">Jeugd laden…</p>';
-  const names = ['Keepers', 'Verdedigers', 'Middenvelders', 'Aanvallers'];
-  const groups = [0, 1, 2, 3].map((pg) => Y.youths.filter((p) => p.pos === pg).sort((a, b) => b.dev - a.dev));
-  return `<section class="balance"><p class="lbl" style="margin:0">Jeugdspelers</p><p class="big num">${Y.youths.length}</p>
-    <p class="note" style="padding:0">samen ${money(Y.wages)} salaris per jaar · selectie eerste elftal ${Y.squad} spelers</p></section>`
-    + (groups.map((g, i) => g.length ? `<section><h2>${names[i]}</h2><ul class="list">${g.map((p) => `<li class="tap" data-youth="${p.id}" tabindex="0">
-    <span class="pos p${p.pos}">${POS[p.pos]}</span><div class="grow"><div>${esc((p.first ? p.first + ' ' : '') + p.last)}</div><div class="sub">${p.age} jaar · ${esc(S.yonats[p.nat] || '')} · ontwikkeling ${p.dev}${p.ready ? ' · klaar voor het eerste' : ''}</div></div>
-    <div class="end score">${overall(p)}</div></li>`).join('')}</ul></section>` : '').join('') || '<p class="empty">Geen jeugdspelers.</p>')
-    + `<p class="note" style="margin-top:12px">Een jeugdspeler is klaar voor het eerste elftal bij een ontwikkeling van ${Y.need} of meer (dat hangt af van je club). De trainer meldt in de tweede seizoenshelft welke spelers hij klaar vindt.</p>`;
-}
-function youthSheet(p) {
-  const Y = S.yo;
-  playerSheet({ ...p, natName: S.yonats[p.nat] }, {
-    html: `<ul class="list" style="margin-top:12px"><li><div class="grow"><div>Ontwikkeling</div><div class="sub">${p.ready ? 'Klaar voor het eerste elftal' : `Nodig voor het eerste elftal: ${Y.need}`}</div><div class="bar"><i style="width:${Math.min(100, p.dev)}%"></i></div></div><div class="end num">${p.dev}</div></li></ul>
-      <div class="deal"><button class="btn wide" data-ypro>Naar het eerste elftal</button><button class="btn alt wide" data-yrel>Vrijlaten</button></div>`,
-    mount(el, close) {
-      el.addEventListener('click', async (e) => {
-        const b = e.target.closest('[data-ypro]') || e.target.closest('[data-yrel]'); if (!b) return;
-        const act = b.hasAttribute('data-ypro') ? 'promote' : 'release';
-        if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = act === 'promote' ? `Zeker? ${p.last} naar het eerste elftal` : `Zeker? ${p.last} vrijlaten`; return; }
-        try { const r = await rpc('youthAct', { id: p.id, act }); S.yo = r.yo; S.yonats = r.nats; } catch (err) { return toast(err.message); }
-        close(); S.squad = null; S.trn = null; S.lineup = null; toast(act === 'promote' ? `${p.last} hoort nu bij het eerste elftal.` : `${p.last} is vrijgelaten.`); renderGame();
-      });
-    },
-  });
-}
-function viewFirstTeam() {
-  const sq = S.squad; if (!sq) return '<p class="empty">Selectie laden…</p>';
-  const groups = [0, 1, 2, 3].map((pg) => sq.filter((p) => p.pos === pg).sort((a, b) => overall(b) - overall(a)));
-  const names = ['Keepers', 'Verdedigers', 'Middenvelders', 'Aanvallers'];
-  return groups.map((g, i) => g.length ? `<section><h2>${names[i]}</h2><ul class="list">${g.map((p) => `<li class="tap" data-player="${p.id}" tabindex="0">
-    <span class="pos p${p.pos}">${POS[p.pos]}</span><div class="grow"><div>${esc((p.first ? p.first + ' ' : '') + p.last)}</div><div class="sub">${p.age} jaar · ${esc(S.nats[p.nat] || '')} · ${money(p.value)}</div></div>
-    <div class="end score">${overall(p)}</div></li>`).join('')}</ul></section>` : '').join('') + '<p class="note" style="margin-top:12px">Het getal is het gemiddelde van de belangrijkste eigenschappen voor de positie.</p>';
-}
 // ------------------------------------------------------------ post en krant
 const SENDER_NL = ['Voorzitter', 'Trainer', 'Fysiotherapeut', 'Boekhouder', 'Scout', 'Bank', 'Bond', 'Speler', 'Andere voorzitter', 'Staf'];
 const fromNL = (m) => m.sender === 9 ? `${m.from} · staf` : SENDER_NL[m.sender] || m.from;
@@ -2597,12 +2377,12 @@ async function openMail(id) {
     <div class="stack" style="padding:16px 18px 0">${m.sender === 8 && [3, 4].includes(m.nr) ? '<button class="btn wide" data-gofix>Naar programma</button>' : ''}${m.sender === 7 || (m.sender === 8 && ![3, 4].includes(m.nr)) || (m.sender === 6 && m.nr === 18) || (m.sender === 0 && [48, 49, 50, 51, 62].includes(m.nr)) ? '<button class="btn wide" data-gotr>Naar transfers</button>' : ''}${m.sender === 0 && [45, 86, 93].includes(m.nr) ? '<button class="btn wide" data-gostad>Naar stadion</button>' : ''}${m.sender === 9 ? '<button class="btn wide" data-gostaff2>Naar staf</button>' : ''}${m.sender === 1 && [2, 3].includes(m.nr) ? '<button class="btn wide" data-goyouth>Naar jeugd</button>' : ''}${m.sender === 3 && [3, 5].includes(m.nr) ? '<button class="btn wide" data-gohoard>Naar reclame rond het veld</button>' : m.sender === 3 ? '<button class="btn wide" data-gosp>Naar sponsoring</button>' : ''}<button class="btn ${[3, 7, 8, 9].includes(m.sender) || (m.sender === 0 && [45, 48, 49, 50, 51, 62, 86, 93].includes(m.nr)) || (m.sender === 1 && [2, 3].includes(m.nr)) ? 'alt ' : ''}wide" data-close>Sluiten</button><button class="btn alt wide" data-del>Verwijderen</button></div></div></div>`).firstChild;
   el.addEventListener('click', async (e) => {
     if (e.target === el || e.target.closest('[data-close]')) return el.remove();
-    if (e.target.closest('[data-gohoard]')) { el.remove(); S.tab = 'menu'; S.page = 'hoard'; S.ho = null; S.hoSel = null; renderGame(); window.scrollTo(0, 0); return refreshTab(); }
-    if (e.target.closest('[data-gosp]')) { el.remove(); S.tab = 'menu'; S.page = 'sponsors'; S.sp = null; renderGame(); window.scrollTo(0, 0); return refreshTab(); }
+    if (e.target.closest('[data-gohoard]')) { el.remove(); return gotoScreen('gd-hoard'); }
+    if (e.target.closest('[data-gosp]')) { el.remove(); return gotoScreen('fd-sp'); }
     if (e.target.closest('[data-gostaff2]')) { el.remove(); return gotoScreen('pe-sel'); }
-    if (e.target.closest('[data-goyouth]')) { el.remove(); S.tab = 'squad'; S.sub = 'players'; S.psub = 'youth'; S.yo = null; renderGame(); window.scrollTo(0, 0); return refreshTab(); }
-    if (e.target.closest('[data-gostad]')) { el.remove(); S.tab = 'menu'; S.page = 'stadium'; S.stad = null; renderGame(); window.scrollTo(0, 0); return refreshTab(); }
-    if (e.target.closest('[data-gofix]')) { el.remove(); S.tab = 'table'; S.csub = 'fixtures'; S.fixtures = null; renderGame(); window.scrollTo(0, 0); return refreshTab(); }
+    if (e.target.closest('[data-goyouth]')) { el.remove(); S.cpView = 3; return gotoScreen('cd-pl'); } // Club Details > Players, Youth Team General
+    if (e.target.closest('[data-gostad]')) { el.remove(); return gotoScreen('gd-gen'); }
+    if (e.target.closest('[data-gofix]')) { el.remove(); return gotoScreen('cd-sch'); } // eigen programma: Club Details > Schedule
     if (e.target.closest('[data-gotr]')) { el.remove(); return gotoScreen('tr-offers'); }
     if (e.target.closest('[data-del]')) { el.remove(); const r2 = await rpc('mailDelete', { id }); S.mails = r2.mails; if (S.dash) S.dash.unread = r2.unread; renderGame(); }
   });
@@ -2616,386 +2396,8 @@ async function mailClick(e) {
 }
 
 // ------------------------------------------------------------ transfers
-const RENEW_STATUS = { wachtSpeler: 'Contract aangeboden, wacht op de speler', spelerNee: 'Hij wees het contract af; doe een beter voorstel', rond: 'Getekend', clubJa: 'Nog geen contract aangeboden' };
-const TR_STATUS = { wachtClub: 'Wacht op antwoord van de club', clubNee: 'Bod afgewezen door de club', clubJa: 'Club akkoord: bied de speler een contract aan',
-  wachtSpeler: 'Contract aangeboden, wacht op de speler', spelerNee: 'De speler wees je contract af', bevestigen: 'Iedereen is akkoord: bevestig de transfer',
-  wachtVerkoper: 'Bevestigd, wacht op de verkopende club', rond: 'Rond', vervallen: 'Vervallen' };
-const SELL_STATUS = { wachtContract: 'Geaccepteerd, de koper biedt de speler een contract aan', wachtSpeler: 'De speler beslist over het contract', spelerNee: 'De speler wil niet naar deze club',
-  bevestigen: 'Iedereen is akkoord: bevestig de verkoop', wachtKoper: 'Bevestigd, wacht op de koper', rond: 'Rond', afgewezen: 'Afgewezen', vervallen: 'Vervallen' };
-// betalingsvoorwaarden in één regel (offer+0x20, zie Transfers.payment)
-function termsLine(t, fee) {
-  if (!t) return '';
-  const parts = [t.instalments > 1 ? `${t.instalments} termijnen van ${money(t.perInstalment)}` : 'in één keer'];
-  if (t.sellOnPct) parts.push(`${t.sellOnPct}% van een verkoop boven ${money(t.sellOnAbove)}`);
-  if (t.apps[1]) parts.push(`${money(t.apps[1])} na ${t.apps[0]} optredens`);
-  if (t.goals[1]) parts.push(`${money(t.goals[1])} na ${t.goals[0]} goals`);
-  if (t.cleanSheets[1]) parts.push(`${money(t.cleanSheets[1])} na ${t.cleanSheets[0]} clean sheets`);
-  return parts.join(' · ');
-}
-const PRICES = [[0, 'Geen maximum'], [500000, '£500k'], [1000000, '£1 mln'], [2500000, '£2,5 mln'], [5000000, '£5 mln'], [10000000, '£10 mln'], [20000000, '£20 mln']];
-const AGES = [[0, 'Alle leeftijden'], [21, 't/m 21'], [25, 't/m 25'], [29, 't/m 29']];
-const numVal = (el) => Math.max(0, Math.round(Number(String(el.value).replace(/[^\d]/g, '')) || 0));
-function offerLine(o) { return `${TR_STATUS[o.status]}${o.status === 'bevestigen' && o.deadline ? ` vóór ${fmtDate(o.deadline)}` : ''}${o.status === 'rond' && (o.moves || o.done) ? ` (gaat door op ${fmtDate(o.moves || o.done)})` : ''}`; }
-function viewTransfers() {
-  const T = S.tr; if (!T) return '<p class="empty">Transfers laden…</p>';
-  const f = S.mf, open = T.incoming.filter((o) => o.open), busy = T.incoming.filter((o) => !o.open && !['afgewezen', 'vervallen'].includes(o.sell));
-  const chip = (attr, val, cur, label) => `<button ${attr}="${val}" aria-pressed="${cur === val}">${label}</button>`;
-  return `${open.length ? `<section><h2>Biedingen op jouw spelers</h2><ul class="list">${open.map((o) => `<li><div class="grow"><div><b>${esc(o.player.last)}</b>: ${money(o.fee)} van ${esc(o.buyer)}</div>
-      <div class="sub">${termsLine(o.terms)} · marktwaarde ${money(o.player.value)}${o.swap ? ` · plus ${esc(o.swap.last)} (${money(o.swap.value)})` : ''}</div>
-      <div class="row-btns"><button class="btn small" data-answer="${o.offer}" data-yes="1">Accepteren</button><button class="btn small alt" data-answer="${o.offer}" data-yes="0">Afwijzen</button></div></div></li>`).join('')}</ul></section>` : ''}
-  ${busy.length ? `<section><h2>Verkopen in behandeling</h2><ul class="list">${busy.map((o) => `<li><div class="grow"><div><b>${esc(o.player.last)}</b> naar ${esc(o.buyer)} voor ${money(o.fee)}</div>
-      <div class="sub">${termsLine(o.terms)}${o.swap ? ` · plus ${esc(o.swap.last)}` : ''}</div>
-      <p class="st st-${o.sell}" style="margin:4px 0 0">${SELL_STATUS[o.sell] || ''}${o.sell === 'bevestigen' && o.sellDeadline ? ` vóór ${fmtDate(o.sellDeadline)}` : ''}${o.sell === 'rond' && (o.moves || o.done) ? ` (gaat door op ${fmtDate(o.moves || o.done)})` : ''}.</p>
-      ${o.sell === 'bevestigen' ? `<div class="row-btns"><button class="btn small" data-sconfirm="${o.offer}">Verkoop bevestigen</button></div>` : ''}</div></li>`).join('')}</ul></section>` : ''}
-  ${loansHtml(T.loans || [])}
-  ${myLoansHtml(T)}
-  ${T.outgoing.some((o) => o.renewal) ? `<section><h2>Contractverlengingen</h2><ul class="list">${T.outgoing.filter((o) => o.renewal).map((o) => `<li class="tap" data-renew="${o.player.id}" tabindex="0"><span class="pos p${o.player.pos}">${POS[o.player.pos]}</span>
-      <div class="grow"><div>${esc(o.player.last)}</div><div class="sub st-${o.status}">${RENEW_STATUS[o.status] || ''}</div></div><div class="end sub">tot ${o.player.contractEnd[2]}</div></li>`).join('')}</ul></section>` : ''}
-  <section><h2>Jouw biedingen</h2><ul class="list">${T.outgoing.some((o) => !o.renewal) ? T.outgoing.filter((o) => !o.renewal).map((o) => `<li class="tap" data-mp="${o.player.id}" tabindex="0"><span class="pos p${o.player.pos}">${POS[o.player.pos]}</span>
-      <div class="grow"><div>${esc(o.player.last)} <span class="sub">${esc(o.player.club)}</span></div><div class="sub st-${o.status}">${offerLine(o)}</div>
-      ${o.status === 'bevestigen' ? `<div class="row-btns"><button class="btn small" data-bconfirm="${o.offer}">Transfer bevestigen</button></div>` : ''}</div><div class="end num">${money(o.fee)}</div></li>`).join('')
-      : '<li class="empty">Nog geen biedingen. Zoek hieronder een speler.</li>'}</ul></section>
-  ${T.listed.length ? `<section><h2>Jouw spelers op de transferlijst</h2><ul class="list">${T.listed.map((p) => `<li class="tap" data-own="${p.id}" tabindex="0"><span class="pos p${p.pos}">${POS[p.pos]}</span><div class="grow"><div>${esc(p.last)}</div><div class="sub">marktwaarde ${money(p.value)}</div></div><div class="end num">${money(p.asking)}</div></li>`).join('')}</ul></section>` : ''}
-  <section><h2>Spelers zoeken</h2>
-    <div class="chips" role="group" aria-label="Waar zoeken">${chip('data-mscope', 'list', f.scope, 'Transferlijst')}${chip('data-mscope', 'all', f.scope, 'Alle spelers')}</div>
-    <div class="chips" role="group" aria-label="Positie">${chip('data-mline', -1, f.line, 'Alle posities')}${['Keepers', 'Verdedigers', 'Middenvelders', 'Aanvallers'].map((n, i) => chip('data-mline', i, f.line, n)).join('')}</div>
-    <div class="filters"><label>Maximale prijs<select id="mprice">${PRICES.map(([v, l]) => `<option value="${v}" ${f.maxPrice === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-      <label>Leeftijd<select id="mage">${AGES.map(([v, l]) => `<option value="${v}" ${f.maxAge === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-      <label class="full">Achternaam<input type="text" id="mname" value="${esc(f.name)}" placeholder="Bijvoorbeeld Shearer" autocomplete="off"></label>
-      <button class="btn full" data-msearch>Zoeken</button></div>
-    ${S.market ? `<p class="note">${S.market.total ? `${S.market.total} spelers gevonden${S.market.total > S.market.players.length ? `, de beste ${S.market.players.length} staan hieronder` : ''}.` : 'Geen spelers gevonden. Verruim de filters.'}</p>
-      <ul class="list">${S.market.players.map((p) => `<li class="tap" data-mp="${p.id}" tabindex="0"><span class="pos p${p.pos}">${POS[p.pos]}</span><div class="grow"><div>${esc(p.last)}</div>
-        <div class="sub">${esc(p.club)} · ${p.age} jaar · ${esc(p.natName)}</div></div><div class="end"><div class="num">${money(p.listed === 1 ? p.asking : p.value)}</div><div class="sub">${overall(p)}</div></div></li>`).join('')}</ul>` : ''}
-  </section>`;
-}
-async function loadTransfers() { const r = await rpc('transfers'); S.tr = r; }
-async function doSearch() {
-  const f = S.mf; f.maxPrice = +$('#mprice').value; f.maxAge = +$('#mage').value; f.name = $('#mname').value;
-  const b = $('[data-msearch]'); b.disabled = true; b.textContent = 'Zoeken…';
-  try { S.market = await rpc('market', { scope: f.scope, line: f.line, maxPrice: f.maxPrice, maxAge: f.maxAge, name: f.name }); } catch (e) { toast('Fout: ' + e.message); }
-  renderGame();
-}
-async function openMarketPlayer(id) {
-  let r; try { r = await rpc('tplayer', { id }); } catch (e) { return toast(e.message); }
-  const p = r.player, o = r.offer;
-  if (p.own) return playerSheet(p, ownPlayerActions(p));
-  const start = o ? o.fee : p.listed === 1 ? p.asking : p.value;
-  const canContract = o && (o.status === 'clubJa' || o.status === 'spelerNee');
-  const canBid = !o || o.status === 'clubNee' || o.status === 'wachtClub';
-  playerSheet(p, { html: `<div class="deal">
-      ${o ? `<p class="st st-${o.status}">${offerLine(o)}. Je bod: ${money(o.fee)}${o.terms ? `, ${termsLine(o.terms)}` : ''}${o.swap ? `, plus ${esc(o.swap.last)}` : ''}.</p>` : `<p class="note" style="padding:0">${p.listed === 1 ? `Staat op de transferlijst voor ${money(p.asking)}.` : 'Staat niet op de transferlijst; de club kan weigeren.'}</p>`}
-      ${o && o.status === 'bevestigen' ? `<button class="btn wide" data-bconfirm="${o.offer}">Transfer bevestigen</button>` : ''}
-      ${canContract ? '<button class="btn wide" data-contract>Contract aanbieden</button>' : ''}
-      ${canBid ? `<label>Transfersom in ponden<input type="text" inputmode="numeric" data-money id="bidv" value="${start}"></label>
-        ${bidTermsHtml(o && o.terms, o && o.swap, r.swaps || [])}<p class="note" style="padding:0" id="bidm">${money(start)}</p>
-        <button class="btn wide" data-bid>${o ? 'Nieuw bod doen' : 'Bod doen'}</button>` : ''}
-      ${o && !['rond', 'wachtVerkoper', 'vervallen'].includes(o.status) ? '<button class="btn alt wide" data-withdraw>Bod intrekken</button>' : ''}</div>
-      ${loanBlock(r.loan)}`,
-    mount(el, close) {
-      const bv = $('#bidv', el);
-      const upd = () => { const fee = numVal(bv), t = readTerms(el, fee); $('#bidm', el).textContent = `${money(fee)} · ${termsLine(t)}${t.swapName ? ` · plus ${t.swapName}` : ''}`; };
-      if (bv) { el.addEventListener('input', upd); el.addEventListener('change', upd); upd(); }
-      loanBlockMount(el, p, r.loan);
-      el.addEventListener('click', async (e) => {
-        if (e.target.closest('[data-bid]')) {
-          const fee = numVal(bv); if (!fee) return toast('Vul een bedrag in.');
-          const t = readTerms(el, fee);
-          const res = await rpc('bid', { id, fee, terms: t, swap: t.swap });
-          toast(res.ok ? `Bod van ${money(fee)} op ${p.last} verstuurd. De club antwoordt via de post.` : 'De club neemt dit bod niet in behandeling: de speler is net verkocht, niet te koop voor dit bedrag, of er lopen al te veel biedingen.');
-          close(); await loadTransfers(); renderGame();
-        }
-        if (e.target.closest('[data-withdraw]')) { await rpc('withdraw', { id }); toast('Bod ingetrokken.'); close(); await loadTransfers(); renderGame(); }
-        if (e.target.closest('[data-contract]')) { close(); contractSheet(p); }
-        const bc = e.target.closest('[data-bconfirm]'); if (bc) { try { await rpc('confirmBuy', { offer: +bc.dataset.bconfirm }); toast(`Transfer van ${p.last} bevestigd. Hij komt binnen een week.`); } catch (err) { toast(err.message); } close(); S.tr = null; await refreshTab(); return; }
-        if (await loanBlockClick(e, p, r.loan, close, el)) return;
-      });
-    } });
-}
-// extra voorwaarden van het uitgebreide biedscherm (0x4c72c0): termijnen 1-99, % van een latere verkoop boven een bedrag, bonussen na x optredens/goals/clean sheets, ruilspeler
-function bidTermsHtml(t, sw, swaps) {
-  t = t || { instalments: 1, sellOnPct: 0, sellOnAbove: 0, apps: [0, 0], goals: [0, 0], cleanSheets: [0, 0] };
-  const num = (id, v, lbl, max) => `<label>${lbl}<input type="text" inputmode="numeric" id="${id}" value="${v || 0}" data-max="${max}"></label>`;
-  const open = t.instalments > 1 || t.sellOnPct || t.apps[1] || t.goals[1] || t.cleanSheets[1] || sw;
-  return `<details class="terms" ${open ? 'open' : ''}><summary>Betaling, bonussen en ruilspeler</summary>
-    <div class="tgrid">${num('bn', t.instalments || 1, 'Termijnen (maandelijks)', 99)}<span></span>
-    ${num('bsp', t.sellOnPct, '% van een latere verkoop', 100)}${num('bsa', t.sellOnAbove, 'boven dit bedrag', 99999999)}
-    ${num('bac', t.apps[0], 'Na aantal optredens', 99)}${num('baa', t.apps[1], 'bonus in ponden', 9999999)}
-    ${num('bgc', t.goals[0], 'Na goals in een seizoen', 99)}${num('bga', t.goals[1], 'bonus in ponden', 9999999)}
-    ${num('bcc', t.cleanSheets[0], 'Na clean sheets', 99)}${num('bca', t.cleanSheets[1], 'bonus in ponden', 9999999)}</div>
-    <label>Ruilspeler<select id="bsw"><option value="0">Geen</option>${swaps.map((q) => `<option value="${q.id}" ${sw && sw.id === q.id ? 'selected' : ''}>${esc(q.last)} (${POS[q.pos]}, ${money(q.value)})${q.loaned ? ' – gehuurd' : ''}</option>`).join('')}</select></label>
-    <p class="note" style="padding:0">Termijnen betaal je maandelijks vanaf de maand na de overgang. Bonussen gaan naar de oude club zodra hij het aantal in een seizoen haalt. De ruilspeler gaat mee naar de andere club.</p></details>`;
-}
-function readTerms(el, fee) {
-  const v = (id) => { const x = $('#' + id, el); return x ? Math.min(+x.dataset.max || 1e9, numVal(x)) : 0; };
-  const sw = $('#bsw', el), n = Math.max(1, v('bn'));
-  return { instalments: n, perInstalment: Math.trunc(fee / n), sellOnPct: v('bsp'), sellOnAbove: v('bsa'), apps: [v('bac'), v('baa')], goals: [v('bgc'), v('bga')], cleanSheets: [v('bcc'), v('bca')],
-    swap: sw ? +sw.value : 0, swapName: sw && +sw.value ? sw.options[sw.selectedIndex].text.replace(/ [(].*$/, '') : '' };
-}
-async function contractSheet(p, renew = false) {
-  const d = await rpc('contract', { id: p.id });
-  const week = Math.round(d.wage / 52), years = Math.min(5, Math.max(1, d.years));
-  const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Contract voor ${esc(p.last)}"><div>
-    <h3>${renew ? 'Contract verlengen' : 'Contract voor'} ${esc(p.last)}</h3><p class="note" style="font-size:14px">Voorstel volgens wat spelers van zijn niveau verwachten. Nu verdient hij ${money(p.wage)} per jaar${renew ? `, contract tot ${p.contractEnd.join('-')}` : ''}.</p>
-    <div class="deal"><label>Salaris per week<input type="text" inputmode="numeric" data-money id="cw" value="${week}"></label><p class="note" style="padding:0" id="cwm">${money(week * 52)} per jaar</p>
-    <label>Looptijd<select id="cy">${[1, 2, 3, 4, 5].map((y) => `<option value="${y}" ${y === years ? 'selected' : ''}>${y} jaar</option>`).join('')}</select></label>
-    <label>Tekengeld<input type="text" inputmode="numeric" data-money id="cs" value="${d.signing}"></label>
-    <button class="btn wide" data-send>Contract aanbieden</button><button class="btn alt wide" data-close>Annuleren</button></div></div></div>`).firstChild;
-  const cw = $('#cw', el); cw.addEventListener('input', () => { $('#cwm', el).textContent = `${money(numVal(cw) * 52)} per jaar`; });
-  el.addEventListener('click', async (e) => {
-    if (e.target === el || e.target.closest('[data-close]')) return el.remove();
-    if (e.target.closest('[data-send]')) {
-      try { await rpc(renew ? 'renew' : 'offerContract', { id: p.id, wage: numVal(cw) * 52, years: +$('#cy', el).value, signing: numVal($('#cs', el)) }); toast(`Contract aangeboden aan ${p.last}. Hij antwoordt binnen een week via de post.`); }
-      catch (err) { toast(err.message); }
-      el.remove(); S.squad = null; S.tr = null; await refreshTab();
-    }
-  });
-  document.body.append(el); cw.focus({ preventScroll: true });
-}
-// wie draagt welk nummer (uit selectie of opstelling); een bezet nummer kiezen = ruilen, zoals slepen in het rugnummerscherm 0x406920
-const shirtOwners = () => { const m = {}; for (const q of (S.squad || (S.lineup && S.lineup.players) || [])) if (q.no) m[q.no] = q; return m; };
-const shirtHtml = (p) => { const own = shirtOwners();
-  return `<label>Rugnummer<select id="shno"><option value="0" ${p.no ? '' : 'selected'} disabled>Geen nummer</option>${Array.from({ length: 50 }, (_, k) => k + 1).map((n) => `<option value="${n}" ${p.no === n ? 'selected' : ''}>${n}${own[n] && own[n].id !== p.id ? ` (ruilen met ${esc(own[n].last)})` : ''}</option>`).join('')}</select></label>`; };
-function shirtMount(el, p) {
-  const sel = $('#shno', el); if (!sel) return;
-  sel.addEventListener('change', async () => {
-    const other = shirtOwners()[+sel.value];
-    try { const r = await rpc('lineupAct', { op: 'number', id: p.id, no: +sel.value }); S.lineup = r.lineup; S.squad = null;
-      toast(`${p.last} draagt nu nummer ${sel.value}.${other && other.id !== p.id ? ` ${other.last} ${p.no ? `krijgt nummer ${p.no}` : 'heeft nu geen nummer'}.` : ''}`); p.no = +sel.value; }
-    catch (err) { toast(err.message); }
-  });
-}
-// gehuurde speler (speler+0x9c == 3): eigenaar, terugkeerdatum en huur verlengen (popup 0x4ca4b0)
-function loanedActions(p) {
-  return { html: `<div class="deal"><p class="note" style="padding:0" id="lnst">Gehuurd.</p><div id="lnx"></div>${shirtHtml(p)}</div>`,
-    async mount(el, close) {
-      shirtMount(el, p);
-      let r; try { r = await rpc('tplayer', { id: p.id }); } catch (e) { return; }
-      const L = r.loan, ld = L.loaned;
-      if (ld) $('#lnst', el).textContent = `Gehuurd van ${ld.owner}${ld.back ? `, gaat terug op ${fmtDate(ld.back)}` : ''}.`;
-      const ext = L.loan && L.loan.kind === 1 ? L.loan : null;
-      $('#lnx', el).innerHTML = ext ? `<p class="st st-${ext.status}">Verlenging met ${ext.weeks} weken: ${loanLine(ext)}</p>${ext.status === 'bevestigen' ? `<button class="btn wide" data-lnok="${ext.loan}">Verlenging bevestigen</button>` : ''}${ext.status !== 'bevestigd' ? `<button class="btn alt wide" data-lnwd="${ext.loan}">Verlenging intrekken</button>` : ''}`
-        : L.maxWeeks >= 4 ? `<label>Verlengen met<select id="lnw">${weekOpts(L.maxWeeks, Math.min(L.maxWeeks, 4))}</select></label><button class="btn wide" data-lnext style="margin-bottom:10px">Huur verlengen</button>`
-        : '<p class="note" style="padding:0">Verlengen kan dit seizoen niet meer.</p>';
-      el.addEventListener('click', async (e) => {
-        if (e.target.closest('[data-lnext]')) {
-          try { const res = await rpc('loanExtend', { id: p.id, weeks: +$('#lnw', el).value }); toast(res.ok ? `Verlenging met ${res.weeks} weken gevraagd. ${ld ? ld.owner : 'De club'} antwoordt via de post.` : 'De club neemt dit verzoek niet in behandeling.'); }
-          catch (err) { toast(err.message); }
-          close(); S.tr = null; S.squad = null; await refreshTab();
-        } else if (await loanActClick(e)) close();
-      });
-    } };
-}
-function ownPlayerActions(p) {
-  if (p.listed === 3) return loanedActions(p);
-  return { html: `<div class="deal">${p.listed === 1 ? `<p class="note" style="padding:0">Staat op de transferlijst voor ${money(p.asking)}.</p>` : ''}
-      <label>Vraagprijs in ponden<input type="text" inputmode="numeric" data-money id="lp" value="${p.listed === 1 ? p.asking : p.value}"></label><p class="note" style="padding:0" id="lpm">${money(p.listed === 1 ? p.asking : p.value)}</p>
-      <button class="btn ${p.listed === 1 ? 'alt ' : ''}wide" data-list>${p.listed === 1 ? 'Vraagprijs aanpassen' : 'Op de transferlijst zetten'}</button>
-      ${p.listed === 1 ? '<button class="btn alt wide" data-unlist>Van de transferlijst halen</button>' : ''}
-      <p class="note" style="padding:0;margin-top:8px" id="rnst">Contract loopt tot ${p.contractEnd.join('-')}.</p><button class="btn alt wide" data-renewc>Contract verlengen</button><button class="btn alt wide" data-insp>Verzekering</button>${p.no != null ? shirtHtml(p) : ''}</div>`,
-    mount(el, close) {
-      shirtMount(el, p);
-      const lp = $('#lp', el); lp.addEventListener('input', () => { $('#lpm', el).textContent = money(numVal(lp)); });
-      rpc('renewal', { id: p.id }).then((r) => { if (r.status && RENEW_STATUS[r.status]) $('#rnst', el).textContent = `Contract loopt tot ${p.contractEnd.join('-')}. Verlenging: ${RENEW_STATUS[r.status].toLowerCase()}.`; }).catch(() => {});
-      el.addEventListener('click', async (e) => {
-        if (e.target.closest('[data-renewc]')) { close(); return contractSheet(p, true); }
-        if (e.target.closest('[data-insp]')) { close(); return insSheet(p.id); }
-        if (e.target.closest('[data-list]')) { await rpc('list', { id: p.id, price: numVal(lp) }); toast(`${p.last} staat op de transferlijst voor ${money(numVal(lp))}.`); }
-        else if (e.target.closest('[data-unlist]')) { await rpc('unlist', { id: p.id }); toast(`${p.last} is van de transferlijst gehaald.`); }
-        else return;
-        close(); S.squad = null; S.tr = null; await refreshTab();
-      });
-    } };
-}
-// huuraanbiedingen voor eigen spelers (zie Transfers.loansIncoming): accepteren -> speler beslist -> jij bevestigt
-function loansHtml(L) {
-  const show = L.filter((x) => !x.done && !(x.accepted === false && !x.open));
-  if (!show.length) return '';
-  return `<section><h2>Huuraanbiedingen voor jouw spelers</h2><ul class="list">${show.map((x) => {
-    const head = `<div><b>${esc(x.player.last)}</b> naar ${esc(x.club)}${x.kind ? ' (verlenging)' : ''}</div><div class="sub">${x.weeks} weken · ${esc(x.club)} betaalt ${money(x.wage)} salaris per jaar</div>`;
-    const act = x.open ? `<div class="row-btns"><button class="btn small" data-loan="${x.loan}" data-yes="1">Accepteren</button><button class="btn small alt" data-loan="${x.loan}" data-yes="0">Afwijzen</button></div>`
-      : x.confirm ? `<p class="note" style="padding:0">Iedereen is akkoord. Bevestig om ${esc(x.player.last)} te verhuren.</p><div class="row-btns"><button class="btn small" data-lconfirm="${x.loan}">Verhuren</button></div>`
-      : x.playerNo ? '<p class="note" style="padding:0">De speler wil niet naar deze club.</p>' : '<p class="note" style="padding:0">Geaccepteerd, de speler beslist binnen een week.</p>';
-    return `<li><div class="grow">${head}${act}</div></li>`; }).join('')}</ul></section>`;
-}
-// spelers huren (zie Transfers.loanOffer/loansOutgoing): voorstel -> club (binnen een week) -> speler (week later) -> jij bevestigt -> speler komt 7 dagen later
-const LOAN_STATUS = { wachtClub: 'Wacht op antwoord van de club', clubNee: 'De club wees je voorstel af', wachtSpeler: 'Club akkoord, de speler beslist binnen een week',
-  spelerNee: 'De speler wil niet komen', bevestigen: 'Iedereen is akkoord: bevestig het voorstel', bevestigd: 'Bevestigd', vervallen: 'Vervallen' };
-const loanLine = (x) => `${LOAN_STATUS[x.status]}${x.status === 'bevestigen' && x.deadline ? ` vóór ${fmtDate(x.deadline)}` : ''}${x.status === 'bevestigd' && x.arrives ? x.kind ? `, gaat in op ${fmtDate(x.arrives)}` : `, de speler komt op ${fmtDate(x.arrives)}` : ''}.`;
-const weekOpts = (max, cur) => Array.from({ length: max - 3 }, (_, k) => k + 4).map((w) => `<option value="${w}" ${w === cur ? 'selected' : ''}>${w} weken</option>`).join('');
-const loanActs = (x) => `${x.status === 'bevestigen' ? `<button class="btn small" data-lnok="${x.loan}">Bevestigen</button>` : ''}${x.status !== 'bevestigd' && x.status !== 'vervallen' ? `<button class="btn small alt" data-lnwd="${x.loan}">Intrekken</button>` : ''}`;
-function myLoansHtml(T) {
-  const out = (T.myLoans || []).filter((x) => x.status !== 'vervallen'), inn = T.loanedIn || [];
-  return `${out.length ? `<section><h2>Jouw huurvoorstellen</h2><ul class="list">${out.map((x) => `<li><div class="grow">
-      <div class="tap" data-mp="${x.player.id}" tabindex="0"><b>${esc(x.player.last)}</b> <span class="sub">${esc(x.player.club)}</span>${x.kind ? ' (verlenging)' : ''}</div>
-      <div class="sub">${x.weeks} weken${x.kind ? '' : ` · ${money(Math.round(x.wage / 52))} per week`}</div>
-      <p class="st st-${x.status}" style="margin:4px 0 0">${loanLine(x)}</p><div class="row-btns">${loanActs(x)}</div></div></li>`).join('')}</ul></section>` : ''}
-  ${inn.length ? `<section><h2>Gehuurde spelers</h2><ul class="list">${inn.map((x) => `<li class="tap" data-lnp="${x.player.id}" tabindex="0"><span class="pos p${x.player.pos}">${POS[x.player.pos]}</span>
-      <div class="grow"><div>${esc(x.player.last)} <span class="sub">van ${esc(x.owner)}</span></div><div class="sub">${x.extension ? `Verlenging: ${LOAN_STATUS[x.extension.status].toLowerCase()}` : 'Tik om de huur te verlengen'}</div></div>
-      <div class="end"><div class="num">${x.back ? fmtDate(x.back) : ''}</div><div class="sub">terug</div></div></li>`).join('')}</ul></section>` : ''}`;
-}
-// blok 'Huren' op de kaart van een speler van een andere club (popup 0x4c8590)
-function loanBlock(L) {
-  if (!L) return '';
-  const x = L.loan && L.loan.kind === 0 ? L.loan : null;
-  const form = L.maxWeeks >= 4 ? `<label>Huurperiode<select id="lnw">${weekOpts(L.maxWeeks, x ? Math.min(L.maxWeeks, Math.max(4, x.weeks)) : Math.min(L.maxWeeks, 12))}</select></label>
-      <label>Salaris per week dat jij betaalt<input type="text" inputmode="numeric" data-money id="lnv" value=""></label><p class="note" style="padding:0" id="lnm"></p>
-      <button class="btn ${x ? 'alt ' : ''}wide" data-lnoffer>${x ? 'Nieuw huurvoorstel doen' : 'Huren'}</button>` : '<p class="note" style="padding:0">Huren kan pas weer volgend seizoen.</p>';
-  const canNew = !x || x.status === 'clubNee' || x.status === 'wachtClub' || x.status === 'spelerNee';
-  return `<section><h2>Huren</h2><div class="deal">${x ? `<p class="st st-${x.status}">${loanLine(x)} Voorstel: ${x.weeks} weken, ${money(Math.round(x.wage / 52))} per week.</p>
-      ${x.status === 'bevestigen' ? `<button class="btn wide" data-lnok="${x.loan}">Huur bevestigen</button>` : ''}${x.status !== 'bevestigd' ? `<button class="btn alt wide" data-lnwd="${x.loan}">Huurvoorstel intrekken</button>` : ''}`
-      : '<p class="note" style="padding:0">Huur deze speler voor 4 tot 12 weken. Jij betaalt zijn salaris; de club en de speler moeten akkoord gaan.</p>'}
-    ${canNew ? form : ''}</div></section>`;
-}
-function loanBlockMount(el, p, L) {
-  const lv = $('#lnv', el), lw = $('#lnw', el); if (!lv) return;
-  const x = L.loan && L.loan.kind === 0 ? L.loan : null;
-  lv.value = x ? Math.round(x.wage / 52) : Math.max(1, Math.round(p.wage / 52));
-  const upd = () => { const w = numVal(lv), n = +lw.value; $('#lnm', el).textContent = `${money(w * 52)} per jaar · ${money(w * n)} voor ${n} weken (nu verdient hij ${money(Math.round(p.wage / 52))} per week)`; };
-  lv.addEventListener('input', upd); lw.addEventListener('change', upd); upd();
-}
-async function loanActClick(e) {
-  const ok = e.target.closest('[data-lnok]'); if (ok) { try { await rpc('loanConfirm', { loan: +ok.dataset.lnok }); toast('Huur bevestigd. De speler komt binnen een week.'); } catch (err) { toast(err.message); } S.tr = null; S.squad = null; await refreshTab(); return true; }
-  const wd = e.target.closest('[data-lnwd]'); if (wd) { try { await rpc('loanWithdraw', { loan: +wd.dataset.lnwd }); toast('Huurvoorstel ingetrokken.'); } catch (err) { toast(err.message); } S.tr = null; await refreshTab(); return true; }
-  return false;
-}
-async function loanBlockClick(e, p, L, close, el) {
-  if (e.target.closest('[data-lnoffer]')) {
-    const weekly = numVal($('#lnv', el)); if (!weekly) { toast('Vul een salaris per week in.'); return true; }
-    try { const res = await rpc('loanOffer', { id: p.id, weeks: +$('#lnw', el).value, weekly });
-      toast(res.ok ? `Huurvoorstel voor ${p.last} verstuurd (${res.weeks} weken, ${money(res.weekly)} per week). De club antwoordt via de post.` : 'De club neemt dit voorstel niet in behandeling: deze speler is niet te huur.'); }
-    catch (err) { toast(err.message); }
-    close(); S.tr = null; await refreshTab(); return true;
-  }
-  if (await loanActClick(e)) { close(); return true; }
-  return false;
-}
-async function transferClick(e) {
-  if (S.tab !== 'squad' || S.sub !== 'transfers') return false;
-  const sc = e.target.closest('[data-mscope]'); if (sc) { S.mf.scope = sc.dataset.mscope; S.market = null; renderGame(); return true; }
-  const ln = e.target.closest('[data-mline]'); if (ln) { S.mf.line = +ln.dataset.mline; S.market = null; renderGame(); return true; }
-  if (e.target.closest('[data-msearch]')) { doSearch(); return true; }
-  const an = e.target.closest('[data-answer]'); if (an) { await rpc('answer', { offer: +an.dataset.answer, accept: an.dataset.yes === '1' }); toast(an.dataset.yes === '1' ? 'Bod geaccepteerd. De koper onderhandelt nu met de speler.' : 'Bod afgewezen.'); await loadTransfers(); renderGame(); return true; }
-  const lo = e.target.closest('[data-loan]'); if (lo) { await rpc('answerLoan', { loan: +lo.dataset.loan, accept: lo.dataset.yes === '1' }); toast(lo.dataset.yes === '1' ? 'Huur geaccepteerd. De speler beslist binnen een week.' : 'Huuraanbieding afgewezen.'); await loadTransfers(); renderGame(); return true; }
-  const bc = e.target.closest('[data-bconfirm]'); if (bc) { try { await rpc('confirmBuy', { offer: +bc.dataset.bconfirm }); toast('Transfer bevestigd. De speler komt binnen een week.'); } catch (err) { toast(err.message); } await loadTransfers(); renderGame(); return true; }
-  const sc2 = e.target.closest('[data-sconfirm]'); if (sc2) { try { await rpc('confirmSale', { offer: +sc2.dataset.sconfirm }); toast('Verkoop bevestigd. Andere biedingen op deze speler zijn afgewezen.'); } catch (err) { toast(err.message); } await loadTransfers(); renderGame(); return true; }
-  if (await loanActClick(e)) return true;
-  const lp = e.target.closest('[data-lnp]'); if (lp) { const x = (S.tr.loanedIn || []).find((y) => y.player.id === +lp.dataset.lnp); if (x) playerSheet(x.player, loanedActions(x.player)); return true; }
-  const lc = e.target.closest('[data-lconfirm]'); if (lc) { await rpc('confirmLoan', { loan: +lc.dataset.lconfirm }); toast('Verhuur bevestigd.'); await loadTransfers(); renderGame(); return true; }
-  const rn = e.target.closest('[data-renew]'); if (rn) { const o = S.tr.outgoing.find((x) => x.player.id === +rn.dataset.renew); if (o) contractSheet(o.player, true); return true; }
-  const mp = e.target.closest('[data-mp]'); if (mp) { openMarketPlayer(+mp.dataset.mp); return true; }
-  const ow = e.target.closest('[data-own]'); if (ow) { const p = S.tr.listed.find((x) => x.id === +ow.dataset.own); if (p) playerSheet({ ...p, natName: '' }, ownPlayerActions(p)); return true; }
-  return false;
-}
-
 // ------------------------------------------------------------ financiën
-const FIN_NL = { 'Ticket Sales': 'Kaartverkoop', Salaries: 'Salarissen', Merchandise: 'Merchandise', Catering: 'Catering', Advertising: 'Reclame', Maintenance: 'Onderhoud', Building: 'Bouw',
-  Sponsorship: 'Sponsoring', 'Additional Revenue': 'Overige inkomsten', Costs: 'Kosten', 'Fine Compensation': 'Boetes en vergoedingen', Finance: 'Bankzaken', Transfers: 'Transfers',
-  'Matchday Costs': 'Wedstrijdkosten', Cup: 'Beker', League: 'Competitie', Friendly: 'Oefenwedstrijden', Players: 'Spelers', Staff: 'Personeel', Manager: 'Manager', Fashion: 'Kleding',
-  'Replica Kits': 'Replicashirts', 'Sundry Items': 'Overige artikelen', Food: 'Eten', Drinks: 'Drinken', Hoardings: 'Reclameborden', Programmes: 'Programmaboekjes', Stadium: 'Stadion',
-  Facilities: 'Voorzieningen', Features: 'Extra’s', Kit: 'Tenue', Shirt: 'Shirt', 'Player Bonus': 'Spelerspremies', 'Player Insurance': 'Spelersverzekering', 'Training Costs': 'Trainingskosten',
-  'Manager Bonus': 'Managerpremie', Compensation: 'Vergoedingen', 'Current Account': 'Rente lopende rekening', 'Deposit Account': 'Spaarrekening', 'Additional Bonus Payments': 'Extra premies',
-  Scouting: 'Scouting', 'Match Officials': 'Scheidsrechters', 'Crowd Control': 'Beveiliging', Winnings: 'Prijzengeld', 'Broadcast Rights': 'Uitzendrechten', Weekly: 'Doordeweeks',
-  Matches: 'Wedstrijddagen', 'Home Games': 'Thuiswedstrijden', 'Away Games': 'Uitwedstrijden', 'FA Levy': 'Bondsafdracht', 'Season Tickets': 'Seizoenkaarten', 'First Team': 'Eerste elftal',
-  Youth: 'Jeugd', Trainers: 'Trainers', Accountant: 'Boekhouder', Groundsman: 'Terreinknecht', Scout: 'Scout', Physio: 'Fysiotherapeut', Medic: 'Arts', 'T-Shirts': 'T-shirts',
-  'Sweat Shirts': 'Sweaters', 'Training Tops': 'Trainingstops', 'Hats & Scarves': 'Mutsen en sjaals', Ties: 'Stropdassen', Home: 'Thuis', Away: 'Uit', Jewellery: 'Sieraden',
-  Stationery: 'Kantoorartikelen', Meals: 'Maaltijden', Burgers: 'Hamburgers', Hotdogs: 'Hotdogs', Pies: 'Pasteitjes', 'Cold Drinks': 'Koude dranken', 'Hot Drinks': 'Warme dranken',
-  Alcohol: 'Alcohol', Accommodation: 'Huisvesting', Car: 'Auto', 'Domestic Trophy': 'Nationale prijs', 'European Trophy': 'Europese prijs', 'Championship \\ Promotion': 'Titel of promotie',
-  'Single Goals': 'Doelpunten (per wedstrijd)', 'Seasons Goals': 'Doelpunten (seizoen)', 'Single Clean Sheet': 'De nul (per wedstrijd)', 'Seasons Clean Sheet': 'De nul (seizoen)',
-  Appearances: 'Optredens', 'Group A': 'Groep A', 'Group B': 'Groep B', 'Group C': 'Groep C', 'Group D': 'Groep D', Club: 'Club', Player: 'Speler', 'Free Transfer': 'Transfervrij',
-  Interest: 'Rente', Loan: 'Lening', 'Loan Repayments': 'Aflossingen', 'Loan Charges': 'Leenkosten', 'Overdraft Charges': 'Kosten roodstand', 'Transfer Fee': 'Transfersom',
-  'Loan Fee': 'Huursom', Instalments: 'Termijnen', 'Signing On Fees': 'Tekengeld', 'Percentage On Future Sales': 'Doorverkooppercentage', 'Goals Scored': 'Doelpunten', 'Clean Sheet': 'De nul',
-  'Scout Expenses': 'Scoutingkosten', Police: 'Politie', Stewards: 'Stewards', 'First Aiders': 'EHBO', 'Ticket Office': 'Kaartverkoopkantoor', 'Shop Staff': 'Winkelpersoneel', Cleaners: 'Schoonmaak' };
-const finNL = (s) => s.split(': ').map((x) => FIN_NL[x] || x).join(': ');
-const signed = (n) => (n < 0 ? '−' : n > 0 ? '+' : '') + money(Math.abs(n));
-function viewFinance() {
-  const F = S.fin; if (!F) return '<p class="empty">Financiën laden…</p>';
-  const per = S.fper === 'period' ? 'period' : 'season';
-  const result = F.season.inc - F.season.exp;
-  const row = (n, d) => { const v = n[per], net = v.inc - v.exp, key = n.label + d;
-    const open = S.fopen.has(key) && n.children && n.children.length;
-    return `<li class="${n.children && n.children.length ? 'tap' : ''} fin d${d}" ${n.children && n.children.length ? `data-fgroup="${esc(key)}" tabindex="0" aria-expanded="${!!open}"` : ''}>
-      <div class="grow"><div>${n.children && n.children.length ? '<span class="chev" aria-hidden="true">›</span>' : ''}${esc(finNL(n.label))}</div>${v.inc && v.exp ? `<div class="sub">${money(v.inc)} in · ${money(v.exp)} uit</div>` : ''}</div>
-      <div class="end num ${net < 0 ? 'neg' : net > 0 ? 'plus' : ''}">${net ? signed(net) : '—'}</div></li>${open ? n.children.map((x) => row(x, d + 1)).join('') : ''}`; };
-  const groups = F.groups.filter((n) => n[per].inc || n[per].exp).sort((a, b) => (b[per].inc - b[per].exp) - (a[per].inc - a[per].exp));
-  return `<div class="topbar"><button class="back" data-back aria-label="Terug naar menu">‹ Menu</button></div>
-  <section class="balance"><p class="lbl" style="margin:0">Banksaldo</p><p class="big num ${F.balance < 0 ? 'neg' : ''}">${money(F.balance)}</p>
-    <p class="note" style="padding:0">Resultaat dit seizoen ${signed(result)} · spelerssalarissen ${money(F.wages)} per jaar</p></section>
-  <div class="seg" role="group" aria-label="Periode"><button data-fper="season" aria-pressed="${per === 'season'}">Dit seizoen</button><button data-fper="period" aria-pressed="${per === 'period'}">Deze maand</button></div>
-  <section><h2>Inkomsten en uitgaven</h2><ul class="list">${groups.map((n) => row(n, 0)).join('') || '<li class="empty">Nog geen boekingen in deze periode.</li>'}</ul>
-    <p class="note">Tik op een groep voor de onderdelen. De meeste bedragen van deze maand gaan pas aan het eind van de maand van of naar het banksaldo, zoals in het origineel.</p></section>
-  <section><h2>Laatste boekingen</h2><ul class="list">${F.recent.slice(0, 25).map((r) => { const net = r.inc - r.exp; return `<li><div class="grow">${esc(finNL(r.label))}</div><div class="end num ${net < 0 ? 'neg' : 'plus'}">${signed(net)}</div></li>`; }).join('') || '<li class="empty">Nog geen boekingen.</li>'}</ul></section>`;
-}
-async function finClick(e) {
-  if (S.tab !== 'menu' || S.page !== 'finance') return false;
-  if (e.target.closest('[data-back]')) { S.page = null; renderGame(); return true; }
-  const p = e.target.closest('[data-fper]'); if (p) { S.fper = p.dataset.fper; renderGame(); return true; }
-  const gr = e.target.closest('[data-fgroup]'); if (gr) { const k = gr.dataset.fgroup; if (S.fopen.has(k)) S.fopen.delete(k); else S.fopen.add(k); renderGame(); return true; }
-  return false;
-}
-
 // ------------------------------------------------------------ staf
-const ROLE_NL = ['Trainers', 'Terreinknechten', 'Scouts', 'Boekhouders', 'Fysiotherapeuten', 'Artsen'];
-const ROLE1_NL = ['Trainer', 'Terreinknecht', 'Scout', 'Boekhouder', 'Fysiotherapeut', 'Arts'];
-const QUAL_NL = { General: 'Algemeen', Handling: 'Keepers', Tackling: 'Tackelen', Passing: 'Passen', Shooting: 'Schieten', Fitness: 'Conditie', 'Ball Skills': 'Balvaardigheid',
-  'Set Pieces': 'Spelhervattingen', Youth: 'Jeugd', Leg: 'Benen', Body: 'Lichaam', Pitch: 'Veld', Maintenance: 'Onderhoud', Transfers: 'Transfers', Ground: 'Stadion', Bank: 'Bank',
-  Domestic: 'Binnenland', International: 'Buitenland', Talent: 'Talent', 'Cut and abrasions': 'Snij- en schaafwonden', Concussion: 'Hersenschudding' };
-const qualsNL = (q) => q.map((x) => QUAL_NL[x] || x).join(', ');
-const APPROACH_NL = ['Wacht op antwoord', 'Wacht op antwoord', 'Heeft afgewezen', 'Wil komen: bevestig of zie af', 'Wordt aangenomen', 'Ging niet door'];
-const mood = (m) => m < 30 ? 'vertrekt binnenkort' : m < 45 ? 'ontevreden' : m < 65 ? 'redelijk tevreden' : 'tevreden';
-function viewStaff() {
-  const T = S.staff; if (!T) return '<p class="empty">Staf laden…</p>';
-  const row = (s, attr) => `<li class="tap" ${attr}="${s.id}" tabindex="0"><div class="grow"><div>${esc(s.name)}${s.own && s.demand > s.wage ? '<span class="warn" title="wil meer salaris">£</span>' : ''}</div>
-    <div class="sub">${esc(qualsNL(s.quals))} · ${s.age} jaar${s.own ? ` · ${mood(s.morale)}` : ''}</div></div>
-    <div class="end"><div class="num">${s.ability}</div><div class="sub">${money(s.own ? s.wage : s.demand)}</div></div></li>`;
-  const groups = [0, 1, 2, 3, 4, 5].map((r) => [r, T.own.filter((s) => s.role === r)]).filter(([, l]) => l.length);
-  return `<div class="topbar"><button class="back" data-back aria-label="Terug naar menu">‹ Menu</button></div>
-  <section><h2>Jouw personeel <span class="count">${T.count} van 23</span></h2>
-    ${groups.map(([r, l]) => `<p class="lbl">${ROLE_NL[r]}</p><ul class="list">${l.map((s) => row(s, 'data-staff')).join('')}</ul>`).join('')}
-    <p class="note">Het getal is het niveau, daaronder het jaarsalaris. Personeel met £ wil meer verdienen: het wordt steeds ontevredener en vertrekt onder de 30.</p></section>
-  ${T.approaches.length ? `<section><h2>Benaderd personeel</h2><ul class="list">${T.approaches.map((a) => `<li><div class="grow"><div>${esc(a.staff ? a.staff.name : '?')} <span class="sub">${a.staff ? ROLE1_NL[a.staff.role] : ''}</span></div>
-      <div class="sub">${APPROACH_NL[a.state] || ''} · aanbod ${money(a.offer)} per jaar</div>${a.state === 3 ? `<div class="row-btns"><button class="btn small" data-sconfirm="${a.ptr}" data-yes="1">Aannemen</button><button class="btn small alt" data-sconfirm="${a.ptr}" data-yes="0">Afzien</button></div>` : ''}</div></li>`).join('')}</ul></section>` : ''}
-  <section><h2>Personeel zoeken</h2><div class="chips" role="group" aria-label="Functie">${ROLE1_NL.map((n, i) => `<button data-srole="${i}" aria-pressed="${S.srole === i}">${n}</button>`).join('')}</div>
-    <ul class="list">${T.pool.map((s) => row(s, 'data-spool')).join('') || '<li class="empty">Geen beschikbaar personeel voor deze functie.</li>'}</ul>
-    <p class="note">Vrij personeel, gesorteerd op niveau. Het bedrag is wat iemand minimaal wil verdienen.</p></section>`;
-}
-function staffSheet(s, own) {
-  const start = own ? (s.demand > s.wage ? Math.ceil(s.demand * 1.05 / 1000) * 1000 : s.wage) : s.demand, comp = Math.trunc(s.wage / 6);
-  const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(s.name)}"><div>
-    <h3>${esc(s.name)}</h3><p class="note" style="font-size:14px">${ROLE1_NL[s.role]} · ${s.age} jaar · ${esc(qualsNL(s.quals))}</p>
-    <ul class="list" style="margin-top:12px"><li><div class="grow">Niveau</div><div class="end num">${s.ability}</div></li>
-      ${own ? `<li><div class="grow">Tevredenheid</div><div class="end">${s.morale} · ${mood(s.morale)}</div></li><li><div class="grow">Salaris per jaar</div><div class="end num">${money(s.wage)}</div></li>` : ''}
-      <li><div class="grow">Wil minimaal verdienen</div><div class="end num">${money(s.demand)}</div></li></ul>
-    <div class="deal"><label>${own ? 'Nieuw jaarsalaris' : 'Jaarsalaris dat je biedt'}<input type="text" inputmode="numeric" data-money id="sw" value="${start}"></label><p class="note" style="padding:0" id="swm">${money(start)} per jaar</p>
-      <button class="btn wide" data-swage>${own ? 'Salaris aanpassen' : 'Benaderen'}</button>
-      ${own ? `<button class="btn alt wide" data-ssack>Ontslaan (vergoeding ${money(comp)})</button>` : ''}
-      <button class="btn alt wide" data-close>Sluiten</button></div></div></div>`).firstChild;
-  const sw = $('#sw', el); sw.addEventListener('input', () => { $('#swm', el).textContent = `${money(numVal(sw))} per jaar`; });
-  el.addEventListener('click', async (e) => {
-    if (e.target === el || e.target.closest('[data-close]')) return el.remove();
-    try {
-      if (e.target.closest('[data-swage]')) {
-        const wage = numVal(sw); if (!wage) return toast('Vul een bedrag in.');
-        if (own) { await rpc('staffWage', { id: s.id, wage }); toast(wage >= s.demand ? `${s.name} is blij met het nieuwe salaris.` : `Salaris aangepast, maar ${s.name} wil nog steeds meer.`); }
-        else { await rpc('staffApproach', { id: s.id, wage }); toast(`${s.name} is benaderd. Het antwoord komt over een paar weken via de post.`); }
-      } else if (e.target.closest('[data-ssack]')) {
-        const b = e.target.closest('[data-ssack]'); if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tik nogmaals om te ontslaan'; return; }
-        await rpc('staffSack', { id: s.id }); toast(`${s.name} is ontslagen.`);
-      } else return;
-    } catch (err) { return toast(err.message); }
-    el.remove(); S.staff = null; await refreshTab();
-  });
-  document.body.append(el); sw.focus({ preventScroll: true });
-}
-async function staffClick(e) {
-  if (S.tab !== 'menu' || S.page !== 'staff') return false;
-  if (e.target.closest('[data-back]')) { S.page = null; renderGame(); return true; }
-  const r = e.target.closest('[data-srole]'); if (r) { S.srole = +r.dataset.srole; S.staff = null; await refreshTab(); return true; }
-  const c = e.target.closest('[data-sconfirm]'); if (c) { await rpc('staffConfirm', { ptr: +c.dataset.sconfirm, yes: c.dataset.yes === '1' }); toast(c.dataset.yes === '1' ? 'Wordt bij de volgende stap aangenomen.' : 'Je ziet af van deze persoon.'); S.staff = null; await refreshTab(); return true; }
-  const o = e.target.closest('[data-staff]'); if (o) { const s = S.staff.own.find((x) => x.id === +o.dataset.staff); if (s) staffSheet(s, true); return true; }
-  const p = e.target.closest('[data-spool]'); if (p) { const s = S.staff.pool.find((x) => x.id === +p.dataset.spool); if (s) staffSheet(s, false); return true; }
-  return false;
-}
-
 // ------------------------------------------------------------ sponsoring
 const spName = (it) => `Sponsor ${it.nr}`;
 const yrs = (n) => `${n} jaar`;
@@ -3009,8 +2411,7 @@ function viewSponsors() {
   const boards = P.boards.map((b, k) => `<li><div class="grow"><div>Bord ${k + 1}: ${b.active ? esc(spName(b.active)) : 'leeg'}</div>
       <div class="sub">${b.active ? `${money(b.active.amount)} per week · nog ${wks(b.active.left)}` : 'levert niets op'}${b.queue.length ? ` · daarna: ${b.queue.map((q) => `${esc(spName(q))} (${wks(q.left)})`).join(', ')}` : ''}</div>
       ${b.queue.length ? `<div class="row-btns">${b.queue.map((q) => `<button class="btn small alt" data-spundo="2" data-ptr="${q.ptr}" data-slot="${k}">${esc(spName(q))} schrappen</button>`).join('')}</div>` : ''}</div></li>`).join('');
-  return `<div class="topbar"><button class="back" data-back aria-label="Terug naar menu">‹ Menu</button></div>
-  <section><h2>Wie regelt de sponsoring?</h2><div class="chips" role="group" aria-label="Wie regelt de sponsoring"><button data-spauto="0" aria-pressed="${!P.auto}">Ik zelf</button><button data-spauto="1" aria-pressed="${P.auto}">De boekhouder</button></div>
+  return `  <section><h2>Wie regelt de sponsoring?</h2><div class="chips" role="group" aria-label="Wie regelt de sponsoring"><button data-spauto="0" aria-pressed="${!P.auto}">Ik zelf</button><button data-spauto="1" aria-pressed="${P.auto}">De boekhouder</button></div>
     <p class="note">${P.auto ? 'De boekhouder kiest zelf de eerste aanbieding voor elk leeg contract en elk leeg bord. Je kunt hieronder nog steeds zelf kiezen.' : 'Jij kiest de contracten. Een lege plek levert niets op; de boekhouder herinnert je eraan via de post.'}</p></section>
   ${deal(0, P.shirt, 'Shirtsponsor', 'Kies hieronder een aanbieding.')}
   ${deal(1, P.kit, 'Kledingsponsor', 'Kies hieronder een aanbieding.')}
@@ -3038,8 +2439,7 @@ function viewHoard() {
     return `<li class="tap ${sel && sel.ptr === o.ptr ? 'sel' : ''}" data-hooffer="${o.ptr}" tabindex="0" aria-pressed="${!!(sel && sel.ptr === o.ptr)}"><div class="grow"><div>Sponsor ${o.nr}</div>
       <div class="sub">£${o.amount.toLocaleString('nl-NL')} per bord per week · ${wks(o.weeks)} · ${o.min}–${o.max} borden · wil ${want(o)}${need}</div></div><div class="end num">${o.placed}<span class="sub">/${o.max}</span></div></li>`; };
   const low = H.offers.filter((o) => o.placed > 0 && o.placed < o.min);
-  return `<div class="topbar"><button class="back" data-back aria-label="Terug naar menu">‹ Menu</button></div>
-  <section><h2>Wie regelt de reclame rond het veld?</h2><div class="chips" role="group" aria-label="Wie regelt de reclame rond het veld"><button data-hoauto="0" aria-pressed="${!H.auto}">Ik zelf</button><button data-hoauto="1" aria-pressed="${H.auto}" ${H.accountant ? '' : 'disabled'}>De boekhouder</button></div>
+  return `  <section><h2>Wie regelt de reclame rond het veld?</h2><div class="chips" role="group" aria-label="Wie regelt de reclame rond het veld"><button data-hoauto="0" aria-pressed="${!H.auto}">Ik zelf</button><button data-hoauto="1" aria-pressed="${H.auto}" ${H.accountant ? '' : 'disabled'}>De boekhouder</button></div>
     <p class="note">${H.auto ? 'De boekhouder vult elke week de vrije borden met de best betalende sponsors. Zet je zelf een bord neer of haal je er een weg, dan regel je het weer zelf.' : H.accountant ? 'Jij verhuurt de borden. Vrije borden leveren niets op en de boekhouder blijft je er dan aan herinneren.' : 'Zonder boekhouder (Menu > Staf) moet je de borden zelf verhuren.'}</p></section>
   <section><h2>Het veld <span class="count">${H.used} van 42 · ${money(H.weekly)} per week</span></h2>
     <div class="hgrid" role="group" aria-label="Reclameborden rond het veld">${grid}<div class="fld" aria-hidden="true"></div></div>
@@ -3054,7 +2454,6 @@ function viewHoard() {
 async function hoAct(method, args, msg) { try { const r = await rpc(method, args); S.ho = r.ho; if (msg) toast(msg); } catch (e) { toast(e.message); } renderGame(); }
 async function hoardClick(e) {
   if (S.tab !== 'menu' || S.page !== 'hoard') return false;
-  if (e.target.closest('[data-back]')) { S.page = null; renderGame(); return true; }
   const a = e.target.closest('[data-hoauto]'); if (a) { hoAct('hoardAuto', { on: a.dataset.hoauto === '1' }, a.dataset.hoauto === '1' ? 'De boekhouder regelt de borden.' : null); return true; }
   const o = e.target.closest('[data-hooffer]'); if (o) { const p = +o.dataset.hooffer; S.hoSel = S.hoSel === p ? null : p; renderGame(); if (S.hoSel != null) $('.hgrid').scrollIntoView({ block: 'center', behavior: 'smooth' }); return true; }
   const sl = e.target.closest('[data-hoslot]'); if (sl) {
@@ -3081,7 +2480,6 @@ function boardSheet(ptr) {
 }
 async function sponsorClick(e) {
   if (S.tab !== 'menu' || S.page !== 'sponsors') return false;
-  if (e.target.closest('[data-back]')) { S.page = null; renderGame(); return true; }
   const a = e.target.closest('[data-spauto]'); if (a) { spAct('sponsorAuto', { on: a.dataset.spauto === '1' }); return true; }
   const u = e.target.closest('[data-spundo]'); if (u) { spAct('sponsorUndo', { type: +u.dataset.spundo, ptr: +u.dataset.ptr, slot: +(u.dataset.slot || 0) }, 'Keuze ongedaan gemaakt.'); return true; }
   const ch = e.target.closest('[data-spchoose]'); if (ch) { spAct('sponsorChoose', { type: +ch.dataset.spchoose, ptr: +ch.dataset.ptr }, 'Sponsor gekozen.'); return true; }
@@ -3091,314 +2489,16 @@ async function sponsorClick(e) {
 }
 
 // ------------------------------------------------------------ opstelling
-const ROLE = [['K', 'Keeper'], ['LIB', 'Libero'], ['LA', 'Linksachter'], ['CV', 'Centrale verdediger'], ['RA', 'Rechtsachter'], ['LWB', 'Linker wingback'], ['RWB', 'Rechter wingback'],
-  ['VM', 'Verdedigende middenvelder'], ['LM', 'Linkermiddenvelder'], ['CM', 'Centrale middenvelder'], ['RM', 'Rechtermiddenvelder'], ['AM', 'Aanvallende middenvelder'],
-  ['LB', 'Linksbuiten'], ['RB', 'Rechtsbuiten'], ['CS', 'Centrumspits'], ['SP', 'Spits']];
-// originele meldingen 0x43..0x48 uit de teksttabel, vertaald
-const SHEET_MSG = ['', 'Je kunt geen geblesseerde speler opstellen.', 'Je kunt geen geschorste speler opstellen.', 'Spelers hebben een rugnummer nodig voordat je ze kunt opstellen.',
-  'Je kunt geen speler opstellen die in dit bekertoernooi al voor een andere club speelde.', 'Je hebt te veel niet-EU-spelers opgesteld.', 'Je kunt geen speler opstellen van wie de werkvergunning is verlopen.'];
-const ASSIST = [['Zelf opstellen', 0], ['Assistent: aanvallend', 1], ['Assistent: normaal', 2], ['Assistent: verdedigend', 3]];
-const fitOf = (p, slot) => p.role === slot.role ? 'nat' : (p.mask >> slot.role) & 1 ? 'ok' : 'off';
-const pWarn = (p) => p.injured === 2 ? ['+', 'geblesseerd'] : p.suspended ? ['S', 'geschorst'] : p.permit ? ['W', 'werkvergunning verlopen'] : p.injured === 1 ? ['+', 'licht geblesseerd'] : null;
-
-// veldvlak van het tactiekscherm: diepte 100..500 (eigen doel -> aanval), breedte 4..304 (links -> rechts); weergave verticaal
-const PITCH_TOP = (X) => (1 - (X - 70) / 420) * 100, PITCH_LEFT = (Y) => 8 + Y / 300 * 84;
-// rolvakken (tabel 0x5a8330): [diepte van %, tot %, breedte van %, tot %] per rol 0..15
-const ROLE_ZONES = [[0, 8.3, 33.3, 66.6], [8.3, 16.6, 33.3, 66.6], [0, 33.3, 0, 33.3], [16.6, 33.3, 33.3, 66.6], [0, 33.3, 66.6, 100], [33.3, 41.6, 0, 33.3], [33.3, 41.6, 66.6, 100], [33.3, 41.6, 33.3, 66.6],
-  [41.6, 58.2, 0, 33.3], [41.6, 58.2, 33.3, 66.6], [41.6, 58.2, 66.6, 100], [58.2, 66.6, 33.3, 66.6], [58.2, 100, 0, 33.3], [58.2, 100, 66.6, 100], [66.6, 80, 33.3, 66.6], [80, 100, 33.3, 66.6]];
-function zonesHtml() {
-  return ROLE_ZONES.map(([x0, x1, y0, y1], r) => { const t = PITCH_TOP(100 + x1 * 4), b = PITCH_TOP(100 + x0 * 4), l = PITCH_LEFT(4 + y0 * 3), rr = PITCH_LEFT(4 + y1 * 3);
-    return `<i class="zone" style="top:${t}%;height:${b - t}%;left:${l}%;width:${rr - l}%">${ROLE[r][0]}</i>`; }).join('');
-}
-function viewLineup() {
-  const L = S.lineup; if (!L) return '<p class="empty">Opstelling laden…</p>';
-  const P = L.players, xi = P.slice(0, 11), bench = P.slice(11, 11 + L.subs), rest = P.slice(11 + L.subs);
-  const own = xi.filter((p, k) => fitOf(p, L.slots[k]) !== 'off').length;
-  const nonEC = P.slice(0, 11 + L.subs).filter((p) => p.nonEC).length;
-  const tok = (p, k) => { const sl = L.slots[k], f = fitOf(p, sl), w = pWarn(p);
-    const top = Math.max(7, Math.min(93, PITCH_TOP(sl.x))), left = Math.max(10, Math.min(90, PITCH_LEFT(sl.y)));
-    return `<button class="slot ${f === 'off' ? 'off' : ''} ${(S.posEdit ? S.posSel : S.sel) === k ? 'sel' : ''}" style="top:${top}%;left:${left}%" data-idx="${k}"
-      aria-label="${esc(ROLE[sl.role][1])}: ${esc(p.last)}${f === 'off' ? ', speelt buiten zijn positie' : ''}${w ? ', ' + w[1] : ''}">
-      <span class="dot">${p.no || ''}${w ? `<i class="warn" aria-hidden="true">${w[0]}</i>` : ''}</span><span class="nm">${esc(p.last)}</span><span class="rl">${ROLE[sl.role][0]}</span></button>`; };
-  const row = (p, k) => { const w = pWarn(p);
-    return `<li class="tap ${S.sel === k ? 'sel' : ''}" data-idx="${k}" tabindex="0"><span class="no">${p.no || '–'}</span><span class="rolechip" title="${esc(ROLE[p.role][1])}">${ROLE[p.role][0]}</span>
-      <div class="grow"><div>${esc(p.last)}${w ? `<span class="warn" title="${w[1]}">${w[0]}</span>` : ''}</div><div class="sub">${esc(ROLE[p.role][1])}${p.nonEC ? ' · niet-EU' : ''}${w ? ' · ' + w[1] : ''}</div></div>
-      <div class="end"><div class="num" style="font-size:18px">${p.fitness}</div><div class="sub">fitheid</div></div></li>`; };
-  const selP = S.sel != null ? P[S.sel] : null;
-  const edit = S.posEdit, eSel = edit && S.posSel != null ? xi[S.posSel] : null;
-  return `${edit ? `<div class="hint" role="status"><span>${eSel ? `Tik op het veld waar <b>${esc(eSel.last)}</b> moet staan.` : 'Tik een speler aan en daarna de plek op het veld.'}</span><button data-posdone>Klaar</button></div>` : ''}
-  ${selP && !edit ? `<div class="hint" role="status"><span>Wissel <b>${esc(selP.last)}</b>: tik een andere speler aan.</span><button data-unsel>Annuleren</button></div>` : ''}
-  ${L.check ? `<div class="alert" role="alert">${SHEET_MSG[L.check]} Pas de opstelling aan of laat de assistent opstellen.</div>` : ''}
-  ${P.some((p) => !p.no) ? `<div class="alert" role="status" style="border-left-color:#C9A227">${P.filter((p) => !p.no).map((p) => esc(p.last)).join(', ')} ${P.filter((p) => !p.no).length > 1 ? 'hebben' : 'heeft'} nog geen rugnummer en ${P.filter((p) => !p.no).length > 1 ? 'mogen' : 'mag'} dan niet spelen. Kies een nummer op de spelerskaart of <button class="btn small" data-numbers style="margin-top:8px">geef vrije nummers</button></div>` : ''}
-  <p class="lbl">Formatie</p>
-  <div class="chips" role="group" aria-label="Formatie">${L.presets.map((n, i) => `<button data-form="${i}" aria-pressed="${i === L.formation}">${esc(n)}</button>`).join('')}${L.formation < 0 ? `<button aria-pressed="true" disabled>Eigen</button>` : ''}</div>
-  <div class="pitch ${edit ? 'edit' : ''}" role="group" aria-label="Basiself in ${esc(L.formation < 0 ? 'eigen formatie' : L.formationName)}" ${edit ? 'data-pitch' : ''}><i class="ln half"></i><i class="ln circ"></i><i class="ln box t"></i><i class="ln box b"></i>${edit ? zonesHtml() : ''}${xi.map(tok).join('')}</div>
-  <div style="padding:10px 18px 0">${edit ? '' : '<button class="btn alt wide" data-posedit>Posities verschuiven</button>'}</div>
-  ${edit ? '<p class="note">De rol volgt uit het vak waarin je een speler zet, zoals in het tactiekscherm van het origineel. Spelers worden daarna op rol gesorteerd. De snelle wedstrijdengine gebruikt van de posities alleen de rol.</p>' : ''}
-  <div class="fitline"><span>${own} van 11 op een passende positie</span><span>niet-EU ${nonEC}/${L.nonEC}</span></div>
-  <section><h2>Wissels</h2><ul class="list">${bench.map((p, k) => row(p, k + 11)).join('')}</ul></section>
-  <section><h2>Overige spelers</h2><ul class="list">${rest.map((p, k) => row(p, k + 11 + L.subs)).join('') || '<li class="empty">Geen</li>'}</ul></section>
-  <section><h2>Aanvoerder en spelhervatters</h2><ul class="list">${SPEC_NL.map((n, k) => { const id = L.roles[k], p = P.find((q) => q.id === id), inXI = xi.some((q) => q.id === id);
-      return `<li class="tap" data-spec="${k}" tabindex="0"><div class="grow"><div>${n}</div><div class="sub">${p ? (p.no ? '#' + p.no + ' ' : '') + esc(p.last) + (inXI ? '' : ' · niet in de basis') : 'niemand'}</div></div><div class="end sub">wijzig</div></li>`; }).join('')}</ul>
-    <p class="note">Kies uit de basiself. Welke vrije-trap- of cornernemer aanlegt, hangt af van de plek op het veld.</p></section>
-  <section><h2>Wedstrijdopdrachten</h2><ul class="list">
-    <li class="tap" data-orders="team" tabindex="0"><div class="grow"><div>Teamopdrachten</div><div class="sub">${L.orders.offside ? 'buitenspelval' : 'geen buitenspelval'} · ${L.orders.manMark ? 'mandekking' : 'zonedekking'}</div></div><div class="end sub">wijzig</div></li>
-    <li class="tap" data-orders="player" tabindex="0"><div class="grow"><div>Spelersopdrachten</div><div class="sub">${L.porders.filter((o) => o.some((v) => v)).length} van 11 posities aangepast</div></div><div class="end sub">wijzig</div></li></ul></section>
-  <section><h2>Assistent</h2><div class="chips" role="group" aria-label="Wie stelt op">${ASSIST.map(([n, m]) => `<button data-assist="${m}" aria-pressed="${L.assistant === m}">${n}</button>`).join('')}</div>
-  <p class="note">${L.assistant ? 'De assistent kiest voor elke wedstrijd zelf de spelers en formatie. Wijzig je iets, dan stel je weer zelf op.' : 'Jij stelt op. De opstelling blijft staan tot je hem wijzigt; geblesseerde of geschorste spelers moet je zelf vervangen.'}</p>
-  <div style="padding:12px 18px 0"><button class="btn alt wide" data-auto>Assistent stelt nu op in ${esc(L.formationName)}</button></div></section>`;
-}
-async function lineupAct(args) {
-  try { const r = await rpc('lineupAct', args); S.lineup = r.lineup; S.squad = null; } catch (e) { toast('Fout: ' + e.message); }
-  S.sel = null; renderGame();
-}
-// specialisten (teamscherm 0x459430) en wedstrijdopdrachten (dialogen 0x4e3120 team, 0x4e0290 speler); zie NOTES.md
-const SPEC_NL = ['Aanvoerder', 'Vrije trap 1', 'Vrije trap 2', 'Vrije trap 3', 'Corner 1', 'Corner 2', 'Verdedigingsleider', 'Strafschop'];
-const ORDER_NL = ['Wedstrijdurgentie', 'Passafstand', 'Passrichting', 'Tacklehardheid', 'Wegwerken', 'Dekking', 'Schieten', 'Opkomen'];
-function specSheet(k) {
-  const L = S.lineup, xi = L.players.slice(0, 11);
-  const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="${SPEC_NL[k]} kiezen"><div><h3>${SPEC_NL[k]}</h3>
-    <ul class="list" style="margin-top:12px">${xi.map((p, i) => `<li class="tap ${p.id === L.roles[k] ? 'sel' : ''}" data-pick="${p.id}" tabindex="0"><span class="no">${p.no || '–'}</span><span class="rolechip">${ROLE[L.slots[i].role][0]}</span><div class="grow">${esc(p.last)}</div>${p.id === L.roles[k] ? '<div class="end sub">huidig</div>' : ''}</li>`).join('')}</ul>
-    <div style="padding:16px 18px 0"><button class="btn alt wide" data-close>Annuleren</button></div></div></div>`).firstChild;
-  el.addEventListener('click', (e) => {
-    if (e.target === el || e.target.closest('[data-close]')) return el.remove();
-    const it = e.target.closest('[data-pick]'); if (it) { el.remove(); lineupAct({ op: 'role', slot: k, id: +it.dataset.pick }); }
-  });
-  document.body.append(el); $('[data-close]', el).focus({ preventScroll: true });
-}
-const ordRow = (j, v, txt) => `<li><label for="ord${j}">${ORDER_NL[j]}</label><output id="ordv${j}">${txt}</output><input type="range" id="ord${j}" data-ord="${j}" min="0" max="100" step="1" value="${v}"></li>`;
-function teamOrdersSheet() {
-  const O = S.lineup.orders;
-  const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Teamopdrachten"><div><h3>Teamopdrachten</h3>
-    <ul class="ord">${O.values.map((v, j) => ordRow(j, v, v)).join('')}</ul>
-    <div class="deal"><label class="chk"><input type="checkbox" data-off ${O.offside ? 'checked' : ''}> Buitenspelval spelen</label><label class="chk"><input type="checkbox" data-man ${O.manMark ? 'checked' : ''}> Mandekking</label></div>
-    <div class="deal"><button class="btn wide" data-osave>Opslaan</button><button class="btn alt wide" data-odef>Standaard</button><button class="btn alt wide" data-close>Annuleren</button></div></div></div>`).firstChild;
-  el.addEventListener('input', (e) => { const r = e.target.closest('[data-ord]'); if (r) $('#ordv' + r.dataset.ord, el).textContent = r.value; });
-  el.addEventListener('click', async (e) => {
-    if (e.target === el || e.target.closest('[data-close]')) return el.remove();
-    if (e.target.closest('[data-odef]')) { // 0x494 schrijft direct in de savegame, ook als je daarna annuleert
-      [...el.querySelectorAll('[data-ord]')].forEach((r) => { r.value = 50; $('#ordv' + r.dataset.ord, el).textContent = 50; });
-      $('[data-off]', el).checked = false; $('[data-man]', el).checked = false;
-      await lineupAct({ op: 'teamOrders', orders: { values: Array(8).fill(50), offside: 0, manMark: 0 } }); return;
-    }
-    if (e.target.closest('[data-osave]')) {
-      const values = [...el.querySelectorAll('[data-ord]')].map((r) => +r.value);
-      el.remove(); lineupAct({ op: 'teamOrders', orders: { values, offside: $('[data-off]', el).checked, manMark: $('[data-man]', el).checked } });
-    }
-  });
-  document.body.append(el);
-}
-const ordVal = (pos) => Math.trunc(pos * 40 / 100) - 20, ordPos = (v) => Math.trunc((v + 20) * 100 / 40);
-const sgn = (v) => (v > 0 ? '+' : '') + v;
-function playerOrdersSheet() {
-  const L = S.lineup, xi = L.players.slice(0, 11); let mask = 0, defaulted = false;
-  const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Spelersopdrachten"><div><h3>Spelersopdrachten</h3>
-    <p class="note" style="font-size:14px">Kies een of meer posities. De schuiven tellen op bij de teamopdrachten (−20 tot +20). Annuleren bewaart, net als in het origineel, toch de beginwaarden voor de gekozen posities.</p>
-    <div class="chips" role="group" aria-label="Posities">${xi.map((p, k) => `<button data-pos="${k}" aria-pressed="false">${ROLE[L.slots[k].role][0]} ${esc(p.last)}</button>`).join('')}</div>
-    <ul class="ord"></ul>
-    <div class="deal"><button class="btn wide" data-psave disabled>Opslaan</button><button class="btn alt wide" data-pdef disabled>Standaard</button><button class="btn alt wide" data-pcancel>Annuleren</button></div></div></div>`).firstChild;
-  const ul = $('.ord', el);
-  const draw = async () => {
-    el.querySelectorAll('[data-pos]').forEach((b) => b.setAttribute('aria-pressed', String(!!((mask >> +b.dataset.pos) & 1))));
-    $('[data-psave]', el).disabled = $('[data-pdef]', el).disabled = !mask; defaulted = false;
-    if (!mask) { ul.innerHTML = ''; return; }
-    const r = await rpc('orderAverage', { mask });
-    ul.innerHTML = r.values.map((v, j) => ordRow(j, ordPos(v), sgn(v))).join('');
-  };
-  el.addEventListener('input', (e) => { const r = e.target.closest('[data-ord]'); if (r) $('#ordv' + r.dataset.ord, el).textContent = sgn(ordVal(+r.value)); });
-  el.addEventListener('click', async (e) => {
-    const b = e.target.closest('[data-pos]'); if (b) { mask ^= 1 << +b.dataset.pos; draw(); return; }
-    const close = (c) => { el.remove(); if (mask) lineupAct({ op: 'playerOrders', mask, close: c }); };
-    if (e.target === el || e.target.closest('[data-pcancel]')) return close({ ok: false, defaulted });
-    if (e.target.closest('[data-pdef]')) { defaulted = true; ul.querySelectorAll('[data-ord]').forEach((r) => { r.value = 50; $('#ordv' + r.dataset.ord, el).textContent = '0'; }); return; }
-    if (e.target.closest('[data-psave]')) return close({ ok: true, pos: [...ul.querySelectorAll('[data-ord]')].map((r) => +r.value) });
-  });
-  document.body.append(el);
-}
-function lineupClick(e) {
-  if (S.tab !== 'squad' || S.sub !== 'lineup' || !S.lineup || S.busy) return false;
-  if (e.target.closest('[data-unsel]')) { S.sel = null; renderGame(); return true; }
-  const f = e.target.closest('[data-form]'); if (f) { lineupAct({ op: 'formation', idx: +f.dataset.form }); return true; }
-  const a = e.target.closest('[data-assist]'); if (a) { lineupAct({ op: 'assistant', mode: +a.dataset.assist }); return true; }
-  if (e.target.closest('[data-auto]')) { lineupAct({ op: 'auto' }); return true; }
-  if (e.target.closest('[data-numbers]')) { lineupAct({ op: 'numbers' }); return true; }
-  const sp = e.target.closest('[data-spec]'); if (sp) { specSheet(+sp.dataset.spec); return true; }
-  const od = e.target.closest('[data-orders]'); if (od) { od.dataset.orders === 'team' ? teamOrdersSheet() : playerOrdersSheet(); return true; }
-  if (e.target.closest('[data-posedit]')) { S.posEdit = true; S.posSel = null; S.sel = null; renderGame(); return true; }
-  if (e.target.closest('[data-posdone]')) { S.posEdit = false; S.posSel = null; renderGame(); return true; }
-  if (S.posEdit) {
-    const sl = e.target.closest('.slot[data-idx]'); if (sl) { const k = +sl.dataset.idx; S.posSel = S.posSel === k ? null : k; renderGame(); return true; }
-    const pt = e.target.closest('[data-pitch]');
-    if (pt && S.posSel != null) {
-      const r = pt.getBoundingClientRect(), top = (e.clientY - r.top) / r.height * 100, left = (e.clientX - r.left) / r.width * 100;
-      const x = 70 + (1 - top / 100) * 420, y = (left - 8) / 84 * 300, k = S.posSel;
-      S.posSel = null; lineupAct({ op: 'move', slot: k, x: Math.round(x), y: Math.round(y) }).then(() => { S.posEdit = true; renderGame(); });
-      return true;
-    }
-    if (e.target.closest('[data-idx]')) return true;
-  }
-  const it = e.target.closest('[data-idx]'); if (it) {
-    const k = +it.dataset.idx;
-    if (S.sel == null) { S.sel = k; renderGame(); }
-    else if (S.sel === k) { S.sel = null; renderGame(); }
-    else lineupAct({ op: 'swap', i: S.sel, j: k });
-    return true;
-  }
-  return false;
-}
-
+// Oude (Nederlandse) pagina's die nog niet zijn omgezet; ze gaan alleen via het menu van het spel open (sinds 14-12 geen eigen menupagina meer,
+// keuze Kevin: oude pagina's die niet meer bereikbaar zijn verwijderd).
 function viewMenu() {
-  if (S.page === 'finance') return viewFinance();
-  if (S.page === 'staff') return viewStaff();
   if (S.page === 'sponsors') return viewSponsors();
   if (S.page === 'hoard') return viewHoard();
   if (S.page === 'stadium') return viewStadium();
-  if (S.page === 'shop') return viewShop();
-  if (S.page === 'ins') return viewIns();
-  if (S.page === 'rec') return viewRec();
-  return `<section><h2>Club</h2><ul class="list">
-    <li class="tap" id="m-staff" tabindex="0"><div class="grow"><div>Staf</div><div class="sub">Trainers, scouts, fysio en ander personeel</div></div></li>
-    <li class="tap" id="m-stad" tabindex="0"><div class="grow"><div>Stadion</div><div class="sub">Tribunes, voorzieningen en toegangsprijzen</div></div></li>
-    <li class="tap" id="m-sp" tabindex="0"><div class="grow"><div>Sponsoring</div><div class="sub">Shirt, kleding en reclameborden</div></div></li>
-    <li class="tap" id="m-hoard" tabindex="0"><div class="grow"><div>Reclame rond het veld</div><div class="sub">42 borden langs het veld verhuren aan sponsors</div></div></li>
-    <li class="tap" id="m-shop" tabindex="0"><div class="grow"><div>Winkel en catering</div><div class="sub">Prijzen van clubwinkel, eten en drinken</div></div></li>
-    <li class="tap" id="m-ins" tabindex="0"><div class="grow"><div>Verzekering</div><div class="sub">Spelers verzekeren tegen blessures en inkomstenverlies</div></div></li>
-    <li class="tap" id="m-rec" tabindex="0"><div class="grow"><div>Archief en records</div><div class="sub">Clubrecords en transferhistorie</div></div></li>
-    <li class="tap" id="m-fin" tabindex="0"><div class="grow"><div>Financiën</div><div class="sub">Banksaldo ${S.dash && S.dash.balance != null ? money(S.dash.balance) : ''} · inkomsten en uitgaven</div></div></li>
-  </ul></section>
-  <section><h2>Spel</h2><ul class="list">
-    <li class="tap" id="m-save" tabindex="0"><div class="grow"><div>Opslaan</div><div class="sub">Bewaar de huidige stand op dit apparaat; je kiest of je de vorige opslag overschrijft</div></div></li>
-    <li class="tap" id="m-load" tabindex="0"><div class="grow"><div>Opgeslagen spel laden</div></div></li>
-    <li class="tap" id="m-new" tabindex="0"><div class="grow"><div>Nieuw spel</div><div class="sub">Begin opnieuw op 1 juli 1999</div></div></li>
-    ${installItem()}
-  </ul></section>
-  <section><h2>Over deze versie</h2><p class="note" style="padding:0 18px;font-size:14px;color:#34413A">Alle spellogica — wedstrijden, transfers, financiën, training, bekers — is de originele code uit UEFA2000b.exe, uitgevoerd in een emulator in je browser. Wedstrijden worden gesimuleerd zonder 3D-weergave, zoals de originele optie "alleen uitslag".</p></section>`;
+  if (S.page === 'rec') return viewEos();
+  return '';
 }
 // ---- Training (zie emu/training.js) ----
-const DRILL_NL = ['Corners', 'Vrije trappen', 'Strafschoppen', 'Partijtje', 'Circuittraining', 'Balvaardigheid', 'Verdedigen', 'Aanvallen', 'Buitenspelval', 'PR', 'Vrij', 'Individueel'];
-const DRILL_AB = ['Cor', 'VT', 'Pen', '5×5', 'Circ', 'Bal', 'Verd', 'Aanv', 'Bsp', 'PR', '–', 'Ind'];
-const PLAN_NL = { Normal: 'Normaal', Offensive: 'Aanvallend', Defensive: 'Verdedigend', 'Week Off': 'Vrije week', Custom: 'Eigen schema' };
-const DAYS_NL = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
-const HOURS_NL = ['9', '10', '11', '13', '14', '15'];
-const TRAINER = [['Ik zelf', 0], ['Trainer: aanvallend', 1], ['Trainer: normaal', 2], ['Trainer: verdedigend', 3]];
-const SPLIT_ATTR = [0, 1, 2, 3, 4, 5, 7, 6, 8]; // individuele verdeling -> attribuut (0x531360)
-function splitSummary(sp) {
-  if (!sp) return 'Geen individuele training';
-  const top = sp.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).filter(([v]) => v > 0).slice(0, 3);
-  return top.length ? top.map(([v, i]) => `${ATTR_NL[SPLIT_ATTR[i]]} ${v}%`).join(' · ') : 'Niets ingesteld';
-}
-function viewTraining() {
-  const T = S.trn; if (!T) return '<p class="empty">Training laden…</p>';
-  const del = T.delegate, lock = del !== 0;
-  const used = [...new Set(T.grid)].sort((a, b) => a - b);
-  const sp = T.setPieces, spText = [sp.corners && 'corners', sp.freekicks && 'vrije trappen', sp.penalties && 'strafschoppen'].filter(Boolean);
-  return `<section><h2>Wie regelt de training?</h2><div class="chips" role="group" aria-label="Wie regelt de training">${TRAINER.map(([n, m]) => `<button data-tdel="${m}" aria-pressed="${del === m}">${n}</button>`).join('')}</div>
-    ${lock ? '<p class="note">De trainer kiest het weekschema en de individuele training. Kies "Ik zelf" om het zelf te doen.</p>' : ''}</section>
-  <section><h2>Weekschema <span class="count">${esc(PLAN_NL[T.plan] || T.plan)}</span></h2>
-    ${lock ? '' : `<div class="chips" role="group" aria-label="Schema laden">${T.plans.map((p) => `<button data-tplan="${p.ptr}" aria-pressed="${!T.custom && p.name === T.plan}">${esc(PLAN_NL[p.name] || p.name)}</button>`).join('')}${T.custom ? '<button aria-pressed="true" disabled>Eigen schema</button>' : ''}</div>`}
-    <table class="wk"><thead><tr><th class="d"></th>${HOURS_NL.map((h) => `<th>${h}u</th>`).join('')}</tr></thead><tbody>
-    ${DAYS_NL.map((d, di) => `<tr><th class="d" scope="row">${d}</th>${HOURS_NL.map((h, hi) => { const v = T.grid[di * 6 + hi]; return `<td><button class="dr${v}" data-tcell="${di * 6 + hi}" ${lock ? 'disabled' : ''} aria-label="${d} ${h} uur: ${DRILL_NL[v]}">${DRILL_AB[v]}</button></td>`; }).join('')}</tr>`).join('')}
-    </tbody></table>
-    <div class="legend">${used.map((v) => `<span><i class="dr${v}"></i>${DRILL_NL[v]}</span>`).join('')}</div>
-    <ul class="list" style="margin-top:12px"><li><div class="grow">Uren training per week</div><div class="end num">${T.hours.training}</div></li>
-      <li><div class="grow">Waarvan individueel</div><div class="end num">${T.hours.individual}</div></li>
-      <li><div class="grow"><div>Spelhervattingen ingestudeerd</div><div class="sub">${spText.length ? spText.join(', ') : 'Geen'}. Telt in de wedstrijd mee vanaf 3 uur per week.</div></div></li></ul>
-    ${lock ? '' : '<p class="note">Tik op een uur om de oefening te wijzigen.</p>'}</section>
-  <section><h2>Individuele training</h2>
-    <p class="note" style="margin-top:0">${T.hours.individual ? `De verdeling geldt voor de ${T.hours.individual} uur "Individueel" in het weekschema.` : 'Er staan geen uren "Individueel" in het weekschema, dus deze verdeling heeft nu geen effect.'}</p>
-    <ul class="list">${T.players.map((p) => `<li class="${lock || !p.split ? '' : 'tap'}" ${lock || !p.split ? '' : `data-tsplit="${p.id}" tabindex="0"`}><span class="pos p${p.pos}">${['K', 'V', 'M', 'A'][p.pos]}</span><div class="grow"><div>${esc(p.last)}</div><div class="sub">${esc(splitSummary(p.split))}</div></div></li>`).join('')}</ul></section>
-  <section><h2>Trainingskampen</h2><ul class="list">${(T.camps || []).filter((k) => k.state !== 'voorbij').map((k) => `<li><div class="grow"><div>${CAMP_PLACE_NL[k.place]}, ${CAMP_STAY_NL[k.stay].toLowerCase()} · ${k.days} dagen</div>
-      <div class="sub">${fmtDate(k.start)} tot ${fmtDate(k.end)} · ${CAMP_PLAN_NL[k.schedule].toLowerCase()} · ${money(k.cost)}${k.state === 'bezig' ? ' · bezig' : ''}</div></div><button class="btn small alt" data-campx="${k.id}">Afzeggen</button></li>`).join('') || '<li class="empty">Geen trainingskamp gepland.</li>'}</ul>
-    <div style="padding:12px 18px 0"><button class="btn wide" data-campnew>Trainingskamp boeken</button></div></section>
-  ${T.youth && T.youth.length ? `<section><h2>Jeugd</h2><ul class="list">${T.youth.map((p) => `<li class="${lock || !p.split ? '' : 'tap'}" ${lock || !p.split ? '' : `data-tysplit="${p.id}" tabindex="0"`}><span class="pos p${p.pos}">${['K', 'V', 'M', 'A'][p.pos]}</span><div class="grow"><div>${esc(p.last)}</div><div class="sub">${p.split ? esc(splitSummary(p.split)) : 'Geen trainingsgegevens (fout in het origineel)'}</div></div></li>`).join('')}</ul></section>` : ''}`;
-}
-function drillSheet(idx) {
-  const T = S.trn, cur = T.grid[idx];
-  const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Oefening kiezen"><div>
-    <h3>${DAYS_NL[Math.floor(idx / 6)]} ${HOURS_NL[idx % 6]}–${+HOURS_NL[idx % 6] + 1} uur</h3>
-    <div class="drills">${DRILL_NL.map((n, i) => `<button data-drill="${i}" aria-pressed="${i === cur}"><i class="dr${i}"></i>${n}</button>`).join('')}</div>
-    <div style="padding-top:14px"><button class="btn alt wide" data-close>Sluiten</button></div></div></div>`).firstChild;
-  el.addEventListener('click', async (e) => {
-    if (e.target === el || e.target.closest('[data-close]')) return el.remove();
-    const b = e.target.closest('[data-drill]'); if (!b) return;
-    const grid = T.grid.slice(); grid[idx] = +b.dataset.drill; el.remove();
-    try { await rpc('trainingGrid', { grid }); } catch (err) { return toast(err.message); }
-    S.trn = null; await refreshTab();
-  });
-  document.body.append(el); $('[aria-pressed=true]', el)?.focus({ preventScroll: true });
-}
-// zoals het origineel (0x4287b0): een wijziging wordt over de andere onderdelen verdeeld zodat het totaal 100% blijft
-function rebalance(sp, i, val) {
-  sp = sp.slice(); sp[i] = Math.max(0, Math.min(100, val));
-  let diff = 100 - sp.reduce((a, b) => a + b, 0), j = i, guard = 0;
-  while (diff !== 0 && guard++ < 2000) { j = (j + 1) % 9; if (j === i) continue; if (diff > 0 && sp[j] < 100) { sp[j]++; diff--; } else if (diff < 0 && sp[j] > 0) { sp[j]--; diff++; } }
-  return sp;
-}
-function splitSheet(p) {
-  let sp = p.split.slice();
-  const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Individuele training ${esc(p.last)}"><div>
-    <h3>${esc(p.last)}</h3><p class="note" style="font-size:14px">Verdeling van de individuele trainingsuren. Samen altijd 100%.</p>
-    <ul class="split"></ul>
-    <div class="deal"><button class="btn wide" data-tsave>Opslaan</button><button class="btn alt wide" data-close>Annuleren</button></div></div></div>`).firstChild;
-  const ul = $('.split', el);
-  const draw = () => { ul.innerHTML = sp.map((v, i) => `<li><span>${ATTR_NL[SPLIT_ATTR[i]]}</span><button data-dec="${i}" aria-label="${ATTR_NL[SPLIT_ATTR[i]]} minder">−</button><b>${v}%</b><button data-inc="${i}" aria-label="${ATTR_NL[SPLIT_ATTR[i]]} meer">+</button></li>`).join(''); };
-  draw();
-  el.addEventListener('click', async (e) => {
-    if (e.target === el || e.target.closest('[data-close]')) return el.remove();
-    const d = e.target.closest('[data-dec]'), u = e.target.closest('[data-inc]');
-    if (d || u) { const i = +(d || u).dataset[d ? 'dec' : 'inc']; sp = rebalance(sp, i, sp[i] + (d ? -5 : 5)); draw(); return; }
-    if (e.target.closest('[data-tsave]')) {
-      try { await rpc(p.youth ? 'youthSplit' : 'trainingSplit', { id: p.id, split: sp }); } catch (err) { return toast(err.message); }
-      el.remove(); S.trn = null; await refreshTab();
-    }
-  });
-  document.body.append(el);
-}
-// trainingskamp zoals "Pop Arrangetrainingcamp" (0x4e3530 / 0x4e3a00); teksttabellen 0x2e, 0x2f, 0x30
-const CAMP_PLACE_NL = ['Binnenland', 'Europa', 'Buiten Europa'], CAMP_STAY_NL = ['Eenvoudig', 'Standaard', 'Luxe'], CAMP_PLAN_NL = ['Vrije tijd', 'Volgens weekschema'];
-async function campSheet() {
-  let O; try { O = await rpc('campOptions'); } catch (e) { return toast(e.message); }
-  const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Trainingskamp boeken"><div>
-    <h3>Trainingskamp boeken</h3><p class="note" style="font-size:14px">Tijdens het kamp traint de selectie anders: bestemming, accommodatie en programma bepalen het effect. Je betaalt aan het eind van de maand waarin het kamp begint.</p>
-    <div class="deal"><label>Duur<select id="cmd">${O.days.map((d) => `<option value="${d}">${d} dagen</option>`).join('')}</select></label>
-    <label>Bestemming<select id="cmp"></select></label>
-    <label>Accommodatie<select id="cms">${CAMP_STAY_NL.map((n, i) => `<option value="${i}" ${i === 1 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-    <label>Programma<select id="cmr">${CAMP_PLAN_NL.map((n, i) => `<option value="${i}" ${i === 1 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-    <label>Vertrek<select id="cmt"></select></label><p class="note" style="padding:0" id="cmm"></p>
-    <button class="btn wide" data-cmsave>Boeken</button><button class="btn alt wide" data-close>Annuleren</button></div></div></div>`).firstChild;
-  const sd = $('#cmd', el), sp = $('#cmp', el), ss = $('#cms', el), st = $('#cmt', el);
-  const fill = () => {
-    const days = +sd.value, keep = +sp.value || 0;
-    sp.innerHTML = O.table.map((t, i) => `<option value="${i}" ${days < t.minDays ? 'disabled' : ''}>${CAMP_PLACE_NL[i]}${days < t.minDays ? ` (minstens ${t.minDays} dagen)` : ''}</option>`).join('');
-    sp.value = String(days >= O.table[keep].minDays ? keep : 0);
-    const ds = O.dates[days] || [];
-    st.innerHTML = ds.length ? ds.map((d, i) => `<option value="${i}">${fmtDate(d)}</option>`).join('') : '<option value="-1">Geen datum vrij</option>';
-    cost();
-  };
-  const cost = () => { const t = O.table, c = (t[+sp.value].place + t[+ss.value].stay) * O.squad * +sd.value;
-    $('#cmm', el).textContent = `Kosten ${money(c)}: (${money(t[+sp.value].place)} bestemming + ${money(t[+ss.value].stay)} accommodatie) per speler per dag, ${O.squad} spelers.`; };
-  sd.addEventListener('change', fill); sp.addEventListener('change', cost); ss.addEventListener('change', cost); fill();
-  el.addEventListener('click', async (e) => {
-    if (e.target === el || e.target.closest('[data-close]')) return el.remove();
-    if (e.target.closest('[data-cmsave]')) {
-      const d = (O.dates[+sd.value] || [])[+st.value]; if (!d) return toast('Kies een vertrekdatum.');
-      try { await rpc('campBook', { start: d, days: +sd.value, place: +sp.value, stay: +ss.value, schedule: +$('#cmr', el).value }); } catch (err) { return toast(err.message); }
-      toast(`Trainingskamp geboekt vanaf ${fmtDate(d)}.`); el.remove(); S.trn = null; await refreshTab();
-    }
-  });
-  document.body.append(el);
-}
-async function trainingClick(e) {
-  if (S.tab !== 'squad' || S.sub !== 'training' || !S.trn) return false;
-  if (e.target.closest('[data-campnew]')) { campSheet(); return true; }
-  const cx = e.target.closest('[data-campx]'); if (cx) { if (!cx.dataset.sure) { cx.dataset.sure = '1'; cx.textContent = 'Zeker?'; return true; } try { await rpc('campCancel', { id: +cx.dataset.campx }); toast('Trainingskamp afgezegd.'); } catch (err) { toast(err.message); } S.trn = null; await refreshTab(); return true; }
-  const dl = e.target.closest('[data-tdel]'); if (dl) { await rpc('trainingDelegate', { mode: +dl.dataset.tdel }); S.trn = null; await refreshTab(); return true; }
-  const pl = e.target.closest('[data-tplan]'); if (pl) { await rpc('trainingPlan', { ptr: +pl.dataset.tplan }); S.trn = null; await refreshTab(); return true; }
-  const c = e.target.closest('[data-tcell]'); if (c) { drillSheet(+c.dataset.tcell); return true; }
-  const sp = e.target.closest('[data-tsplit]'); if (sp) { const p = S.trn.players.find((x) => x.id === +sp.dataset.tsplit); if (p) splitSheet(p); return true; }
-  const ysp = e.target.closest('[data-tysplit]'); if (ysp) { const p = S.trn.youth.find((x) => x.id === +ysp.dataset.tysplit); if (p) splitSheet(p); return true; }
-  return false;
-}
 // ---- Stadion (zie emu/stadium.js) ----
 const GROUND_NL = ['Staantribune', 'Zittribune', 'Zittribune, 2 ringen', 'Zittribune, 3 ringen', 'EHBO-post', 'Winkel', 'Kassa', 'Café-restaurant', 'Parkeerterrein', 'Snackbar', 'Trainingsveld', 'Fitnessruimte', 'Veldverwarming', 'Lichtmasten', 'Scorebord', 'Drainage', 'Sproei-installatie'];
 const SIDE_NL = ['Noord', 'Noordoost', 'Oost', 'Zuidoost', 'Zuid', 'Zuidwest', 'West', 'Noordwest'];
@@ -3422,7 +2522,7 @@ function projName(p) {
   return `${GROUND_NL[p.type]}${p.action === 2 || !featLevel(p.type, p.level) ? '' : ` (${featLevel(p.type, p.level)})`}`;
 }
 function viewStadium() {
-  const T = S.stad, top = '<div class="topbar"><button class="back" data-back aria-label="Terug naar menu">‹ Menu</button></div>';
+  const T = S.stad, top = '';
   if (!T) return top + '<p class="empty">Stadion laden…</p>';
   const season = T.stands.reduce((a, s) => a + s.rings.reduce((b, r) => b + r.season, 0), 0);
   const running = T.projects.filter((p) => !p.finished), done = T.projects.filter((p) => p.finished);
@@ -3605,7 +2705,6 @@ function priceSheet(stand, ring) {
 }
 async function stadiumClick(e) {
   if (S.tab !== 'menu' || S.page !== 'stadium') return false;
-  if (e.target.closest('[data-back]')) { S.page = null; renderGame(); return true; }
   const p = e.target.closest('[data-tprice]'); if (p && S.stad) { const [a, b] = p.dataset.tprice.split(':').map(Number); priceSheet(a, b); return true; }
   if (!S.stad) return false;
   const q = (sel) => e.target.closest(sel);
@@ -3621,115 +2720,10 @@ async function stadiumClick(e) {
 // ---- Bank: de oude Nederlandse bankpagina is weg (14-12, keuze Kevin: Financial Details > General / Current / Deposit Account) ----
 const pct = (x) => `${x.toLocaleString('nl-NL', { maximumFractionDigits: 2 })}%`;
 // ---- Winkel, catering en verzekering (zie emu/shop.js) ----
-const ITEM_NL = ['T-shirts', 'Sweatshirts', 'Trainingsshirts', 'Petten en sjaals', 'Stropdassen', 'Thuistenue', 'Uittenue', 'Sieraden', 'Schrijfwaren', 'Programmaboekjes',
-  'Maaltijden', 'Hamburgers', 'Hotdogs', 'Pasteien', 'Koude dranken', 'Warme dranken', 'Alcohol'];
-const STRAT_NL = ['Ik zelf', 'Boekhouder: maximale winst', 'Boekhouder: gebalanceerd', 'Boekhouder: maximale verkoop'];
-const INS_NL = ['Salaris tijdens blessure', 'Behandelkosten', 'Carrièrebeëindigende blessure', 'Verlies van clubinkomsten'];
-const pounds = (n) => `£${Math.round(n).toLocaleString('nl-NL')}`;
-const pence = (p) => `${p < 0 ? '−' : ''}£${(Math.abs(p) / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const penceVal = (v) => { const t = String(v).replace(/[^\d,.]/g, '').replace(',', '.'); const n = Number(t); return t && isFinite(n) ? Math.round(n * 100) : NaN; };
-const backTop = '<div class="topbar"><button class="back" data-back aria-label="Terug naar menu">‹ Menu</button></div>';
-function viewShop() {
-  const H = S.shop; if (!H) return backTop + '<p class="empty">Winkel laden…</p>';
-  const row = (it) => `<li class="tap" data-item="${it.k}" tabindex="0"><div class="grow"><div>${ITEM_NL[it.k]}</div>
-      <div class="sub">inkoop ${pence(it.cost)} · richtprijs ${pence(it.ref)} · laatste thuisduel ${it.lastSold.toLocaleString('nl-NL')} verkocht${it.cap ? ` (max. ${it.cap.toLocaleString('nl-NL')})` : ''}</div></div>
-      <div class="end"><div class="num">${pence(it.price)}</div><div class="sub num ${it.seasonProfit < 0 ? 'neg' : ''}">${pence(it.seasonProfit)}</div></div></li>`;
-  const tot = (a) => a.reduce((x, it) => x + it.seasonProfit, 0);
-  const merch = H.items.filter((x) => !x.cater), cat = H.items.filter((x) => x.cater);
-  return `${backTop}<section><h2>Wie bepaalt de prijzen</h2><div class="chips" role="group" aria-label="Wie bepaalt de prijzen" style="flex-wrap:wrap">
-      ${STRAT_NL.map((n, i) => `<button data-strat="${i}" aria-pressed="${H.strategy === i}" ${i && !H.accountant ? 'disabled' : ''}>${n}</button>`).join('')}</div>
-    <p class="note">${H.accountant ? 'Een keuze van de boekhouder geldt meteen en elke week opnieuw. Pas je zelf een prijs aan, dan neem je het weer over.' : 'Zonder boekhouder bepaal je de prijzen zelf. Neem er een aan via Staf.'}
-      Boven de richtprijs verkoop je minder; onder de richtprijs verkoop je niet meer.</p></section>
-    <section><h2>Clubwinkel</h2><p class="note" style="padding-top:0">Winst dit seizoen ${pence(tot(merch))}</p><ul class="list">${merch.map(row).join('')}</ul></section>
-    <section><h2>Catering</h2><p class="note" style="padding-top:0">Winst dit seizoen ${pence(tot(cat))}</p><ul class="list">${cat.map(row).join('')}</ul></section>`;
-}
-function shopSheet(it) {
-  const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Prijs ${ITEM_NL[it.k]}"><div><h3>${ITEM_NL[it.k]}</h3>
-    <ul class="list" style="margin-top:8px"><li><div class="grow">Inkoopprijs</div><div class="end num">${pence(it.cost)}</div></li>
-      <li><div class="grow">Richtprijs</div><div class="end num">${pence(it.ref)}</div></li>
-      <li><div class="grow">Laatste thuisduel</div><div class="end num">${it.lastSold.toLocaleString('nl-NL')} · ${pence(it.lastProfit)}</div></li>
-      <li><div class="grow">Dit seizoen</div><div class="end num">${it.seasonSold.toLocaleString('nl-NL')} · ${pence(it.seasonProfit)}</div></li></ul>
-    <div class="deal"><label>Verkoopprijs in ponden<input type="text" inputmode="decimal" id="ip" value="${(it.price / 100).toFixed(2).replace('.', ',')}"></label><p class="note" style="padding:0" id="ipm"></p>
-    <button class="btn wide" data-ipok>Prijs opslaan</button><button class="btn alt wide" data-close>Annuleren</button></div></div></div>`).firstChild;
-  const ip = $('#ip', el);
-  const upd = () => { const p = penceVal(ip.value); let t = isNaN(p) ? 'Vul een bedrag in.' : `Marge ${pence(p - it.cost)} per stuk.`;
-    if (!isNaN(p) && p > it.ref) t += ` Ongeveer ${Math.min(100, Math.trunc((p - it.ref) / it.ref * 25))}% minder verkoop dan bij de richtprijs.`;
-    $('#ipm', el).textContent = t; };
-  ip.addEventListener('input', upd); upd();
-  el.addEventListener('click', async (e) => {
-    if (e.target === el || e.target.closest('[data-close]')) return el.remove();
-    if (!e.target.closest('[data-ipok]')) return;
-    const p = penceVal(ip.value); if (isNaN(p) || p < 1 || p > 999999) return toast('Vul een prijs in tussen £0,01 en £9.999,99.');
-    try { const r = await rpc('shopAct', { k: it.k, price: p }); S.shop = r.shop; } catch (err) { return toast(err.message); }
-    el.remove(); toast(`${ITEM_NL[it.k]} kost nu ${pence(p)}.`); renderGame();
-  });
-  document.body.append(el); ip.focus({ preventScroll: true });
-}
-function viewIns() {
-  const I = S.ins; if (!I) return backTop + '<p class="empty">Verzekering laden…</p>';
-  const list = I.players.map((x) => `<li class="tap" data-ins="${x.id}" tabindex="0"><div class="grow"><div>${esc(x.last || 'Speler ' + x.id)}</div>
-      <div class="sub">${x.flags ? I.groups.filter((g, k) => (x.flags >> k) & 1).map((g) => g.letter).join(', ') : 'niet verzekerd'} · waarde ${money(x.value)}</div></div><div class="end num">${pounds(x.monthly)}</div></li>`).join('');
-  return `${backTop}<section class="balance"><p class="lbl" style="margin:0">Premie per maand</p><p class="big num">${pounds(I.monthly)}</p></section><p class="note" style="padding-top:0">Premie per jaar is een percentage van de marktwaarde van de speler.</p>
-    <section><h2>Groepen</h2><ul class="list">${I.groups.map((g, k) => `<li><div class="grow"><div>${g.letter}: ${INS_NL[k]}</div></div><div class="end sub">${pct(I.rates[k])} p/j</div></li>`).join('')}</ul></section>
-    <section><h2>Spelers</h2><ul class="list">${list}</ul></section>`;
-}
-function insSheet(id, onDone) {
-  const run = async () => {
-    if (!S.ins) { const r = await rpc('insurance'); S.ins = r.ins; }
-    const x = S.ins.players.find((q) => q.id === id); if (!x) return toast('Deze speler kun je niet verzekeren.');
-    const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Verzekering"><div><h3>Verzekering${x.last ? ' ' + esc(x.last) : ''}</h3>
-      <p class="note" style="font-size:14px">Waarde ${money(x.value)}. Premie per maand per groep; die gaat elke maand van je rekening.</p>
-      <div class="deal">${S.ins.groups.map((g, k) => `<label class="chk"><input type="checkbox" data-ig="${k}" ${(x.flags >> k) & 1 ? 'checked' : ''}> ${g.letter}: ${INS_NL[k]} <span class="sub" style="margin-left:auto;white-space:nowrap">${pounds(x.premiums[k])}</span></label>`).join('')}
-      <p class="note" style="padding:0" id="ism"></p><button class="btn wide" data-isok>Opslaan</button><button class="btn alt wide" data-close>Annuleren</button></div></div></div>`).firstChild;
-    const flags = () => [...el.querySelectorAll('[data-ig]')].reduce((a, c) => a | (c.checked ? 1 << +c.dataset.ig : 0), 0);
-    const upd = () => { const f = flags(); $('#ism', el).textContent = `Samen ${pounds(x.premiums.reduce((a, v, k) => a + ((f >> k) & 1 ? v : 0), 0))} per maand.`; };
-    el.addEventListener('change', upd); upd();
-    el.addEventListener('click', async (e) => {
-      if (e.target === el || e.target.closest('[data-close]')) return el.remove();
-      if (!e.target.closest('[data-isok]')) return;
-      try { const r = await rpc('insure', { id, flags: flags() }); S.ins = r.ins; if (r.dash) S.dash = r.dash; } catch (err) { return toast(err.message); }
-      el.remove(); toast('Verzekering opgeslagen.'); if (onDone) onDone(); renderGame();
-    });
-    document.body.append(el);
-  };
-  run();
-}
 // ---- Archief en records (zie emu/records.js) ----
-const TEAMREC_NL = ['Grootste thuiszege', 'Grootste thuisnederlaag', 'Grootste uitzege', 'Grootste uitnederlaag'];
-const RUN_NL = ['Thuis en uit', 'Thuis', 'Uit'];
-const PREC_NL = ['Topscorer', 'Hoogste beoordeling vaardigheden', 'Hoogste wedstrijdcijfer', 'Slechtste discipline', 'Meeste gele kaarten', 'Meeste rode kaarten', 'Meeste basisplaatsen', 'Meeste invalbeurten',
-  'Jongste speler', 'Oudste speler', 'Vaakst man van de wedstrijd', 'Meeste doelpunten in één wedstrijd', 'Meeste hattricks', 'Hoogste transfersom ontvangen', 'Hoogste transfersom betaald', 'Hoogste salaris', 'Hoogste marktwaarde'];
-function recRow(label, val, sub) { return `<li><div class="grow"><div>${label}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div><div class="end num">${val}</div></li>`; }
-function viewRec() {
-  const R = S.recv || {}, seg = `<div class="seg three" role="group" aria-label="Archief"><button data-rtab="club" aria-pressed="${R.tab !== 'transfers'}">Clubrecords</button><button data-rtab="transfers" aria-pressed="${R.tab === 'transfers'}">Transfers</button><button data-rtab="eos" aria-pressed="${R.tab === 'eos'}">Seizoen</button></div>`;
-  if (!S.recClubs) return backTop + seg + '<p class="empty">Laden…</p>';
-  if (R.tab === 'eos') return backTop + seg + viewEos();
-  if (R.tab === 'transfers') {
-    const sel = `<div class="deal" style="margin-top:12px"><label>Competitie${compSelect('rtsel', R.div, false)}</label><label class="chk"><input type="checkbox" id="rtmine" ${R.onlyMine ? 'checked' : ''}> Alleen ${esc(S.dash.club.name)}</label></div>`;
-    const T = S.th; if (!T) return backTop + seg + sel + '<p class="empty">Laden…</p>';
-    const list = T.transfers.filter((t) => !R.onlyMine || t.mine);
-    return `${backTop}${seg}<section>${sel}<h2>${esc(T.name)} <span class="count">${list.length}</span></h2><ul class="list">${list.map((t) => `<li class="${t.mine ? 'mine' : ''}"><div class="grow"><div>${esc(t.name)}</div><div class="sub">${fmtDate(t.date)} · ${esc(t.from)} → ${esc(t.to)}</div></div><div class="end num">${t.kind === 4 ? 'ruil' : t.fee ? money(t.fee) : 'gratis'}</div></li>`).join('') || `<li class="empty">${R.onlyMine ? `Geen transfers van ${esc(S.dash.club.name)} in deze lijst.` : 'Nog geen transfers dit seizoen.'}</li>`}</ul>
-      <p class="note">Transfers waarbij een club uit deze competitie koopt of verkoopt, nieuwste eerst.</p></section>`;
-  }
-  const opts = S.recClubs.map((co) => `<optgroup label="${esc(co.name)}">${co.divs.map((d) => d.clubs.map((k) => `<option value="${k.id}" ${k.id === R.club ? 'selected' : ''}>${esc(k.name)} (${esc(d.name)})</option>`).join('')).join('')}</optgroup>`).join('');
-  const sel = `<div class="deal" style="margin-top:12px"><label>Club<select id="rcsel">${opts}</select></label></div><div class="chips" role="group" aria-label="Periode" style="flex-wrap:wrap"><button data-rall="0" aria-pressed="${R.per == null || R.per === 'season'}">Dit seizoen</button>${(S.rec && S.rec.id === R.club ? S.rec.past : []).map((x) => `<button data-rall="s${x}" aria-pressed="${R.per === x}">${seasonName(x)}</button>`).join('')}<button data-rall="1" aria-pressed="${R.per === 'all'}">Aller tijden</button></div>`;
-  const C = S.rec; if (!C) return backTop + seg + sel + '<p class="empty">Laden…</p>';
-  const past = typeof R.per === 'number';
-  if (past && (!S.recPast || S.recPast.season !== R.per)) return backTop + seg + sel + '<p class="empty">Laden…</p>';
-  const X = past ? S.recPast : R.per === 'all' ? C.all : C.season, nd = '<span class="sub">geen</span>';
-  const T = past ? S.recPast.table : null;
-  const sum = T ? `<h2>${esc(C.name)} ${seasonName(R.per)}</h2><ul class="list">${recRow(esc(T.division), `${T.pos}e`, `${T.p} gespeeld: ${T.w}W ${T.d}GL ${T.l}V · doelpunten ${T.gf}–${T.ga} · ${T.pts} punten${T.manager ? ' · manager ' + esc(T.manager) : ''}`)}</ul>` : '';
-  const m = (x) => (x ? `${x.hg}–${x.ag}` : nd), ms = (x) => (x ? `${esc(x.home)} – ${esc(x.away)}` : '');
-  const pv = (k, x) => (!x ? nd : k === 13 || k === 14 || k === 15 || k === 16 ? money(x.fee ?? x.value) : k === 8 || k === 9 ? `${x.value} jaar` : x.value);
-  return `${backTop}${seg}<section>${sel}${sum}<h2>${esc(C.name)}: uitslagen</h2><ul class="list">
-      ${X.results.map((x, k) => recRow(TEAMREC_NL[k], m(x), ms(x))).join('')}
-      ${recRow('Meeste doelpunten in één wedstrijd', m(X.aggregate), ms(X.aggregate))}</ul>
-    <h2>Langste reeksen</h2><ul class="list">${X.runs.map((r, k) => recRow(RUN_NL[k], `${r.w} W · ${r.d} GL · ${r.l} V`, 'achter elkaar gewonnen, gelijk, verloren')).join('')}</ul>
-    <h2>Toeschouwers</h2><ul class="list">${recRow('Hoogste', X.attHigh ? X.attHigh.n.toLocaleString('nl-NL') : nd, X.attHigh ? 'tegen ' + esc(X.attHigh.opp) : '')}${recRow('"Gemiddeld"', X.attAvg ? X.attAvg.toLocaleString('nl-NL') : nd, 'zoals het spel het bijhoudt, zie de toelichting')}${recRow('Laagste', X.attLow ? X.attLow.n.toLocaleString('nl-NL') : nd, X.attLow ? 'tegen ' + esc(X.attLow.opp) : '')}</ul>
-    <h2>Spelers</h2><ul class="list">${X.players.map((x, k) => recRow(PREC_NL[k], pv(k, x), x ? esc(x.name) : '')).join('')}</ul>
-    <p class="note">Het spel houdt het gemiddelde publiek bij als (vorig gemiddelde + nieuw aantal) / 2, dus de laatste thuiswedstrijden tellen het zwaarst.</p></section>`;
-}
 // ---- Einde seizoen ("Client Archives Endofseason", 0x40bb80; zie emu/records.js) ----
+const PREC_NL = ['Topscorer', 'Hoogste beoordeling vaardigheden', 'Hoogste wedstrijdcijfer', 'Slechtste discipline', 'Meeste gele kaarten', 'Meeste rode kaarten', 'Meeste basisplaatsen', 'Meeste invalbeurten',
+  'Jongste speler', 'Oudste speler', 'Vaakst man van de wedstrijd', 'Meeste doelpunten in één wedstrijd', 'Meeste hattricks', 'Hoogste transfersom ontvangen', 'Hoogste transfersom betaald', 'Hoogste salaris', 'Hoogste marktwaarde']; // ook gebruikt door Archives > End of Season
 const TEAM_ROWS = [['Keeper', [0]], ['Verdediging', [1, 2, 3, 4]], ['Middenveld', [5, 6, 7, 8]], ['Aanval', [9, 10]]];
 function seasonName(s) { const y = 1999 + s; return `${y}/${String((y + 1) % 100).padStart(2, '0')}`; }
 function viewEos() {
@@ -3762,20 +2756,6 @@ function viewEos() {
     <h2>Prijzen</h2><ul class="list">${row('Speler van het jaar', null, D.poy ? `${esc(D.poy.name)} · ${esc(D.poy.club)}` : 'geen', D.poy?.mine)}${row('Manager van het jaar', null, D.moy ? `${esc(D.moy.name)} · ${esc(D.moy.club)}` : 'geen')}</ul>
     <h2>Elftal van het jaar</h2><ul class="list">${TEAM_ROWS.map(([l, ks]) => ks.map((k) => D.team[k]).filter(Boolean).map((p) => row(esc(p.name), null, `${l} · ${esc(p.club)}`, p.mine)).join('')).join('')}</ul>
     <h2>Records</h2><ul class="list">${D.records.map((x) => { const p = x.transfer || x.rec; return row(PREC_NL[x.k], recVal(x), `${esc(p.name)} · ${esc(p.club)}`, p.mine); }).join('')}</ul></section>`;
-}
-async function shopClick(e) {
-  if (S.tab === 'menu' && S.page === 'rec') {
-    if (e.target.closest('[data-back]')) { S.page = null; renderGame(); return true; }
-    const rt = e.target.closest('[data-rtab]'); if (rt) { S.recv.tab = rt.dataset.rtab; renderGame(); await refreshTab(); return true; }
-    const ra = e.target.closest('[data-rall]'); if (ra) { const v = ra.dataset.rall; S.recv.per = v === '1' ? 'all' : v === '0' ? 'season' : +v.slice(1); renderGame(); await refreshTab(); return true; }
-    return false;
-  }
-  if (S.tab !== 'menu' || (S.page !== 'shop' && S.page !== 'ins')) return false;
-  if (e.target.closest('[data-back]')) { S.page = null; renderGame(); return true; }
-  const st = e.target.closest('[data-strat]'); if (st && S.shop) { try { const r = await rpc('shopAct', { strategy: +st.dataset.strat }); S.shop = r.shop; } catch (err) { toast(err.message); } renderGame(); return true; }
-  const it = e.target.closest('[data-item]'); if (it && S.shop) { shopSheet(S.shop.items[+it.dataset.item]); return true; }
-  const ins = e.target.closest('[data-ins]'); if (ins && S.ins) { insSheet(+ins.dataset.ins); return true; }
-  return false;
 }
 // ---- In-game frame (navigation area 0x606634 + top bar 0x4613a0) and Football Today (0x601f30); see emu/today.js ----
 // Tree of the original (text table 0x5a, screen ids 0x5b5d48). Each leaf opens the matching web screen (still the older Dutch screens until they are converted).
@@ -4768,6 +3748,9 @@ document.addEventListener('touchmove', (e) => { if (PTD.d) e.preventDefault(); }
 // Default (0x494: schrijft 50/0/0 meteen in de savegame), rood vinkje = OK, rode X = annuleren.
 const PT_ORD = [['Match Urgency', 'Slow', 'Fast'], ['Passing Distance', 'Short', 'Long'], ['Passing Direction', 'Feet', 'Space'], ['Tackling Strength', 'Lightly', 'Hard'],
   ['Clearance', 'Short', 'Long'], ['Marking', 'Loose', 'Tight'], ['Shooting', 'Cautious', 'On Target'], ['Advance', 'Safe', 'Dangerous']];
+const ordPos = (v) => Math.trunc((v + 20) * 100 / 40); // spelersopdrachten: schuif <-> -20..+20
+const SHEET_MSG = ['', 'Je kunt geen geblesseerde speler opstellen.', 'Je kunt geen geschorste speler opstellen.', 'Spelers hebben een rugnummer nodig voordat je ze kunt opstellen.',
+  'Je kunt geen speler opstellen die in dit bekertoernooi al voor een andere club speelde.', 'Je hebt te veel niet-EU-spelers opgesteld.', 'Je kunt geen speler opstellen van wie de werkvergunning is verlopen.']; // reserve-tekst als de worker geen melding meegeeft
 const ptSlider = (j, v, cls, attr, dis) => `<input type="range" class="pt-rng ${cls}" ${attr}="${j}" min="0" max="100" step="1" value="${v}" ${dis ? 'disabled' : ''} aria-label="${PT_ORD[j][0]}">`;
 function ptPopup(title, help, body, onOk, onDefault, cls = '') {
   const back = h(`<div class="ci-back" role="dialog" aria-modal="true" aria-label="${title}"><div class="ci pt-pop ${cls}">
@@ -7341,7 +6324,7 @@ addEventListener('resize', () => requestAnimationFrame(() => { if (S.tab === 'pi
 function renderGame() {
   document.documentElement.lang = 'en'; START.busy = false; clearInterval(S.timer); dragSweep();
   if (!S.scr) { S.scr = 'today'; S.tab = 'today'; S.open = 'today'; S.hist = ['today']; S.hpos = 0; }
-  const old = { mail: viewMail, squad: viewSquad, table: viewComp, menu: viewMenu }[S.tab];
+  const old = { mail: viewMail, menu: viewMenu }[S.tab];
   const body = old ? `<div class="gf-old" lang="nl">${old()}</div>` : S.tab === 'fc' ? viewFinCur() : S.tab === 'fdp' ? viewFinDep() : S.tab === 'fp' ? viewFinProj() : S.tab === 'mc' ? viewFinMc() : S.tab === 'fg' ? viewFinGen() : S.tab === 'teamsel' ? viewTeamSel() : S.tab === 'pitch' ? viewPitch() : S.tab === 'tteam' ? viewTrainTeam() : S.tab === 'tind' ? viewTrainInd() : S.tab === 'league' ? viewLeague() : S.tab === 'fix' ? viewFixtures() : S.tab === 'cup' ? viewCup() : S.tab === 'cg' ? viewClubGen() : S.tab === 'cr' ? viewClubRat() : S.tab === 'rc' ? viewClubRec() : S.tab === 'cp' ? viewClubPl() : S.tab === 'sh' ? viewClubSch() : S.tab === 'pl' ? viewPlayers() : S.tab === 'rf' ? viewReferees() : S.tab === 'mk' ? viewMarket() : S.tab === 'of' ? viewOffers() : S.tab === 'hi' ? viewHistory() : S.tab === 'sc' ? viewScout() : S.tab === 'sm' ? viewStaffMkt() : S.tab === 'ss' ? viewStaffSel() : S.tab === 'mm' ? viewMgrMkt() : viewToday();
   const m = $('#gfm'), keep = m && S.lastScr === S.scr ? m.scrollTop : 0, rs = S.lastScr === S.scr && $('#ts-lists') ? [$('#ts-lists').scrollTop, $('.ts-tasks')?.scrollTop || 0] : null;
   app.innerHTML = gframe(body); S.lastScr = S.scr;
@@ -7363,10 +6346,6 @@ function renderGame() {
 }
 
 async function refreshTab() {
-  if (S.tab === 'squad' && S.sub === 'transfers' && !S.tr) await loadTransfers();
-  if (S.tab === 'squad' && S.sub === 'players' && S.psub === 'youth' && !S.yo) { const r = await rpc('youth'); S.yo = r.yo; S.yonats = r.nats; }
-  if (S.tab === 'squad' && S.sub === 'players' && !S.squad) { const r = await rpc('squad', { club: S.dash.club.id }); S.squad = r.squad; S.nats = r.nats; }
-  if (S.tab === 'squad' && S.sub === 'lineup') { const r = await rpc('lineup'); S.lineup = r.lineup; }
   if (S.tab === 'teamsel' && (!S.ts || !S.ts.data)) await loadTeamSel();
   if (S.tab === 'pitch' && (!S.pt || !S.pt.data)) await loadPitch();
   if (S.tab === 'tteam' && (!S.tt || !S.tt.data)) await loadTrainTeam();
@@ -7393,39 +6372,17 @@ async function refreshTab() {
   if (S.tab === 'sm' && (!S.sm || !S.sm.data)) await loadStaffMkt();
   if (S.tab === 'mm' && (!S.mm || !S.mm.data)) await loadMgrMkt();
   if (S.tab === 'ss' && (!S.ss || !S.ss.data)) await loadStaffSel();
-  if (S.tab === 'squad' && S.sub === 'training' && !S.trn) { const r = await rpc('training'); S.trn = r.tr; }
   if (S.tab === 'menu' && S.page === 'sponsors' && !S.sp) { const r = await rpc('sponsors'); S.sp = r.sp; }
   if (S.tab === 'menu' && S.page === 'hoard' && !S.ho) { const r = await rpc('hoardings'); S.ho = r.ho; }
-  if (S.tab === 'menu' && S.page === 'staff' && !S.staff) { S.staff = await rpc('staff', { role: S.srole }); }
   if (S.tab === 'menu' && S.page === 'rec') {
     const R = S.recv;
-    if (!S.recClubs) { const r = await rpc('recClubs'); S.recClubs = r.clubs; }
-    if (!S.comps) { const r = await rpc('comps'); S.comps = r.comps; }
-    if (R.tab === 'club' && (!S.rec || S.rec.id !== R.club)) { const r = await rpc('recClub', { club: R.club }); S.rec = r.rec; }
-    if (R.tab === 'club' && typeof R.per === 'number' && (!S.recPast || S.recPast.season !== R.per || S.recPast.club !== R.club)) { const r = await rpc('recClubSeason', { club: R.club, season: R.per }); S.recPast = r.rs ? { ...r.rs, club: R.club } : null; if (!S.recPast) R.per = 'season'; }
-    if (R.tab === 'transfers' && (!S.th || S.th.div !== R.div)) { const r = await rpc('recTransfers', { div: R.div }); S.th = r.th; }
-    if (R.tab === 'eos') {
+    {
       if (!S.eosC) { const r = await rpc('eosCountries'); S.eosC = r.countries; if (!R.eco) R.eco = r.own; }
       const co = S.eosC.find((x) => x.id === R.eco) || S.eosC[0];
       if (co) { const season = co.seasons.includes(R.eseason) ? R.eseason : co.seasons[0]; if (!S.eos || S.eos.co !== co.id || S.eos.season !== season) { const r = await rpc('eos', { co: co.id, season }); S.eos = r.eos; } }
     }
   }
-  if (S.tab === 'menu' && S.page === 'shop' && !S.shop) { const r = await rpc('shop'); S.shop = r.shop; }
-  if (S.tab === 'menu' && S.page === 'ins' && !S.ins) { const r = await rpc('insurance'); S.ins = r.ins; }
   if (S.tab === 'menu' && S.page === 'stadium' && !S.stad) { const r = await rpc('stadium'); S.stad = r.st; }
-  if (S.tab === 'menu' && S.page === 'finance' && !S.fin) { const r = await rpc('finance'); S.fin = r.fin; }
-  if (S.tab === 'table') {
-    const cs = csState();
-    if (!S.comps) { const r = await rpc('comps'); S.comps = r.comps; }
-    const sub = S.csub || 'table';
-    if (sub === 'table' && (!S.ctable || S.ctable.div !== +cs.div)) { const r = await rpc('ctable', { div: +cs.div }); S.ctable = r.ctable; }
-    if (sub === 'fixtures' && cs.fkey === 'mine' && !S.fixtures) { const r = await rpc('fixtures', { club: S.dash.club.id }); S.fixtures = r.fixtures; S.friendlies = r.friendlies; S.camps = r.camps; }
-    if (sub === 'fixtures' && cs.fkey !== 'mine' && (!S.cfix || S.cfix.key !== cs.fkey)) { const r = await rpc('cfixtures', { key: cs.fkey }); S.cfix = { ...r.cfix, key: cs.fkey }; }
-    const kind = cs.skind || 'players';
-    if (sub === 'stats' && kind === 'players' && (!S.pstats || S.pstats.div !== +cs.sdiv || S.pstats.comp !== cs.scomp)) { const r = await rpc('pstats', { div: +cs.sdiv, comp: cs.scomp }); S.pstats = { ...r.pstats, comp: cs.scomp }; }
-    if (sub === 'stats' && kind === 'managers' && (!S.mgrs || S.mgrs.div !== +cs.sdiv)) { const r = await rpc('mgrs', { div: +cs.sdiv }); S.mgrs = r.mgrs; }
-    if (sub === 'stats' && kind === 'referees' && (!S.refs || (cs.rco && S.refs.refs.co !== cs.rco) || S.refs.refs.comp !== cs.scomp)) { const r = await rpc('refs', { co: cs.rco || 0, comp: cs.scomp }); S.refs = r; }
-  }
   if (S.tab === 'mail' && S.msub !== 'news' && !S.mails) { const r = await rpc('inbox'); S.mails = r.mails; if (S.dash) S.dash.unread = r.unread; }
   if (S.tab === 'mail' && S.msub === 'news' && !S.news) { const r = await rpc('news'); S.news = r.news; if (S.dash) S.dash.unread = r.unread; }
   renderGame();
@@ -7469,17 +6426,9 @@ app.addEventListener('change', async (e) => {
   if (id === 'pt-tac') { await ptAct({ op: 'tactics', data: +e.target.value }); return; }
   if (id === 'tt-plan') { await ttAct({ op: 'plan', plan: +e.target.value }); return; }
   if (id === 'it-mode') { S.it.pcOn = null; await itAct({ op: 'mode', mode: +e.target.value }, { keepPc: false }); return; }
-  if (id === 'rcsel') { S.recv.club = +e.target.value; S.rec = S.recPast = null; S.recv.per = 'season'; renderGame(); return refreshTab(); }
-  if (id === 'rtsel') { S.recv.div = +e.target.value; S.th = null; renderGame(); return refreshTab(); }
-  if (id === 'rtmine') { S.recv.onlyMine = e.target.checked; renderGame(); return; }
   if (id === 'eosco') { S.recv.eco = +e.target.value; S.recv.ediv = 'land'; S.eos = null; renderGame(); return refreshTab(); }
   if (id === 'eoss') { S.recv.eseason = +e.target.value; S.eos = null; renderGame(); return refreshTab(); }
   if (id === 'eosd') { S.recv.ediv = e.target.value; renderGame(); return; }
-  if (id === 'crsel') { csState().rco = +e.target.value; S.refs = null; renderGame(); return refreshTab(); }
-  if (!['ctsel', 'cfsel', 'cssel'].includes(id)) return;
-  const cs = csState(), v = e.target.value;
-  if (id === 'ctsel') cs.div = +v; else if (id === 'cfsel') cs.fkey = v; else cs.sdiv = +v;
-  renderGame(); await refreshTab();
 });
 app.addEventListener('click', async (e) => {
   if (await frameClick(e)) return;
@@ -7510,45 +6459,12 @@ app.addEventListener('click', async (e) => {
   if (staffMktClick(e)) return;
   if (mgrMktClick(e)) return;
   if (staffSelClick(e)) return;
-  const cs = e.target.closest('[data-csub]'); if (cs) { S.csub = cs.dataset.csub; renderGame(); await refreshTab(); return; }
-  const tv = e.target.closest('[data-tview]'); if (tv) { csState().view = tv.dataset.tview; renderGame(); return; }
-  const sc = e.target.closest('[data-scomp]'); if (sc) { csState().scomp = +sc.dataset.scomp; renderGame(); await refreshTab(); return; }
-  const ss = e.target.closest('[data-sstat]'); if (ss) { csState().sstat = ss.dataset.sstat; renderGame(); return; }
-  const sk = e.target.closest('[data-skind]'); if (sk) { csState().skind = sk.dataset.skind; renderGame(); await refreshTab(); return; }
-  const rs = e.target.closest('[data-rstat]'); if (rs) { csState().rstat = rs.dataset.rstat; renderGame(); return; }
-  const mg = e.target.closest('[data-mgr]'); if (mg) return mgrSheet(+mg.dataset.mgr);
   const ms = e.target.closest('[data-msub]'); if (ms) { S.msub = ms.dataset.msub; renderGame(); await refreshTab(); return; }
-  if (e.target.closest('[data-frnew]')) return friendlySheet();
-  const cx = e.target.closest('[data-campx]'); if (cx) { if (!cx.dataset.sure) { cx.dataset.sure = '1'; cx.textContent = 'Zeker?'; return; } try { await rpc('campCancel', { id: +cx.dataset.campx }); toast('Trainingskamp afgezegd.'); } catch (err) { toast(err.message); } S.fixtures = null; await refreshTab(); return; }
-  const frx = e.target.closest('[data-frcancel]'); if (frx) { if (!frx.dataset.sure) { frx.dataset.sure = '1'; frx.textContent = 'Zeker?'; return; } try { await rpc('friendlyCancel', { id: +frx.dataset.frcancel }); toast('Oefenwedstrijd afgezegd.'); } catch (err) { toast(err.message); } S.fixtures = null; await refreshTab(); return; }
   if (await mailClick(e)) return;
-  if (await transferClick(e)) return;
-  if (await finClick(e)) return;
-  if (await staffClick(e)) return;
   if (await sponsorClick(e)) return;
   if (await hoardClick(e)) return;
-  if (await trainingClick(e)) return;
   if (await stadiumClick(e)) return;
-  if (await shopClick(e)) return;
-  const ps = e.target.closest('[data-psub]'); if (ps) { S.psub = ps.dataset.psub; renderGame(); await refreshTab(); return; }
-  const yo = e.target.closest('[data-youth]'); if (yo && S.yo) { const p = S.yo.youths.find((x) => x.id === +yo.dataset.youth); if (p) youthSheet(p); return; }
-  const sb = e.target.closest('[data-sub]'); if (sb) { S.sub = sb.dataset.sub; S.sel = null; renderGame(); await refreshTab(); return; }
-  if (lineupClick(e)) return;
-  const t = e.target.closest('[data-tab]'); if (t) { S.sel = null; S.page = null; S.tab = t.dataset.tab; renderGame(); window.scrollTo(0, 0); await refreshTab(); return; }
   if (e.target.closest('#go')) return doContinue();
-  const pl = e.target.closest('[data-player]'); if (pl) return showPlayer(+pl.dataset.player);
-  if (e.target.closest('#m-staff') || e.target.closest('[data-gostaff]')) { e.target.closest('.sheet')?.remove(); S.tab = 'menu'; S.page = 'staff'; S.staff = null; renderGame(); window.scrollTo(0, 0); return refreshTab(); }
-  if (e.target.closest('#m-rec')) { S.page = 'rec'; S.recv = S.recv || { tab: 'club', all: false, club: S.dash.club.id, div: S.dash.club.divId, onlyMine: false, ediv: String(S.dash.club.divId) }; S.rec = S.th = null; renderGame(); window.scrollTo(0, 0); return refreshTab(); }
-  if (e.target.closest('#m-shop')) { S.page = 'shop'; S.shop = null; renderGame(); window.scrollTo(0, 0); return refreshTab(); }
-  if (e.target.closest('#m-ins')) { S.page = 'ins'; S.ins = null; renderGame(); window.scrollTo(0, 0); return refreshTab(); }
-  if (e.target.closest('#m-stad')) { S.page = 'stadium'; S.stad = null; renderGame(); window.scrollTo(0, 0); return refreshTab(); }
-  if (e.target.closest('#m-hoard')) { S.page = 'hoard'; S.ho = null; S.hoSel = null; renderGame(); window.scrollTo(0, 0); return refreshTab(); }
-  if (e.target.closest('#m-sp')) { S.page = 'sponsors'; S.sp = null; renderGame(); window.scrollTo(0, 0); return refreshTab(); }
-  if (e.target.closest('#m-fin') || e.target.closest('[data-gofin]')) { S.tab = 'menu'; S.page = 'finance'; S.fin = null; renderGame(); window.scrollTo(0, 0); return refreshTab(); }
-  if (e.target.closest('#m-save')) return saveGame();
-  if (e.target.closest('#m-inst')) return installApp();
-  if (e.target.closest('#m-load')) return saveLoadPopup('load');
-  const nw = e.target.closest('#m-new'); if (nw) { if (nw.dataset.armed) return newGameFlow(); nw.dataset.armed = '1'; nw.querySelector('.sub').textContent = 'Tik nogmaals om te bevestigen. Niet-opgeslagen voortgang gaat verloren.'; return; }
 });
 document.addEventListener('keydown', (e) => {
   const m = /^F(\d+)$/.exec(e.key); if (!m || !$('.gf')) return; // ook werkloos (S.dash = null)
@@ -7556,24 +6472,7 @@ document.addEventListener('keydown', (e) => {
   const first = node[3] ? (node[3].find(([k]) => GLEAF[k]) || [])[0] : node[0]; if (first) gotoScreen(first);
 });
 app.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && e.target.id === 'mname') { e.preventDefault(); return doSearch(); } if (e.key === 'Enter' && e.target.matches('[tabindex]')) e.target.click(); });
-
-function showPlayer(id) { const p = S.squad && S.squad.find((x) => x.id === id); if (p) playerSheet({ ...p, natName: S.nats[p.nat] || '' }, ownPlayerActions(p)); }
-// spelerskaart; extra = {html, mount(el, close)}
-function playerSheet(p, extra = {}) {
-  const groups = [['Techniek', [0, 1, 2, 3, 4, 5, 19]], ['Fysiek', [6, 7, 8, 10, 18]], ['Mentaal', [9, 11, 12, 13, 14, 15, 16, 17, 20, 21]]];
-  const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(p.last)}"><div>
-    <h3>${esc((p.first ? p.first + ' ' : '') + p.last)}</h3>
-    <p class="note" style="font-size:14px">${p.club ? esc(p.club) + ' · ' : ''}${p.age} jaar (${p.dob.join('-')}) · ${esc(p.natName || '')} · ${['Keeper', 'Verdediger', 'Middenvelder', 'Aanvaller'][p.pos]}</p>
-    ${extra.html || ''}
-    ${p.youth ? `<ul class="list" style="margin-top:12px"><li><div class="grow">Waarde</div><div class="end num">${money(p.value)}</div></li><li><div class="grow">Salaris per jaar</div><div class="end num">${money(p.wage)}</div></li></ul>` : `<ul class="list" style="margin-top:12px"><li><div class="grow">Marktwaarde</div><div class="end num">${money(p.value)}</div></li>${p.listed === 1 ? `<li><div class="grow">Vraagprijs (transferlijst)</div><div class="end num">${money(p.asking)}</div></li>` : ''}<li><div class="grow">Salaris per jaar</div><div class="end num">${money(p.wage)}</div></li><li><div class="grow">Contract tot</div><div class="end num">${p.contractEnd.join('-')}</div></li></ul>`}
-    ${groups.map(([n, ks]) => `<section><h2>${n}</h2><div class="attrs">${ks.map((k) => `<div class="attr"><span>${ATTR_NL[k]}</span><meter min="0" max="100" value="${p.attrs[k]}"></meter><b>${p.attrs[k]}</b></div>`).join('')}</div></section>`).join('')}
-    <div style="padding:16px 18px 0"><button class="btn wide" data-close>Sluiten</button></div></div></div>`).firstChild;
-  const close = () => el.remove();
-  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-close]')) close(); });
-  document.body.append(el); if (extra.mount) extra.mount(el, close); $('[data-close]', el).focus({ preventScroll: true });
-  return el;
-}
+  if (e.key === 'Enter' && e.target.matches('[tabindex]')) e.target.click(); });
 
 // Opslaan: eerst vragen of de vorige opslag van dit spel overschreven wordt of dat er een nieuwe bij komt.
 // S.saveKey = opslag waar het huidige spel vandaan komt of het laatst in is bewaard (null bij een nieuw spel).
@@ -8089,25 +6988,6 @@ const PWA = { evt: null, standalone: matchMedia('(display-mode: standalone)').ma
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); PWA.evt = e; if (S.tab === 'menu' && !S.page) renderGame(); });
   addEventListener('appinstalled', () => { PWA.evt = null; PWA.standalone = true; toast('Geïnstalleerd. Je vindt UEFA Manager nu tussen je apps.'); if (S.tab === 'menu' && !S.page) renderGame(); });
 })();
-function installItem() {
-  if (PWA.standalone) return '';
-  if (PWA.evt) return '<li class="tap" id="m-inst" tabindex="0"><div class="grow"><div>Installeren als app</div><div class="sub">Eigen venster en pictogram; werkt ook zonder internet</div></div></li>';
-  return '<li class="tap" id="m-inst" tabindex="0"><div class="grow"><div>Gebruiken als app</div><div class="sub">Zo zet je het spel als app op je telefoon of computer</div></div></li>';
-}
-async function installApp() {
-  if (PWA.evt) { const e = PWA.evt; PWA.evt = null; e.prompt(); try { await e.userChoice; } catch (x) {} renderGame(); return; }
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const steps = ios
-    ? ['Open deze pagina in Safari.', 'Tik op de deelknop.', 'Kies "Zet op beginscherm".']
-    : ['Open het browsermenu (de drie puntjes).', 'Kies "Installeren" of "App installeren". Zie je dat niet: "Opslaan en delen" > "Snelkoppeling maken" en vink "Openen als venster" aan.', 'Start het spel voortaan via het nieuwe pictogram.'];
-  const el = h(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Gebruiken als app"><div>
-    <h3>Gebruiken als app</h3><ol style="margin:4px 18px 0;padding-left:22px;line-height:1.5">${steps.map((t) => `<li style="margin:6px 0">${esc(t)}</li>`).join('')}</ol>
-    <p class="note">Alles draait op dit apparaat: je spelbestanden en opgeslagen spellen blijven bewaard en het spel werkt ook zonder internet.</p>
-    <div class="stack" style="padding:8px 18px 0"><button class="btn alt wide" data-close>Sluiten</button></div></div></div>`).firstChild;
-  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-close]')) el.remove(); });
-  document.body.appendChild(el);
-}
-
 (async function init() {
   let files = null;
   try { files = await dbGet('files', 'game'); } catch (e) { files = null; }
