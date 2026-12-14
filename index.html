@@ -4427,9 +4427,9 @@ function pdSmall(kind, I, calc = null) {
       <span class="k">Total Cost</span><b class="num ap-total">${esc(I.total)}</b>
       <div class="pd-t ap-cup" role="table" title="Allow player to play in cup matches">${I.cups.map((x) => `<div class="pd-tr" role="row"><span>${esc(x.text)}</span><span>${tk(x.tick)}</span></div>`).join('')}</div></div>`;
   }
-  // 0x4e4300: spinveld 0x443 (origineel: beginwaarde 1, min 1). Wens Kevin 13-12: beginwaarde 0 (verdwijnt bij aantikken, globale focusin) en
-  // de pijltjes springen naar ronde duizendtallen (1 -> 1.000, niet 1.001); afwijking, zie FOUTEN-ORIGINEEL "Afwijkingen van de webversie".
-  else if (kind === 'transfer') body = `<span class="k">Value</span>${spin('Value', { key: 'amount', text: '0', min: 0, max: 999999999, step: 1000 }, { key: 'amount', min: 0, max: 999999999, step: 1000, round: 1 })}`;
+  // 0x4e4300: spinveld 0x443 (origineel: beginwaarde 1, min 1, pijltjes +/- 1000). Wens Kevin 14-12: alleen de beginwaarde is 0 (verdwijnt bij
+  // aantikken, globale focusin / pointerdown); afwijking, zie FOUTEN-ORIGINEEL "Afwijkingen van de webversie".
+  else if (kind === 'transfer') body = `<span class="k">Value</span>${spin('Value', { key: 'amount', text: '0', min: 0, max: 999999999, step: 1000 }, { key: 'amount', min: 0, max: 999999999, step: 1000 })}`;
   else if (kind === 'odapp' || kind === 'loanapp') { // Financial Details > General: Overdraft Application (init 0x4c21f0) en Loan Application (init 0x47a570)
     const ro = (label, v, key) => `<span class="k">${label}</span><b class="num"${key ? ` data-r="${key}"` : ''}>${esc(v ?? '')}</b>`, none = '<span></span><span></span>';
     const sp = (label, key, f) => `<span class="k">${label}</span>${spin(label.replace(/<br>/g, ' '), f, f)}`, C = I.calc || {};
