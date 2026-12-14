@@ -531,6 +531,7 @@ select:focus,input[inputmode=numeric]:focus{border-color:var(--turf);outline:non
 .ts-lists,.ts-tasks{min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:.8vh}
 
 .ts-sec{background:#fff;border:1px solid var(--line);border-radius:.55em;overflow:hidden;flex:none}
+.ts-sec{isolation:isolate}.ts-sec>:last-child{border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}  /* Safari knipt een scrollende tabel niet af op de afgeronde hoeken van de sectie: eigen afronding + isolation (iPad Air 2, 14-12) */
 .ts-sec h3{margin:0;padding:.35em .7em;font:600 .78em/1 var(--body);text-transform:uppercase;letter-spacing:.07em;color:#fff;background:var(--turf)}
 .ts-row{display:grid;grid-template-columns:5px 1.9em minmax(0,1fr) 1.7em 2.6em 2.1em;align-items:center;gap:.4em;padding-right:.55em;height:var(--tsrow);border-top:1px solid #EDF0EB;font-size:clamp(9px,calc(var(--tsrow) * .6),15px);
   touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;background:#fff;box-sizing:border-box}
@@ -661,11 +662,11 @@ div.it{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 
 .it-flt[aria-pressed=true]{background:#FFD54A}
 .it-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
 /* Tables and Statistics > League */
-div.lg{display:grid;grid-template-rows:auto minmax(0,1fr);gap:1vh;padding:1.2vh;height:100%;box-sizing:border-box}
-.lg-sec{display:flex;flex-direction:column;min-height:0;max-width:44em;width:100%;justify-self:center}
+div.lg{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);gap:1vh;padding:1.2vh;height:100%;box-sizing:border-box}  /* kolom minmax(0,1fr): een te brede titelbalk (Safari rekent tekst breder) mag de pagina niet verbreden (iPad Air 2, 14-12) */
+.lg-sec{display:flex;flex-direction:column;min-height:0;width:100%;justify-self:stretch}  /* schermbreed (wens Kevin 14-12) */
 .lg-sec{max-height:calc(var(--n) * 30px + 4.4em)}
 .lg-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-rows:auto repeat(var(--n),minmax(var(--lgmin,18px),1fr));align-content:stretch}
-.lg-r{display:grid;grid-template-columns:5px 3.6em minmax(7em,1fr) repeat(8,2.5em);align-items:center;gap:.3em;padding-right:.55em;min-height:0;border-top:1px solid #EDF0EB;font-size:clamp(10.5px,2.3vh,15px);cursor:pointer;touch-action:pan-x pan-y}
+.lg-r{display:grid;grid-template-columns:5px 3.6em minmax(7em,4fr) repeat(8,minmax(2.5em,1fr));align-items:center;gap:.3em;padding-right:.55em;min-height:0;border-top:1px solid #EDF0EB;font-size:clamp(10.5px,2.3vh,15px);cursor:pointer;touch-action:pan-x pan-y}
 .lg-r .lg-c{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lg-r .lg-nm{text-align:left}
 .lg-r.lg-h{position:sticky;top:0;z-index:2;background:#F2F5F0;border-top:0;cursor:default;padding-top:.15em;padding-bottom:.15em}
 .lg-h .lg-c{font:600 .78em var(--body);color:var(--muted);background:none;border:0;padding:.2em 0;cursor:pointer;min-height:24px}
@@ -675,19 +676,14 @@ div.lg{display:grid;grid-template-rows:auto minmax(0,1fr);gap:1vh;padding:1.2vh;
 .lg-mk{align-self:stretch;margin:2px 0}.lg-mk.green{background:#2FA84F}.lg-mk.blue{background:#2F6FE0}.lg-mk.yellow{background:#F2C21C}.lg-mk.red{background:#E0463C}
 .lg-r.own{color:#1E8E3E;font-weight:600}
 .lg-r.sel{background:#11335A;color:#FFD54A}
-.lg-sec.lg-ha{max-width:58em}
 .gm-ic{display:flex;align-items:center;gap:.3em}.gm-ic>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.gm-ic svg{width:1.05em;height:1.05em;flex:none}
-.lg-sec.lg-form{max-width:50em}
-.lg-sec.lg-mgr{max-width:46em}.lg-mgr .lg-r{grid-template-columns:5px 3.6em minmax(6em,1fr) minmax(7em,1.2fr) 2.9em 3.4em 3em}
+.lg-mgr .lg-r{grid-template-columns:5px 3.6em minmax(6em,2.5fr) minmax(7em,3fr) repeat(3,minmax(3em,1fr))}
 .lg-mg{display:flex;align-items:center;gap:.4em}.lg-mg>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.lg-mg .flag{flex:none;width:1.35em;height:auto}
-.lg-mom{display:flex;align-items:center;justify-content:center;gap:.25em}.lg-mom svg{width:.95em;height:.95em;flex:none}.lg-form .lg-r{grid-template-columns:5px 3.6em minmax(7em,1fr) repeat(2,minmax(6.6em,8.5em)) 2.9em 2.4em 2.4em}
+.lg-mom{display:flex;align-items:center;justify-content:center;gap:.25em}.lg-mom svg{width:.95em;height:.95em;flex:none}.lg-form .lg-r{grid-template-columns:5px 3.6em minmax(7em,3fr) repeat(2,minmax(6.6em,2fr)) repeat(3,minmax(2.6em,1fr))}
 .lg-fm{text-align:left!important;letter-spacing:.06em;font-variant-numeric:tabular-nums;padding-left:.3em}.lg-h .lg-c.nosort{cursor:default}
-.lg-form .lg-r>:nth-child(4),.lg-form .lg-r>:nth-child(6){box-shadow:-1px 0 0 #DDE3DA}
-.lg-ha .lg-r{grid-template-columns:5px 3.4em minmax(6.5em,1fr) repeat(13,2.15em);gap:.22em}
-.lg-ha .lg-r>:nth-child(5),.lg-ha .lg-r>:nth-child(10),.lg-ha .lg-r>:nth-child(15){box-shadow:-1px 0 0 #DDE3DA}
-.lg-ha .lg-r.lg-h>:nth-child(5),.lg-ha .lg-r.lg-h>:nth-child(10),.lg-ha .lg-r.lg-h>:nth-child(15){box-shadow:-1px 0 0 #C9D2C5}
+.lg-ha .lg-r{grid-template-columns:5px 3.4em minmax(6.5em,3fr) repeat(13,minmax(2.15em,1fr));gap:.22em}
 /* Fixtures: rijhoogte 0x1c (shirts 24px), hooguit 16 rijen zichtbaar */
-.fx-sec{max-width:40em;max-height:calc(16 * 32px + 4.4em);align-self:start}.fx-sec .fx-body{flex:0 1 auto}
+.fx-sec{max-height:calc(16 * 32px + 4.4em);align-self:start}.fx-sec .fx-body{flex:0 1 auto}
 .fx-body{grid-template-rows:max-content repeat(var(--n),minmax(var(--fxmin,26px),32px));align-content:start}
 .fx-r{display:grid;grid-template-columns:minmax(0,1fr) 7.5em minmax(0,1fr);align-items:center;gap:.5em;padding:0 .6em;min-height:0;border-top:1px solid #EDF0EB;font-size:clamp(10.5px,2.3vh,15px);cursor:pointer;touch-action:pan-x pan-y}
 .fx-r.fx-h{position:sticky;top:0;z-index:2;background:#F2F5F0;border-top:0;cursor:default;padding-top:.15em;padding-bottom:.15em}
@@ -709,7 +705,7 @@ div.lg.cup{display:flex;flex-direction:column}.cup>.ts-top{align-self:stretch}
 .ts-co .nat{min-width:8em}.ts-co .nat span{font:inherit;letter-spacing:normal;text-transform:none;color:inherit}.ts-co .nat-btn .nat-ar{border-color:transparent;border-top-color:currentColor}.ts-co .nat-btn{min-height:max(2em,30px);padding:.3em .6em;border-width:1.5px;border-radius:.45em;font-size:.95em;gap:.4em}
 .ts-co .nat-list{right:auto;min-width:100%;width:max-content}.ts-co .nat-list li{min-height:34px;padding:.35em .6em;gap:.8em}.cup-top .ts-co .nat{min-width:6.5em}
 .cup-top{flex-wrap:nowrap;gap:.7em}.cup-top .ts-sel{gap:.35em;min-width:0;flex:0 1 auto}.cup-top .ts-sel>span{font-size:.66em}.cup-top .ts-sel select{min-width:5.5em;max-width:100%;text-overflow:ellipsis}
-.cup .ts-sec{flex:0 1 auto;min-height:0;width:100%;max-width:40em;max-height:none;align-self:center}.cup .cup-gsec{flex:0 0 auto}
+.cup .ts-sec{flex:0 1 auto;min-height:0;width:100%;max-height:none;align-self:stretch}.cup .cup-gsec{flex:0 0 auto}
 /* kopregel max-content: met auto kromp hij in een lange (scrollende) lijst tot 0 en lag hij over de eerste regel (opmerking Kevin) */
 .cup .fx-body,.cup .cup-gsec .lg-body{flex:0 1 auto;min-height:0;grid-template-rows:max-content repeat(var(--n),var(--cuprow,32px))}
 @media (max-height:500px){.cup{--cuprow:28px}}
@@ -747,8 +743,8 @@ div.pl{grid-template-rows:auto minmax(0,1fr)}
 .pl .ts-h [aria-sort=ascending],.pl .ts-h [aria-sort=descending]{color:var(--turf);overflow:visible;text-overflow:clip}
 .pl .ts-h [aria-sort=ascending]::after{content:"\25B2";font-size:.7em;margin-left:.15em}.pl .ts-h [aria-sort=descending]::after{content:"\25BC";font-size:.7em;margin-left:.15em}
 .pl .ts-h .ts-n{text-align:right}
-.rf-sec{justify-self:center;width:min(100%,32em)}
-.pl.rf .ts-row{grid-template-columns:minmax(10em,1fr) repeat(5,3.2em);width:100%}
+.rf-sec{justify-self:stretch;width:100%}
+.pl.rf .ts-row{grid-template-columns:minmax(10em,3fr) repeat(5,minmax(3.2em,1fr));width:100%}
 @media (max-height:500px){.pl.rf .ts-row{grid-template-columns:minmax(9em,1fr) repeat(5,3em);width:100%}}
 .pl-fp{width:min(560px,94vw)}.pl-fw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6em;align-items:start}.pl-fw .md-r span{white-space:nowrap}
 @media (max-height:500px){.pl-fw{gap:.35em}.pl-fw .md-r{min-height:0;padding-top:.15em;padding-bottom:.15em}}
@@ -1136,7 +1132,7 @@ div.mk.ss{gap:.7em}
 .ap-exb,.ap-exr{display:grid;grid-template-columns:minmax(0,1fr) 2.4em 7.5em;align-items:center;gap:.4em;width:100%;text-align:left}
 .ap-exb{grid-template-columns:minmax(0,1fr) 2.4em 7.5em 1.6em;font:600 1em var(--body);color:var(--ink);background:#FFFBEA;border:2px solid #E0B000;border-radius:.4em;padding:.25em .2em .25em .5em;min-height:2.2em;cursor:pointer}
 .ap-exb i{font-style:normal;font-size:.7em;text-align:center;background:#FFF1B8;border-left:1.5px solid #E0B000;align-self:stretch;display:flex;align-items:center;justify-content:center;margin:-.35em -.3em -.35em 0}
-.ap-exn{display:flex;align-items:center;gap:.35em;min-width:0}.ap-exn>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ap-exn{display:flex;align-items:center;gap:.3em;min-width:0}.ap-exn>span:first-child{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ap-exn .flag{width:1.45em;height:auto;flex:none}  /* naam vult, pictogrammen en vlag rechts zoals Team Selection (.ts-nm, wens Kevin 14-12) */
 .ap-exp{display:flex;justify-content:center}.ap-exv{text-align:right;font-variant-numeric:tabular-nums}
 .ap-exl{position:absolute;left:0;right:0;top:100%;z-index:5;max-height:15em;overflow-y:auto;background:#fff;border:1.5px solid var(--line);border-radius:.4em;box-shadow:0 6px 18px rgba(0,0,0,.25);margin-top:2px}
 .ap-exr{padding:.3em .5em;min-height:2em;cursor:pointer;border-bottom:1px solid #EEF1EE;font-weight:600}
@@ -1251,11 +1247,12 @@ html.kb-open body{padding-bottom:var(--kbh,0px)}
 .cg-gr .fg-b{align-items:center}.cg-jb{line-height:1.05;padding:.25em .8em;font-size:.78em;min-height:max(2.2em,30px)}
 .gsvg .bt{fill:#4A29FF;opacity:.9}
 #cg-club option.own,#cg-club.own{color:#1E8E3E;font-weight:600}#cg-club option{color:var(--ink);font-weight:400}#cg-club option.own{color:#1E8E3E;font-weight:600}
-:is(.cg,.rc,.cp,.sh) .ts-top{flex-wrap:nowrap;gap:.8em}:is(.cg,.rc,.cp,.sh) .ts-sel{min-width:0;gap:.35em}:is(.cg,.rc,.cp,.sh) .ts-sel select{min-width:0;max-width:11em}:is(.cg,.rc,.cp,.sh) .ts-co{flex:none}
+:is(.cg,.rc,.cp,.sh) .ts-top{flex-wrap:nowrap;gap:.8em}:is(.cg,.rc,.cp,.sh) .ts-sel{min-width:0;gap:.35em}:is(.cg,.rc,.cp,.sh) .ts-sel select{min-width:4.5em;max-width:11em;flex:0 1 auto;text-overflow:ellipsis}:is(.cg,.rc,.cp,.sh) .ts-sel>span{flex:none}:is(.cg,.rc,.cp,.sh) .ts-top{min-width:0;overflow:hidden}:is(.cg,.rc,.cp,.sh) .ts-co{flex:none}
 .cg-in{grid-template-columns:repeat(4,minmax(0,1fr))}.cg-f .k i{font-size:.95em}
 @media (max-width:960px){:is(.cg,.rc,.cp,.sh) .ts-top{gap:.5em}:is(.cg,.rc,.cp,.sh) .ts-sel>span{font-size:.62em;letter-spacing:.03em}:is(.cg,.rc,.cp,.sh) .ts-sel select{font-size:.88em;padding:.2em .35em;max-width:9em}}
+@media (min-height:501px) and (max-height:760px){.cg-in{gap:.3em .5em;padding:.35em .6em .45em}.cg-f b{min-height:1.7em;padding:.15em .45em}.cg-gr .gsvg{min-height:50px}}  /* iPad Air 2 e.d.: Club Details General ruimer laten passen (14-12) */
 @media (max-height:500px){.cg-jl{display:flex;margin-top:auto}.cg-jg{display:none}.cg-gr{flex-direction:row}.cg-gr .fg-b{flex-direction:column;flex-wrap:nowrap;width:7.2em}.cg-gr .fg-b .sp{flex:1}.cg-gr .fg-b .fgb{width:100%}
-  .cg-in{gap:.2em .45em;padding:.3em .45em .4em;font-size:11px}.cg-f b{min-height:1.6em;padding:.1em .4em}.cg-f .k{font-size:.7em}
+  .cg-in{gap:.12em .45em;padding:.25em .45em .3em;font-size:11px}.cg-f{gap:0}.cg-f b{min-height:1.5em;padding:.05em .4em}.cg-f .k{font-size:.7em}
   .cg{--cgrow:18px}.cg-main,.cg-side{gap:4px}.cg-gr{padding:.3em .4em}.cg-gr .fg-b .fgb{min-height:24px;padding:.15em .7em}}
 /* Club Details > Ratings (scherm 0x12): grafiek boven, tien balken eronder in twee kolommen; lage schermen naast elkaar (keuze Kevin 12-12) */
 .cr-main{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:1vh;min-height:0}
@@ -1326,6 +1323,7 @@ div.mk.sh{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-
 .fc-main>.fc-gr{flex:1 0 max(11em,38%)}
 .fc .ts-row{grid-template-columns:minmax(9em,2.4fr) repeat(4,minmax(5.6em,1fr));width:100%;cursor:pointer}
 .fc .ts-row.ts-h,.fc .mk-blank{cursor:default}
+.fc .ts-row{padding-left:.55em}  /* linkermarge: tekst niet tegen de rand (wens Kevin 14-12) */
 .fc .fc-nm{position:static;margin:0;padding:0 .3em 0 calc(.3em + var(--d,0) * 1.1em);display:flex;align-items:center;gap:.35em;min-width:0}
 .fc .fc-nm>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fc .ts-n{padding-right:.45em;min-width:0;overflow:hidden}
@@ -1337,7 +1335,7 @@ div.mk.sh{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-
 @media (max-height:500px){ .fc-main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)} .fc-sec{align-self:start;max-height:100%} .fc-main>.fc-gr{flex:none} .fc .ts-row{grid-template-columns:minmax(5.6em,1.45fr) minmax(3.9em,.8fr) minmax(3.9em,.8fr) minmax(5.2em,1fr) minmax(5.4em,1.05fr);font-size:.76em}
   .fc .ts-n{padding-right:.3em}
   .fc-gr .fg-tg .fgb{padding:.25em .7em;min-height:0;font-size:.85em} }
-.fc.mc .ts-row{grid-template-columns:minmax(9.5em,1.9fr) repeat(8,minmax(4.3em,1fr));font-size:.94em;cursor:pointer;align-items:center}
+.fc.mc .ts-row{grid-template-columns:minmax(9.8em,2.1fr) repeat(8,minmax(3.6em,1fr));font-size:.92em;cursor:pointer;align-items:center}
 .fc.mc .ts-row.ts-h{cursor:default}.fc.mc .ts-row:not(.ts-h){min-height:2.15em}
 .mc-nm{display:flex;align-items:center;justify-content:space-between;gap:.3em;min-width:0}.mc-nm>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mc-ic{width:1.95em;height:1.95em;flex:none}
@@ -1346,6 +1344,7 @@ div.mk.sh{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-
 .fc.mc .ts-row.sel .mc-rt input{background:#fff}
 .gsvg .mc-u{fill:rgb(74,41,255)}.fc.mc .fg-tg{flex-wrap:wrap;gap:.4em}
 .fc.mc .fc-sec{flex:0 1 auto}.fc.mc .fc-main>.fc-gr{flex:1 0 max(11em,42%)}
+@media (min-height:501px) and (max-height:760px){.fc.mc .fc-main>.fc-gr{flex-basis:9em}.fc.mc .ts-row:not(.ts-h){min-height:1.95em}.mc-ic{width:1.75em;height:1.75em}}  /* Duo e.d.: hele Merchandise-tabel in beeld, grafiek neemt de rest (14-12) */
 @media (max-height:500px){ .fc.mc .fc-main{display:flex;flex-direction:column} .fc.mc .fc-sec{align-self:stretch;max-height:none;flex:0 1 auto;min-height:0} .fc.mc .fc-main>.fc-gr{flex:1 0 auto} .fc.mc .fc-gr .gsvg{min-height:8em} .fc.mc .ts-row{grid-template-columns:minmax(7.4em,1.8fr) repeat(8,minmax(3.6em,1fr));font-size:.78em}
   .fc.mc .ts-row:not(.ts-h){min-height:2.1em} .mc-ic{width:1.8em;height:1.8em} .fc.mc .fg-tg .fg-t,.fc.mc .fg-tg .fgb{padding:.2em .6em;min-height:0;font-size:.8em} }
 .fc.fp .ts-row{grid-template-columns:minmax(9em,2.4fr) repeat(3,minmax(5.6em,1fr))}
