@@ -756,8 +756,8 @@ div.pl{grid-template-rows:auto minmax(0,1fr)}
 .gdv-g0{fill:#7DAA62}.gdv-g1{fill:url(#gdv-tuft)}.gdv-wd{fill:url(#gdv-tree)}.gdv-sc{fill:url(#gdv-bush)}
 .gdv-rd{fill:#4A4F55}.gdv-mid{fill:none;stroke:#F2F2EC;stroke-width:.07}.gdv-curb{fill:none;stroke:#B9BDB6;stroke-width:.08}
 .gdv-plaza{fill:url(#gdv-pave);stroke:#6D675C;stroke-width:.1}
-.gdv-st{stroke:#5B6470;stroke-width:.06;stroke-linejoin:round}.gdv-rim{fill:#E3D9C3;stroke:#B9AD94;stroke-width:.03}.gdv-walk{stroke:#A9AFB6;stroke-width:.12}.gdv-ais{stroke:#A9AFB6;stroke-width:.08}.gdv-vom{fill:#23262B;stroke:#B7BDC4;stroke-width:.04}.gdv-gls{stroke:#D6E3EE;stroke-width:.16;stroke-dasharray:.9 .35}.gdv-adv{fill:none;stroke:#B08A2E;stroke-width:.16}.gdv-fl rect{fill:#5A6270}.gdv-fl circle{fill:#FFF2A0}.gdv-sb{fill:#1B1B1E;stroke:#FFB020;stroke-width:.06}
-.gdv-pk{fill:#3F4449;stroke:#2A2E33;stroke-width:.06}.gdv-bay{fill:none;stroke:#E8E8E2;stroke-width:.05}.gdv-p{font:700 1px Arial,sans-serif;fill:#fff}
+.gdv-st{stroke:#5B6470;stroke-width:.06;stroke-linejoin:round}.gdv-gut{fill:#F7F9FB;stroke:#9AA4B0;stroke-width:.03}.gdv-eave{fill:#7D8792}.gdv-isl{fill:url(#gdv-islp)}.gdv-zeb{stroke:#F2F2F2;stroke-width:.07}.gdv-arr{fill:none;stroke:#F2F2F2;stroke-width:.06;stroke-linecap:round;stroke-linejoin:round}.gdv-rim{fill:#E3D9C3;stroke:#B9AD94;stroke-width:.03}.gdv-walk{stroke:#A9AFB6;stroke-width:.12}.gdv-ais{stroke:#A9AFB6;stroke-width:.08}.gdv-vom{fill:#23262B;stroke:#B7BDC4;stroke-width:.04}.gdv-gls{stroke:#D6E3EE;stroke-width:.16;stroke-dasharray:.9 .35}.gdv-adv{fill:none;stroke:#B08A2E;stroke-width:.16}.gdv-fl rect{fill:#5A6270}.gdv-fl circle{fill:#FFF2A0}.gdv-sb{fill:#1B1B1E;stroke:#FFB020;stroke-width:.06}
+.gdv-pk{fill:#4C5157;stroke:#2A2E33;stroke-width:.06}.gdv-bay{fill:none;stroke:#E8E8E2;stroke-width:.05}.gdv-p{font:700 1px Arial,sans-serif;fill:#fff}
 .gdv-bl{stroke:rgba(0,0,0,.55);stroke-width:.07}.gdv-rg{fill:none;stroke:rgba(0,0,0,.25);stroke-width:.05}
 .gdv-btns{display:flex;justify-content:flex-end;gap:.5em}
 .gg-tot{flex:none;cursor:default;border-top:2px solid var(--line);font-weight:700;background:#F2F5F0}.gg-tot .gg-st{color:var(--turf)}
@@ -5442,6 +5442,25 @@ function gdvPitch(x, y, w, h, id) {
   g += `</g><circle cx="${X(52.5)}" cy="${Y(34)}" r="${w / 140}" fill="#F4F7F1"/><circle cx="${X(11)}" cy="${Y(34)}" r="${w / 160}" fill="#F4F7F1"/><circle cx="${X(94)}" cy="${Y(34)}" r="${w / 160}" fill="#F4F7F1"/>`;
   return g;
 }
+// parkeerplaats (wens Kevin 15-12, voorbeeldplaatje): U-vormige vakken, dubbele rij met de achterkanten tegen elkaar en rood-wit gestreepte
+// eilandjes aan de uiteinden, rijbanen met pijlen (heen en terug) en een zebrapad. Hoog genoeg: rij - baan - dubbele rij - baan - rij, anders rij - baan - rij.
+function gdvPark(x, y, w, h) {
+  const f = (v) => +v.toFixed(3), m = .12, X0 = x + m, X1 = x + w - m, isl = .34, bw = .5;
+  let ln = '', z = '', ar = '', is = '';
+  const row = (top, dep, open) => { // vakken tussen top en top+dep, open naar boven (open < 0) of naar onder (open > 0)
+    const back = open > 0 ? top : top + dep, n = Math.floor((X1 - X0 - 2 * isl) / bw), a = X0 + isl + (X1 - X0 - 2 * isl - n * bw) / 2;
+    ln += `M${f(a)},${f(back)}h${f(n * bw)}`; for (let i = 0; i <= n; i++) ln += `M${f(a + i * bw)},${f(top + (open > 0 ? 0 : .12))}v${f(dep - .12)}`; };
+  const lane = (top, dep, dir) => { const cy = top + dep / 2, cx = (X0 + X1) / 2;
+    for (let yy = top + .1; yy < top + dep - .12; yy += .15) z += `M${f(cx - .16)},${f(yy)}h.32`;
+    for (const k of [.22, .78]) { const ax = X0 + (X1 - X0) * k, L = .55, e = ax + dir * L / 2; ar += `M${f(ax - dir * L / 2)},${f(cy)}H${f(e)}M${f(e)},${f(cy)}l${f(-dir * .16)},-.11M${f(e)},${f(cy)}l${f(-dir * .16)},.11`; } };
+  const H = h - 2 * m;
+  if (H >= 5) { const b = 1, L = (H - 4 * b) / 2, t = y + m;
+    row(t, b, 1); lane(t + b, L, 1); row(t + b + L, b, -1); row(t + 2 * b + L, b, 1); lane(t + 3 * b + L, L, -1); row(t + 3 * b + 2 * L, b, -1);
+    for (const ix of [X0, X1 - isl]) is += `<rect class="gdv-isl" x="${f(ix + .04)}" y="${f(t + b + L + .08)}" width="${f(isl - .08)}" height="${f(2 * b - .16)}"/>`;
+  } else if (H >= 2) { const L = Math.min(1, H * .36), b = (H - L) / 2, t = y + m; row(t, b, 1); lane(t + b, L, 1); row(t + b + L, b, -1); }
+  else { row(y + m, H, 1); }
+  return `<rect class="gdv-pk" x="${x}" y="${y}" width="${w}" height="${h}"/>${is}<path class="gdv-bay" d="${ln}"/><path class="gdv-zeb" d="${z}"/><path class="gdv-arr" d="${ar}"/>`;
+}
 function gdvSvg(M) {
   const W = M.W, H = M.H, T = M.tiles, at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : T[y * W + x]), road = (x, y) => at(x, y) >= 6;
   const cls = (v) => (v >= 6 ? 'rd' : ['g0', 'g1', 'wd', 'sc', 'sc', 'sc'][v] || 'g0'), out = [];
@@ -5458,6 +5477,7 @@ function gdvSvg(M) {
   // tribunes (eigen tekening naar het voorbeeld van het origineel): rechte tribunes langs het veld (11 of 8 vakjes) en driehoekige hoektribunes,
   // samen een achthoek; diepte in hele vakjes (staan / 1 / 2 / 3 ringen). Met dak: licht golfplaat-dak (strepen dwars op het veld), zonder dak:
   // rode stoelrijen evenwijdig aan het veld, staantribune: betonnen treden. In aanbouw gearceerd.
+  let tower = '';
   const ANG = [0, 45, 90, -45, 0, 45, 90, -45]; // draaiing van de stoelrijen (evenwijdig aan de buitenrand) en dakstrepen (er dwars op) per plaats N, NE, E, SE, S, SW, W, NW
   for (const s of M.stands) {
     const d = Math.max(1, Math.min(3, s.type || 1)), p = s.pos, X0 = sx, X1 = sx + 11, Y0 = sy, Y1 = sy + 8;
@@ -5465,8 +5485,20 @@ function gdvSvg(M) {
       [[X0, Y1], [X1, Y1], [X1, Y1 + d], [X0, Y1 + d]], [[X0, Y1], [X0, Y1 + d], [X0 - d, Y1]], [[X0, Y0], [X0 - d, Y0], [X0 - d, Y1], [X0, Y1]], [[X0, Y0], [X0 - d, Y0], [X0, Y0 - d]]][p];
     if (!P) continue; const nm = ['North', 'North East', 'East', 'South East', 'South', 'South West', 'West', 'North West'][p], a = ANG[p];
     const kind = s.building ? 'hatch' : s.roof ? `roof${a}` : s.type ? `seat${a}` : `terr${a}`; // let op: id's met -45
-    const pts = (Q) => Q.map((q) => q.map((v) => +v.toFixed(3)).join(',')).join(' ');
+    const f3 = (v) => +v.toFixed(3), pts = (Q) => Q.map((q) => q.map(f3).join(',')).join(' ');
     let det = '';
+    if (!s.building && s.roof) { // met dak, naar het origineel: fijn golfplaat (patroon), lichte goot langs de buitenrand, piramidevormige torens op het plein
+      const R = .14, tw = (q) => { const [cx, cy] = q, r = .32; tower += `<g class="gdv-tw"><path d="M${f3(cx - r)},${f3(cy - r)}L${f3(cx)},${f3(cy)}L${f3(cx - r)},${f3(cy + r)}Z" fill="#CDBB98"/>`
+        + `<path d="M${f3(cx - r)},${f3(cy - r)}L${f3(cx + r)},${f3(cy - r)}L${f3(cx)},${f3(cy)}Z" fill="#E2D4B6"/><path d="M${f3(cx + r)},${f3(cy - r)}L${f3(cx + r)},${f3(cy + r)}L${f3(cx)},${f3(cy)}Z" fill="#8F7B5C"/>`
+        + `<path d="M${f3(cx - r)},${f3(cy + r)}L${f3(cx + r)},${f3(cy + r)}L${f3(cx)},${f3(cy)}Z" fill="#A8946F"/></g>`; };
+      if (p % 2 === 0) { const O = [[X0, Y0], [X1, Y0], [X0, Y1], [X0, Y0]][p / 2], u = [[1, 0], [0, 1], [1, 0], [0, 1]][p / 2], n = [[0, -1], [1, 0], [0, 1], [-1, 0]][p / 2], L = p % 4 ? 8 : 11;
+        const Q = (t, v) => [O[0] + t * u[0] + v * n[0], O[1] + t * u[1] + v * n[1]];
+        det += `<polygon class="gdv-gut" points="${pts([Q(0, d - R), Q(L, d - R), Q(L, d), Q(0, d)])}"/><polygon class="gdv-eave" points="${pts([Q(0, 0), Q(L, 0), Q(L, .1), Q(0, .1)])}"/>`;
+        for (const k of [.27, .73]) tw(Q(L * k, d + .45));
+      } else { const C = [[X1, Y0], [X1, Y1], [X0, Y1], [X0, Y0]][(p - 1) / 2], n1 = [[0, -1], [1, 0], [0, 1], [-1, 0]][(p - 1) / 2], n2 = [[1, 0], [0, 1], [-1, 0], [0, -1]][(p - 1) / 2];
+        const Q = (a1, a2) => [C[0] + a1 * n1[0] + a2 * n2[0], C[1] + a1 * n1[1] + a2 * n2[1]], k = .45 / Math.SQRT2;
+        det += `<polygon class="gdv-gut" points="${pts([Q(d, 0), Q(0, d), Q(0, d - R), Q(d - R, 0)])}"/>`; tw(Q(d / 2 + k, d / 2 + k)); }
+    }
     if (!s.building && !s.roof) { // zonder dak, naar het origineel: betonrand buiten, looppad tussen twee ringen, verspringende trappen, ingangen op het looppad
       const c = d * .45, seat = !!s.type, R = .32;
       const line = (A, B, k) => `<path class="gdv-${k}" d="M${+A[0].toFixed(3)},${+A[1].toFixed(3)}L${+B[0].toFixed(3)},${+B[1].toFixed(3)}"/>`;
@@ -5491,15 +5523,13 @@ function gdvSvg(M) {
     }
     st += `<g><title>${nm} – ${s.cap.toLocaleString('nl-NL')}</title><polygon points="${pts(P)}" fill="url(#gdv-${kind})"/>${det}<polygon class="gdv-st" points="${pts(P)}" fill="none"/></g>`;
   }
-  st += gdvPitch(sx, sy, 11, 8) + `<rect class="gdv-adv" x="${sx}" y="${sy}" width="11" height="8"/>`; // gouden reclamerand langs het veld, zoals het origineel
+  st += tower + gdvPitch(sx, sy, 11, 8) + `<rect class="gdv-adv" x="${sx}" y="${sy}" width="11" height="8"/>`; // gouden reclamerand langs het veld, zoals het origineel
   if (has('Floodlights')) for (const [x, y] of [[sx - 3, sy - 3], [sx + 14, sy - 3], [sx - 3, sy + 11], [sx + 14, sy + 11]]) st += `<g class="gdv-fl"><rect x="${x - .45}" y="${y - .45}" width=".9" height=".9"/><circle cx="${x}" cy="${y}" r=".18"/></g>`;
   if (has('Scoreboard')) st += `<rect class="gdv-sb" x="${sx + 4}" y="${sy + 11.2}" width="3" height=".6"/>`;
   let fc = '';
   for (const f of M.facilities) {
     const nm = f.name.replace(/\s*\/\s*/g, ' / '), x = f.x, y = f.y, w = f.w, h = f.h; let g = '';
-    if (nm === 'Parking') { g = `<rect class="gdv-pk" x="${x}" y="${y}" width="${w}" height="${h}"/>`; let b = '';
-      for (let v = x + .5; v < x + w; v += .5) b += `M${v},${y + .15}v${h * .32}M${v},${y + h - .15}v${-h * .32}`;
-      g += `<path class="gdv-bay" d="${b}M${x + .15},${y + h * .47}h${w - .3}M${x + .15},${y + h * .53}h${w - .3}"/>`; }
+    if (nm === 'Parking') g = gdvPark(x, y, w, h);
     else if (nm === 'Training Ground') { const hw = w / 2; // twee staande oefenvelden naast elkaar, zoals het origineel
       for (const k of [0, 1]) g += `<g transform="translate(${x + k * hw + hw},${y}) rotate(90)">${gdvPitch(0, 0, h, hw)}</g>`; }
     else { const col = GM_FAC[nm] || '#C9CED6', ic = VEC.ground(nm), s = Math.min(w, h) * (Math.min(w, h) < 2 ? .95 : .72);
@@ -5513,9 +5543,10 @@ function gdvSvg(M) {
     + `<pattern id="gdv-tree" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#3B7A38"/><circle cx=".5" cy=".5" r=".42" fill="#2F6B30"/><circle cx=".42" cy=".42" r=".22" fill="#3F8A3C"/></pattern>`
     + `<pattern id="gdv-bush" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#5F9150"/><circle cx=".3" cy=".35" r=".2" fill="#467F3E"/><circle cx=".7" cy=".7" r=".18" fill="#467F3E"/></pattern>`
     + `<pattern id="gdv-pave" width=".5" height=".5" patternUnits="userSpaceOnUse"><rect width=".5" height=".5" fill="#C3BCAC"/><path d="M.5,0V.5H0" fill="none" stroke="rgba(90,80,65,.25)" stroke-width=".03"/></pattern>`
-    + [0, 45, 90, -45].map((r) => `<pattern id="gdv-roof${r}" width=".22" height="1" patternUnits="userSpaceOnUse" patternTransform="rotate(${r})"><rect width=".22" height="1" fill="#E9EDF1"/><rect width=".05" height="1" fill="#B7C0CB"/></pattern>`
+    + [0, 45, 90, -45].map((r) => `<pattern id="gdv-roof${r}" width=".2" height="1" patternUnits="userSpaceOnUse" patternTransform="rotate(${r})"><rect width=".2" height="1" fill="#C9D1DA"/><rect x=".02" width=".07" height="1" fill="#F4F7FA"/><rect x=".13" width=".04" height="1" fill="#8E98A4"/></pattern>`
       + `<pattern id="gdv-seat${r}" width="1" height=".28" patternUnits="userSpaceOnUse" patternTransform="rotate(${r})"><rect width="1" height=".28" fill="#7A2420"/><rect y=".04" width="1" height=".16" fill="#C93A33"/><rect y=".2" width="1" height=".04" fill="#DE5A50"/></pattern>`
       + `<pattern id="gdv-terr${r}" width="1" height=".3" patternUnits="userSpaceOnUse" patternTransform="rotate(${r})"><rect width="1" height=".3" fill="#B8B1A2"/><rect width="1" height=".06" fill="#8E877A"/></pattern>`).join('')
+    + `<pattern id="gdv-islp" width=".24" height=".24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".24" height=".24" fill="#F2F2F2"/><rect width=".12" height=".24" fill="#C8443C"/></pattern>`
     + `<pattern id="gdv-hatch" width=".6" height=".6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".28" height=".6" fill="rgba(240,140,30,.7)"/></pattern></defs>`
     + out.join('') + `<path class="gdv-mid" d="${mk}"/>` + `<rect width="${W}" height="${H}" fill="url(#gdv-grid)"/>${st}${fc}</svg>`;
 }
