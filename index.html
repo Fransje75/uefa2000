@@ -752,13 +752,11 @@ div.pl{grid-template-rows:auto minmax(0,1fr)}
 .gg-ic{margin-left:auto;flex:none;height:calc(var(--tsrow) * .86);width:auto}
 .ts-n.gg-st{text-align:center;justify-self:stretch}
 .gdv{grid-template-rows:auto minmax(0,1fr) auto}div.lg.gdv{grid-template-rows:auto minmax(0,1fr) auto}.gdv-sec{display:flex;flex-direction:column;min-height:0;height:100%;box-sizing:border-box}
-.gdv-box{flex:1;min-height:0;position:relative;background:#6F9F58}.gdv-svg{position:absolute;inset:0;width:100%;height:100%;display:block}  /* absoluut: het raster bepaalt de hoogte van de pagina niet (XS) */
-.gdv-g0{fill:#7DAA62}.gdv-g1{fill:#74A35B}.gdv-wd{fill:url(#gdv-tree) #3B7A38}.gdv-sc{fill:url(#gdv-bush) #5F9150}.gdv-tuft{fill:url(#gdv-tuft);pointer-events:none}
+.gdv-box{flex:1;min-height:0;position:relative;background:#fff}.gdv-svg{position:absolute;inset:0;width:100%;height:100%;display:block}  /* absoluut: het raster bepaalt de hoogte van de pagina niet (XS) */
+.gdv-g0{fill:#7DAA62}.gdv-g1{fill:url(#gdv-tuft)}.gdv-wd{fill:url(#gdv-tree)}.gdv-sc{fill:url(#gdv-bush)}
 .gdv-rd{fill:#4A4F55}.gdv-mid{fill:none;stroke:#F2F2EC;stroke-width:.07}.gdv-curb{fill:none;stroke:#B9BDB6;stroke-width:.08}
-.gdv-plaza{fill:url(#gdv-pave) #C3BCAC;stroke:#6D675C;stroke-width:.1}
-.gdv-st rect{fill:#D14C46;stroke:#6C3A36;stroke-width:.06}.gdv-st path{fill:none;stroke:rgba(255,255,255,.45);stroke-width:.05}.gdv-st.tr rect{fill:#B9B2A3}.gdv-st.tr path{stroke:rgba(0,0,0,.25)}
-.gdv-st .roof{fill:rgba(205,212,222,.82);stroke:#7A8492}.gdv-st.bd rect,.gdv-hatch{fill:url(#gdv-hatch)}
-.gdv-fl rect{fill:#5A6270}.gdv-fl circle{fill:#FFF2A0}.gdv-sb{fill:#1B1B1E;stroke:#FFB020;stroke-width:.06}
+.gdv-plaza{fill:url(#gdv-pave);stroke:#6D675C;stroke-width:.1}
+.gdv-st{stroke:#5B6470;stroke-width:.06;stroke-linejoin:round}.gdv-fl rect{fill:#5A6270}.gdv-fl circle{fill:#FFF2A0}.gdv-sb{fill:#1B1B1E;stroke:#FFB020;stroke-width:.06}
 .gdv-pk{fill:#3F4449;stroke:#2A2E33;stroke-width:.06}.gdv-bay{fill:none;stroke:#E8E8E2;stroke-width:.05}.gdv-p{font:700 1px Arial,sans-serif;fill:#fff}
 .gdv-bl{stroke:rgba(0,0,0,.55);stroke-width:.07}.gdv-rg{fill:none;stroke:rgba(0,0,0,.25);stroke-width:.05}
 .gdv-btns{display:flex;justify-content:flex-end;gap:.5em}
@@ -5457,15 +5455,17 @@ function gdvSvg(M) {
     let e = ''; if (!road(x, y - 1)) e += `M${x},${y + .04}h1`; if (!road(x, y + 1)) e += `M${x},${y + .96}h1`; if (!road(x - 1, y)) e += `M${x + .04},${y}v1`; if (!road(x + 1, y)) e += `M${x + .96},${y}v1`; mk += e ? `" /><path class="gdv-curb" d="${e}"/><path class="gdv-mid" d="` : ''; }
   const sx = M.stadium.x, sy = M.stadium.y, has = (n) => M.features.some((f) => f.name === n && !f.building);
   let st = `<rect class="gdv-plaza" x="${sx - 6}" y="${sy - 6}" width="23" height="20"/>`;
-  // tribunes: rondom het veld (11 x 8), diepte in hele vakjes (staan / 1 / 2 / 3 ringen), stoelrijen evenwijdig aan het veld, dak als vlak met naden
+  // tribunes (eigen tekening naar het voorbeeld van het origineel): rechte tribunes langs het veld (11 of 8 vakjes) en driehoekige hoektribunes,
+  // samen een achthoek; diepte in hele vakjes (staan / 1 / 2 / 3 ringen). Met dak: licht golfplaat-dak (strepen dwars op het veld), zonder dak:
+  // rode stoelrijen evenwijdig aan het veld, staantribune: betonnen treden. In aanbouw gearceerd.
+  const ANG = [0, 45, 90, -45, 0, 45, 90, -45]; // draaiing van de stoelrijen (evenwijdig aan de buitenrand) en dakstrepen (er dwars op) per plaats N, NE, E, SE, S, SW, W, NW
   for (const s of M.stands) {
-    const d = Math.max(1, Math.min(3, s.type || 1)), p = s.pos;
-    const R = [[sx, sy - d, 11, d, 0], [sx + 11, sy - d, d, d, 2], [sx + 11, sy, d, 8, 1], [sx + 11, sy + 8, d, d, 2], [sx, sy + 8, 11, d, 0], [sx - d, sy + 8, d, d, 2], [sx - d, sy, d, 8, 1], [sx - d, sy - d, d, d, 2]][p];
-    if (!R) continue; const [x, y, w, h, o] = R, nm = ['North', 'North East', 'East', 'South East', 'South', 'South West', 'West', 'North West'][p];
-    let lines = ''; const step = s.type ? .34 : .5;
-    if (o === 0) for (let v = y + step / 2; v < y + h; v += step) lines += `M${x},${v}h${w}`; else if (o === 1) for (let v = x + step / 2; v < x + w; v += step) lines += `M${v},${y}v${h}`;
-    else for (let v = step / 2; v < w; v += step) lines += `M${x + v},${y}v${h}`;
-    st += `<g class="gdv-st${s.type ? '' : ' tr'}${s.roof ? ' rf' : ''}${s.building ? ' bd' : ''}"><title>${nm} – ${s.cap.toLocaleString('nl-NL')}</title><rect x="${x}" y="${y}" width="${w}" height="${h}"/><path d="${lines}"/>${s.roof ? `<rect class="roof" x="${x}" y="${y}" width="${w}" height="${h}"/>` : ''}</g>`;
+    const d = Math.max(1, Math.min(3, s.type || 1)), p = s.pos, X0 = sx, X1 = sx + 11, Y0 = sy, Y1 = sy + 8;
+    const P = [[[X0, Y0], [X1, Y0], [X1, Y0 - d], [X0, Y0 - d]], [[X1, Y0], [X1, Y0 - d], [X1 + d, Y0]], [[X1, Y0], [X1 + d, Y0], [X1 + d, Y1], [X1, Y1]], [[X1, Y1], [X1 + d, Y1], [X1, Y1 + d]],
+      [[X0, Y1], [X1, Y1], [X1, Y1 + d], [X0, Y1 + d]], [[X0, Y1], [X0, Y1 + d], [X0 - d, Y1]], [[X0, Y0], [X0 - d, Y0], [X0 - d, Y1], [X0, Y1]], [[X0, Y0], [X0 - d, Y0], [X0, Y0 - d]]][p];
+    if (!P) continue; const nm = ['North', 'North East', 'East', 'South East', 'South', 'South West', 'West', 'North West'][p], a = ANG[p];
+    const kind = s.building ? 'hatch' : s.roof ? `roof${a}` : s.type ? `seat${a}` : `terr${a}`; // let op: id's met -45
+    st += `<polygon class="gdv-st" points="${P.map((q) => q.join(',')).join(' ')}" fill="url(#gdv-${kind})"><title>${nm} – ${s.cap.toLocaleString('nl-NL')}</title></polygon>`;
   }
   st += gdvPitch(sx, sy, 11, 8);
   if (has('Floodlights')) for (const [x, y] of [[sx - 3, sy - 3], [sx + 14, sy - 3], [sx - 3, sy + 11], [sx + 14, sy + 11]]) st += `<g class="gdv-fl"><rect x="${x - .45}" y="${y - .45}" width=".9" height=".9"/><circle cx="${x}" cy="${y}" r=".18"/></g>`;
@@ -5475,21 +5475,25 @@ function gdvSvg(M) {
     const nm = f.name.replace(/\s*\/\s*/g, ' / '), x = f.x, y = f.y, w = f.w, h = f.h; let g = '';
     if (nm === 'Parking') { g = `<rect class="gdv-pk" x="${x}" y="${y}" width="${w}" height="${h}"/>`; let b = '';
       for (let v = x + .5; v < x + w; v += .5) b += `M${v},${y + .15}v${h * .32}M${v},${y + h - .15}v${-h * .32}`;
-      g += `<path class="gdv-bay" d="${b}M${x + .15},${y + h * .47}h${w - .3}M${x + .15},${y + h * .53}h${w - .3}"/><text class="gdv-p" x="${x + .5}" y="${y + h / 2 + .3}">P</text>`; }
-    else if (nm === 'Training Ground') g = gdvPitch(x, y, w, h);
-    else { const col = GM_FAC[nm] || '#C9CED6', ic = VEC.ground(nm), s = Math.min(w, h) * .72;
+      g += `<path class="gdv-bay" d="${b}M${x + .15},${y + h * .47}h${w - .3}M${x + .15},${y + h * .53}h${w - .3}"/>`; }
+    else if (nm === 'Training Ground') { const hw = w / 2; // twee staande oefenvelden naast elkaar, zoals het origineel
+      for (const k of [0, 1]) g += `<g transform="translate(${x + k * hw + hw},${y}) rotate(90)">${gdvPitch(0, 0, h, hw)}</g>`; }
+    else { const col = GM_FAC[nm] || '#C9CED6', ic = VEC.ground(nm), s = Math.min(w, h) * (Math.min(w, h) < 2 ? .95 : .72);
       g = `<rect class="gdv-bl" x="${x + .1}" y="${y + .1}" width="${w - .2}" height="${h - .2}" fill="${col}"/><path class="gdv-rg" d="M${x + .1},${y + .1}L${x + w / 2},${y + h / 2}L${x + w - .1},${y + .1}M${x + .1},${y + h - .1}L${x + w / 2},${y + h / 2}L${x + w - .1},${y + h - .1}"/>`
-        + (ic && s >= .9 ? `<image href="${ic}" x="${x + (w - s) / 2}" y="${y + (h - s) / 2}" width="${s}" height="${s}"/>` : ''); }
+        + (ic ? `<image href="${ic}" x="${x + (w - s) / 2}" y="${y + (h - s) / 2}" width="${s}" height="${s}"/>` : ''); }
     fc += `<g class="gdv-fac${f.building ? ' bd' : ''}"><title>${esc(nm)}</title>${g}${f.building ? `<rect class="gdv-hatch" x="${x}" y="${y}" width="${w}" height="${h}"/>` : ''}</g>`;
   }
   return `<svg class="gdv-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(M.name)}"><defs>`
     + `<pattern id="gdv-grid" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1,0 V1 H0" fill="none" stroke="rgba(0,0,0,.08)" stroke-width=".04"/></pattern>`
-    + `<pattern id="gdv-tuft" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M.25,.7l.05-.18l.05,.18M.65,.35l.05-.16l.05,.16" stroke="#5E8E49" stroke-width=".05" fill="none"/></pattern>`
-    + `<pattern id="gdv-tree" width="1" height="1" patternUnits="userSpaceOnUse"><circle cx=".5" cy=".5" r=".42" fill="#2F6B30"/><circle cx=".42" cy=".42" r=".22" fill="#3F8A3C"/></pattern>`
-    + `<pattern id="gdv-bush" width="1" height="1" patternUnits="userSpaceOnUse"><circle cx=".3" cy=".35" r=".2" fill="#467F3E"/><circle cx=".7" cy=".7" r=".18" fill="#467F3E"/></pattern>`
-    + `<pattern id="gdv-pave" width=".5" height=".5" patternUnits="userSpaceOnUse"><path d="M.5,0V.5H0" fill="none" stroke="rgba(90,80,65,.25)" stroke-width=".03"/></pattern>`
+    + `<pattern id="gdv-tuft" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#74A35B"/><path d="M.25,.7l.05-.18l.05,.18M.65,.35l.05-.16l.05,.16" stroke="#5E8E49" stroke-width=".05" fill="none"/></pattern>`
+    + `<pattern id="gdv-tree" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#3B7A38"/><circle cx=".5" cy=".5" r=".42" fill="#2F6B30"/><circle cx=".42" cy=".42" r=".22" fill="#3F8A3C"/></pattern>`
+    + `<pattern id="gdv-bush" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#5F9150"/><circle cx=".3" cy=".35" r=".2" fill="#467F3E"/><circle cx=".7" cy=".7" r=".18" fill="#467F3E"/></pattern>`
+    + `<pattern id="gdv-pave" width=".5" height=".5" patternUnits="userSpaceOnUse"><rect width=".5" height=".5" fill="#C3BCAC"/><path d="M.5,0V.5H0" fill="none" stroke="rgba(90,80,65,.25)" stroke-width=".03"/></pattern>`
+    + [0, 45, 90, -45].map((r) => `<pattern id="gdv-roof${r}" width=".22" height="1" patternUnits="userSpaceOnUse" patternTransform="rotate(${r})"><rect width=".22" height="1" fill="#E9EDF1"/><rect width=".05" height="1" fill="#B7C0CB"/></pattern>`
+      + `<pattern id="gdv-seat${r}" width="1" height=".3" patternUnits="userSpaceOnUse" patternTransform="rotate(${r})"><rect width="1" height=".3" fill="#7A2420"/><rect y=".04" width="1" height=".18" fill="#D2413A"/><rect x=".9" width=".1" height=".3" fill="#9AA3AE"/></pattern>`
+      + `<pattern id="gdv-terr${r}" width="1" height=".3" patternUnits="userSpaceOnUse" patternTransform="rotate(${r})"><rect width="1" height=".3" fill="#B8B1A2"/><rect width="1" height=".06" fill="#8E877A"/></pattern>`).join('')
     + `<pattern id="gdv-hatch" width=".6" height=".6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".28" height=".6" fill="rgba(240,140,30,.7)"/></pattern></defs>`
-    + out.join('') + `<rect class="gdv-tuft" width="${W}" height="${H}"/>` + `<path class="gdv-mid" d="${mk}"/>` + `<rect width="${W}" height="${H}" fill="url(#gdv-grid)"/>${st}${fc}</svg>`;
+    + out.join('') + `<path class="gdv-mid" d="${mk}"/>` + `<rect width="${W}" height="${H}" fill="url(#gdv-grid)"/>${st}${fc}</svg>`;
 }
 function viewGroundMap() {
   const G = S.gm; if (!G || !G.data) return '<div class="ft-wait">Loading…</div>';
