@@ -1367,7 +1367,7 @@ div.mk.sh{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-
 .mc-nm{display:flex;align-items:center;justify-content:space-between;gap:.3em;min-width:0}.mc-nm>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mc-ic{width:1.95em;height:1.95em;flex:none}
 .gsvg .mc-pf.pt{fill:rgb(255,33,33)}.gsvg .mc-rp.pt{fill:rgb(0,173,8)}
-.tpx{display:flex;flex-direction:column;height:100%;min-height:0;gap:1.2vh;padding:1.2vh;box-sizing:border-box}.tpx-sec{flex:1 1 0;min-height:0;display:flex;flex-direction:column}.tpx-sec .mk-body{flex:0 1 auto;min-height:0;overflow:auto}
+.tpx{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);height:100%;min-height:0;gap:1.2vh;padding:1.2vh;box-sizing:border-box}.tpx-sec{flex:1 1 0;min-height:0;display:flex;flex-direction:column}.tpx-sec .mk-body{flex:0 1 auto;min-height:0;overflow:auto}
 .tpx .ts-row{grid-template-columns:minmax(4.8em,1.15fr) minmax(6.6em,1.45fr) minmax(2.6em,.55fr) 2.4em repeat(3,minmax(3.3em,.85fr)) repeat(4,minmax(3.1em,.85fr));font-size:.92em;align-items:center;padding-left:.55em}
 .tpx .ts-row:not(.ts-h){min-height:2.1em;cursor:pointer}.tpx .tp-tot{cursor:default!important;background:#F3F6F1}.tp-c{text-align:center;justify-content:center;display:flex}
 .tp-ic{width:1.15em;height:1.15em}.tp-sw{display:inline-block;width:.75em;height:.75em;border-radius:.2em;margin-right:.4em;vertical-align:-.05em;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
@@ -1395,16 +1395,22 @@ div.mk.sh{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-
 .ho-gb{width:64px;height:30px;padding:3px;background:#fff;border:3px solid #FB8C00;border-radius:4px}.ho-gb img{display:block;width:100%;height:100%}.ho-ghost.ts-row{background:#fff}
 @media (hover:hover){.ho-b:not(.empty):hover .ho-bd{filter:brightness(1.08)}}
 @media (max-height:500px){.hox{padding:5px;gap:4px}.hox .ts-row{font-size:.76em;padding-left:.4em}.hox .ts-row:not(.ts-h){min-height:1.9em}.hox-bot{min-height:7.5em}.hox-bot .fg-tg .fg-t,.hox-bot .fg-tg .fgb{padding:.2em .6em;min-height:0;font-size:.8em}.ho-rl{height:1.45em}}
-.tpx-bot{flex:0 1 50%;max-height:50%;min-height:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:1.2vh}.tpx-gr,.tpx-map{min-height:0;display:flex;flex-direction:column}
+.tpx-bot{min-height:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:1.2vh}.tpx-gr,.tpx-map{min-height:0;display:flex;flex-direction:column}
 .tpx-map .tpx-svg{flex:1 1 auto;min-height:5em;background:#fff;border-radius:.6em;position:relative}.tp-svg{position:absolute;inset:.3em;width:calc(100% - .6em);height:calc(100% - .6em);display:block}
 .tpx-map .fg-tg{flex-wrap:wrap;gap:.4em}.tp-band{stroke:#33414D;stroke-width:.05;cursor:pointer}.tp-band.on{stroke:#FFD400;stroke-width:.14}.tp-brk{fill:none;stroke:#E8B400;stroke-width:.22;stroke-linecap:square}
 @media (hover:hover){.tpx-svg [data-tpm]:hover .tp-band{filter:brightness(1.12)}}
-@media (max-height:500px){.tpx .ts-row{font-size:.76em;padding-left:.4em}.tpx .ts-row:not(.ts-h){min-height:1.9em}.tpx-bot{flex-basis:50%}.tpx-bot .fg-tg .fg-t,.tpx-bot .fg-tg .fgb{padding:.2em .6em;min-height:0;font-size:.8em}}
+@media (max-height:500px){.tpx .ts-row{font-size:.76em;padding-left:.4em}.tpx .ts-row:not(.ts-h){min-height:1.9em}.tpx-bot .fg-tg .fg-t,.tpx-bot .fg-tg .fgb{padding:.2em .6em;min-height:0;font-size:.8em}}
 .mc-rt{padding:.15em .25em}.mc-rt input{width:100%;box-sizing:border-box;text-align:right;font:inherit;font-variant-numeric:tabular-nums;border:1.5px solid #C9A227;border-radius:.3em;background:#FFFDF2;color:var(--ink);padding:.15em .3em;min-width:0}
 .fc.mc .ts-row.sel .mc-rt input{background:#fff}
 .gsvg .mc-u{fill:rgb(74,41,255)}.fc.mc .fg-tg{flex-wrap:wrap;gap:.4em}
 .fc.mc .fc-sec{flex:0 1 auto}.fc.mc .fc-main>.fc-gr{flex:1 0 max(11em,42%)}
 @media (min-height:501px) and (max-height:760px){.fc.mc .fc-main>.fc-gr{flex-basis:9em}.fc.mc .ts-row:not(.ts-h){min-height:1.95em}.mc-ic{width:1.75em;height:1.75em}}  /* Duo e.d.: hele Merchandise-tabel in beeld, grafiek neemt de rest (14-12) */
+/* M&C en Deposit Account met grid-rijen i.p.v. krimpende flex-vakken (iPad Air 2 / Safari 15: de tabel kromp niet en de onderste knoppen vielen weg, Kevin 15-12).
+   M&C: tabel = inhoud, hoogstens wat over is; grafiek de rest (minstens 9em / 15em). Deposit Account: tabel en grafiek elk de helft (wens Kevin). */
+@media (min-height:501px){.fc.mc .fc-main,.fc.fdp .fc-main{display:grid;grid-template-columns:minmax(0,1fr)}.fc.mc .fc-main{grid-template-rows:minmax(0,auto) minmax(15em,1fr)}
+  .fc.fdp .fc-main{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.fc.mc .fc-sec,.fc.fdp .fc-sec{min-height:0;max-height:none;align-self:stretch}.fc.mc .fc-main>.fc-gr,.fc.fdp .fc-main>.fc-gr{min-height:0}
+  .fc.fdp .fc-sec .mk-body{flex:1 1 auto}}
+@media (min-height:501px) and (max-height:760px){.fc.mc .fc-main{grid-template-rows:minmax(0,auto) minmax(9em,1fr)}.fc.mc .fc-gr .gsvg{min-height:4.5em}}
 @media (max-height:500px){ .fc.mc .fc-main{display:flex;flex-direction:column} .fc.mc .fc-sec{align-self:stretch;max-height:none;flex:0 1 auto;min-height:0} .fc.mc .fc-main>.fc-gr{flex:1 0 auto} .fc.mc .fc-gr .gsvg{min-height:8em} .fc.mc .ts-row{grid-template-columns:minmax(7.4em,1.8fr) repeat(8,minmax(3.6em,1fr));font-size:.78em}
   .fc.mc .ts-row:not(.ts-h){min-height:2.1em} .mc-ic{width:1.8em;height:1.8em} .fc.mc .fg-tg .fg-t,.fc.mc .fg-tg .fgb{padding:.2em .6em;min-height:0;font-size:.8em} }
 .fc.fp .ts-row{grid-template-columns:minmax(9em,2.4fr) repeat(3,minmax(5.6em,1fr))}
