@@ -756,7 +756,7 @@ div.pl{grid-template-rows:auto minmax(0,1fr)}
 .gdv-g0{fill:#7DAA62}.gdv-g1{fill:url(#gdv-tuft)}.gdv-wd{fill:url(#gdv-tree)}.gdv-sc{fill:url(#gdv-bush)}
 .gdv-rd{fill:#4A4F55}.gdv-mid{fill:none;stroke:#F2F2EC;stroke-width:.07}.gdv-curb{fill:none;stroke:#B9BDB6;stroke-width:.08}
 .gdv-plaza{fill:url(#gdv-pave);stroke:#6D675C;stroke-width:.1}
-.gdv-st{stroke:#5B6470;stroke-width:.06;stroke-linejoin:round}.gdv-fl rect{fill:#5A6270}.gdv-fl circle{fill:#FFF2A0}.gdv-sb{fill:#1B1B1E;stroke:#FFB020;stroke-width:.06}
+.gdv-st{stroke:#5B6470;stroke-width:.06;stroke-linejoin:round}.gdv-rim{fill:#E3D9C3;stroke:#B9AD94;stroke-width:.03}.gdv-walk{stroke:#A9AFB6;stroke-width:.12}.gdv-ais{stroke:#A9AFB6;stroke-width:.08}.gdv-vom{fill:#23262B;stroke:#B7BDC4;stroke-width:.04}.gdv-gls{stroke:#D6E3EE;stroke-width:.16;stroke-dasharray:.9 .35}.gdv-adv{fill:none;stroke:#B08A2E;stroke-width:.16}.gdv-fl rect{fill:#5A6270}.gdv-fl circle{fill:#FFF2A0}.gdv-sb{fill:#1B1B1E;stroke:#FFB020;stroke-width:.06}
 .gdv-pk{fill:#3F4449;stroke:#2A2E33;stroke-width:.06}.gdv-bay{fill:none;stroke:#E8E8E2;stroke-width:.05}.gdv-p{font:700 1px Arial,sans-serif;fill:#fff}
 .gdv-bl{stroke:rgba(0,0,0,.55);stroke-width:.07}.gdv-rg{fill:none;stroke:rgba(0,0,0,.25);stroke-width:.05}
 .gdv-btns{display:flex;justify-content:flex-end;gap:.5em}
@@ -5465,9 +5465,33 @@ function gdvSvg(M) {
       [[X0, Y1], [X1, Y1], [X1, Y1 + d], [X0, Y1 + d]], [[X0, Y1], [X0, Y1 + d], [X0 - d, Y1]], [[X0, Y0], [X0 - d, Y0], [X0 - d, Y1], [X0, Y1]], [[X0, Y0], [X0 - d, Y0], [X0, Y0 - d]]][p];
     if (!P) continue; const nm = ['North', 'North East', 'East', 'South East', 'South', 'South West', 'West', 'North West'][p], a = ANG[p];
     const kind = s.building ? 'hatch' : s.roof ? `roof${a}` : s.type ? `seat${a}` : `terr${a}`; // let op: id's met -45
-    st += `<polygon class="gdv-st" points="${P.map((q) => q.join(',')).join(' ')}" fill="url(#gdv-${kind})"><title>${nm} – ${s.cap.toLocaleString('nl-NL')}</title></polygon>`;
+    const pts = (Q) => Q.map((q) => q.map((v) => +v.toFixed(3)).join(',')).join(' ');
+    let det = '';
+    if (!s.building && !s.roof) { // zonder dak, naar het origineel: betonrand buiten, looppad tussen twee ringen, verspringende trappen, ingangen op het looppad
+      const c = d * .45, seat = !!s.type, R = .32;
+      const line = (A, B, k) => `<path class="gdv-${k}" d="M${+A[0].toFixed(3)},${+A[1].toFixed(3)}L${+B[0].toFixed(3)},${+B[1].toFixed(3)}"/>`;
+      const vom = (q) => `<rect class="gdv-vom" x="${+(q[0] - .12).toFixed(3)}" y="${+(q[1] - .12).toFixed(3)}" width=".24" height=".24"/>`;
+      if (p % 2 === 0) { // rechte tribune: punt (t langs het veld, s naar buiten)
+        const O = [[X0, Y0], [X1, Y0], [X0, Y1], [X0, Y0]][p / 2], u = [[1, 0], [0, 1], [1, 0], [0, 1]][p / 2], n = [[0, -1], [1, 0], [0, 1], [-1, 0]][p / 2], L = p % 4 ? 8 : 11;
+        const Q = (t, v) => [O[0] + t * u[0] + v * n[0], O[1] + t * u[1] + v * n[1]];
+        if (seat) {
+          for (let t = .75; t < L - .3; t += 1.5) det += line(Q(t, .12), Q(t, c), 'ais');
+          for (let t = 1.5; t < L - .3; t += 1.5) det += line(Q(t, c), Q(t, d - R), 'ais');
+          det += line(Q(0, c), Q(L, c), 'walk');
+          for (let t = .75; t < L - .3; t += 1.5) det += vom(Q(t, c));
+        } else for (let t = 1; t < L - .3; t += 1.5) det += line(Q(t, .12), Q(t, d - R), 'ais');
+        det += `<polygon class="gdv-rim" points="${pts([Q(0, d - R), Q(L, d - R), Q(L, d), Q(0, d)])}"/>` + line(Q(.6, d + .14), Q(L - .6, d + .14), 'gls');
+      } else { // hoektribune: driehoek vanuit de veldhoek C met de buitenrand schuin (n1, n2 = de naar buiten wijzende kanten)
+        const C = [[X1, Y0], [X1, Y1], [X0, Y1], [X0, Y0]][(p - 1) / 2], n1 = [[0, -1], [1, 0], [0, 1], [-1, 0]][(p - 1) / 2], n2 = [[1, 0], [0, 1], [-1, 0], [0, -1]][(p - 1) / 2];
+        const Q = (a1, a2) => [C[0] + a1 * n1[0] + a2 * n2[0], C[1] + a1 * n1[1] + a2 * n2[1]];
+        if (seat) { det += line(Q(.12, .12), Q((d - R) / 2, (d - R) / 2), 'ais') + line(Q(c, 0), Q(0, c), 'walk') + vom(Q(c / 2, c / 2)); }
+        else det += line(Q(.12, .12), Q((d - R) / 2, (d - R) / 2), 'ais');
+        const g = .14 / Math.SQRT2; det += `<polygon class="gdv-rim" points="${pts([Q(d, 0), Q(0, d), Q(0, d - R), Q(d - R, 0)])}"/>` + line(Q(d + g - .35, .35 + g), Q(.35 + g, d + g - .35), 'gls');
+      }
+    }
+    st += `<g><title>${nm} – ${s.cap.toLocaleString('nl-NL')}</title><polygon points="${pts(P)}" fill="url(#gdv-${kind})"/>${det}<polygon class="gdv-st" points="${pts(P)}" fill="none"/></g>`;
   }
-  st += gdvPitch(sx, sy, 11, 8);
+  st += gdvPitch(sx, sy, 11, 8) + `<rect class="gdv-adv" x="${sx}" y="${sy}" width="11" height="8"/>`; // gouden reclamerand langs het veld, zoals het origineel
   if (has('Floodlights')) for (const [x, y] of [[sx - 3, sy - 3], [sx + 14, sy - 3], [sx - 3, sy + 11], [sx + 14, sy + 11]]) st += `<g class="gdv-fl"><rect x="${x - .45}" y="${y - .45}" width=".9" height=".9"/><circle cx="${x}" cy="${y}" r=".18"/></g>`;
   if (has('Scoreboard')) st += `<rect class="gdv-sb" x="${sx + 4}" y="${sy + 11.2}" width="3" height=".6"/>`;
   let fc = '';
@@ -5490,7 +5514,7 @@ function gdvSvg(M) {
     + `<pattern id="gdv-bush" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#5F9150"/><circle cx=".3" cy=".35" r=".2" fill="#467F3E"/><circle cx=".7" cy=".7" r=".18" fill="#467F3E"/></pattern>`
     + `<pattern id="gdv-pave" width=".5" height=".5" patternUnits="userSpaceOnUse"><rect width=".5" height=".5" fill="#C3BCAC"/><path d="M.5,0V.5H0" fill="none" stroke="rgba(90,80,65,.25)" stroke-width=".03"/></pattern>`
     + [0, 45, 90, -45].map((r) => `<pattern id="gdv-roof${r}" width=".22" height="1" patternUnits="userSpaceOnUse" patternTransform="rotate(${r})"><rect width=".22" height="1" fill="#E9EDF1"/><rect width=".05" height="1" fill="#B7C0CB"/></pattern>`
-      + `<pattern id="gdv-seat${r}" width="1" height=".3" patternUnits="userSpaceOnUse" patternTransform="rotate(${r})"><rect width="1" height=".3" fill="#7A2420"/><rect y=".04" width="1" height=".18" fill="#D2413A"/><rect x=".9" width=".1" height=".3" fill="#9AA3AE"/></pattern>`
+      + `<pattern id="gdv-seat${r}" width="1" height=".28" patternUnits="userSpaceOnUse" patternTransform="rotate(${r})"><rect width="1" height=".28" fill="#7A2420"/><rect y=".04" width="1" height=".16" fill="#C93A33"/><rect y=".2" width="1" height=".04" fill="#DE5A50"/></pattern>`
       + `<pattern id="gdv-terr${r}" width="1" height=".3" patternUnits="userSpaceOnUse" patternTransform="rotate(${r})"><rect width="1" height=".3" fill="#B8B1A2"/><rect width="1" height=".06" fill="#8E877A"/></pattern>`).join('')
     + `<pattern id="gdv-hatch" width=".6" height=".6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".28" height=".6" fill="rgba(240,140,30,.7)"/></pattern></defs>`
     + out.join('') + `<path class="gdv-mid" d="${mk}"/>` + `<rect width="${W}" height="${H}" fill="url(#gdv-grid)"/>${st}${fc}</svg>`;
