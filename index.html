@@ -1367,23 +1367,22 @@ div.mk.sh{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-
 .mc-nm{display:flex;align-items:center;justify-content:space-between;gap:.3em;min-width:0}.mc-nm>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mc-ic{width:1.95em;height:1.95em;flex:none}
 .gsvg .mc-pf.pt{fill:rgb(255,33,33)}.gsvg .mc-rp.pt{fill:rgb(0,173,8)}
-.tpx{display:flex;flex-direction:column;height:100%;min-height:0;gap:1.2vh}.tpx-sec{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}.tpx-sec .mk-body{flex:0 1 auto;min-height:0;overflow:auto}
+.tpx{display:flex;flex-direction:column;height:100%;min-height:0;gap:1.2vh;padding:1.2vh;box-sizing:border-box}.tpx-sec{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}.tpx-sec .mk-body{flex:0 1 auto;min-height:0;overflow:auto}
 .tpx .ts-row{grid-template-columns:minmax(5.4em,1.15fr) minmax(6.8em,1.45fr) minmax(2.9em,.55fr) 2.6em repeat(3,minmax(3.7em,.85fr)) repeat(4,minmax(3.5em,.85fr));font-size:.92em;align-items:center;padding-left:.55em}
 .tpx .ts-row:not(.ts-h){min-height:2.1em;cursor:pointer}.tpx .tp-tot{cursor:default!important;background:#F3F6F1}.tp-c{text-align:center;justify-content:center;display:flex}
 .tp-ic{width:1.15em;height:1.15em}.tp-sw{display:inline-block;width:.75em;height:.75em;border-radius:.2em;margin-right:.4em;vertical-align:-.05em;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
-.mlx{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.35fr) minmax(0,1fr) auto;height:100%;min-height:0;gap:1.2vh}
-.mlx-list,.mlx-msg{min-height:0;display:flex;flex-direction:column}.mlx-list h3{display:flex;align-items:center;justify-content:space-between}
-.mlx-f{flex:none;width:1.6em;height:1.6em;margin:-.2em -.2em -.2em .5em;border:1.5px solid rgba(255,255,255,.75);border-radius:.3em;background:transparent;color:#fff;font:700 1em/1 var(--body);cursor:pointer;padding:0}
+.mlx{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.35fr) minmax(0,1fr) auto;height:100%;min-height:0;gap:1.2vh;padding:1.2vh;box-sizing:border-box}
+.tpx .ts-h,.hox .ts-h,.mlx .ts-h{position:sticky;top:0;z-index:3}  /* kopjes blijven staan (standaard, Kevin 15-12) */
+@media (max-height:500px){.tpx,.hox,.mlx{padding:5px;gap:4px}}
+.mlx-list,.mlx-msg{min-height:0;display:flex;flex-direction:column}
+
 .mlx-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}.mlx .ts-row{grid-template-columns:3.4em minmax(6.5em,.9fr) minmax(0,2.4fr) 5.4em;padding-left:.3em;align-items:center}
 .mlx .ts-row:not(.ts-h){min-height:2em;cursor:pointer}.mlx .ts-row.ml-u .ts-nm,.mlx .ts-row.ml-u .num{font-weight:700}.ml-st{display:flex;justify-content:center}.ml-env{width:1.5em;height:1.15em;display:block}
 .mlx-text{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:#fff;padding:.6em .9em;line-height:1.45}.mlx-text p{margin:0;white-space:pre-wrap}.mlx-text .ml-gap{height:1.2em}
-.mlx-btns{display:flex;gap:.5em;justify-content:flex-end;padding:0 .3em .2em 0}
-.ml-pop{position:fixed;z-index:90;background:#fff;border:1px solid #9AA6B6;border-radius:.5em;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:.3em;display:flex;flex-direction:column;min-width:10em}
-.ml-pop button{display:flex;align-items:center;gap:.5em;border:0;background:none;padding:.55em .7em;font:500 1em var(--body);text-align:left;border-radius:.35em;cursor:pointer;color:var(--ink)}.ml-ck{width:1em;color:#1E9E45;font-weight:700}
-@media (hover:hover){.ml-pop button:hover{background:#EEF2EC}}
-@media (max-height:500px){.mlx{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:5px}.mlx-list{grid-row:1/3}.mlx-msg{grid-column:2}.mlx-btns{grid-column:2}
+.mlx-btns{display:flex;gap:.5em;justify-content:flex-end}
+@media (max-height:500px){.mlx{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.mlx-list{grid-row:1/3}.mlx-msg{grid-column:2}.mlx-btns{grid-column:2}
   .mlx .ts-row{font-size:.8em;grid-template-columns:3.7em minmax(5.2em,.8fr) minmax(0,2fr) 4.6em}.mlx .ts-row:not(.ts-h){min-height:1.9em}.mlx-text{font-size:.85em;padding:.4em .6em}.mlx-btns .fgb{min-height:26px;padding:.15em .6em;font-size:.85em}}
-.hox{display:flex;flex-direction:column;height:100%;min-height:0;gap:1.2vh}.hox-top{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1.2vh}
+.hox{display:flex;flex-direction:column;height:100%;min-height:0;gap:1.2vh;padding:1.2vh;box-sizing:border-box}.hox-top{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1.2vh}
 .hox-sec{min-height:0;display:flex;flex-direction:column}.hox-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .hox .ts-row{padding-left:.55em;align-items:center;font-size:.92em}.hox .ts-row:not(.ts-h){min-height:2.1em;cursor:pointer}
 .hox-cur .ts-row{grid-template-columns:minmax(4.5em,1fr) 5.4em 5.2em 3.2em}.hox-req .ts-row{grid-template-columns:minmax(4.5em,1fr) 4.4em 5.2em 3.2em 3.6em}
@@ -1395,7 +1394,7 @@ div.mk.sh{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-
 .ho-b:not(.empty){cursor:grab}.ho-b.ho-over .ho-bd{stroke:#1565C0;stroke-width:.16}.ho-b.ts-src{opacity:.4}
 .ho-gb{width:64px;height:30px;padding:3px;background:#fff;border:3px solid #FB8C00;border-radius:4px}.ho-gb img{display:block;width:100%;height:100%}.ho-ghost.ts-row{background:#fff}
 @media (hover:hover){.ho-b:not(.empty):hover .ho-bd{filter:brightness(1.08)}}
-@media (max-height:500px){.hox .ts-row{font-size:.76em;padding-left:.4em}.hox .ts-row:not(.ts-h){min-height:1.9em}.hox-bot{min-height:7.5em}.hox-bot .fg-tg .fg-t,.hox-bot .fg-tg .fgb{padding:.2em .6em;min-height:0;font-size:.8em}.ho-rl{height:1.45em}}
+@media (max-height:500px){.hox{padding:5px;gap:4px}.hox .ts-row{font-size:.76em;padding-left:.4em}.hox .ts-row:not(.ts-h){min-height:1.9em}.hox-bot{min-height:7.5em}.hox-bot .fg-tg .fg-t,.hox-bot .fg-tg .fgb{padding:.2em .6em;min-height:0;font-size:.8em}.ho-rl{height:1.45em}}
 .tpx-bot{flex:1 0 11em;min-height:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:1.2vh}.tpx-gr,.tpx-map{min-height:0;display:flex;flex-direction:column}
 .tpx-map .tpx-svg{flex:1 1 auto;min-height:5em;background:#fff;border-radius:.6em;position:relative}.tp-svg{position:absolute;inset:.3em;width:calc(100% - .6em);height:calc(100% - .6em);display:block}
 .tpx-map .fg-tg{flex-wrap:wrap;gap:.4em}.tp-band{stroke:#33414D;stroke-width:.05;cursor:pointer}.tp-band.on{stroke:#FFD400;stroke-width:.14}.tp-brk{fill:none;stroke:#E8B400;stroke-width:.22;stroke-linecap:square}
@@ -5913,7 +5912,7 @@ function viewMailScr() {
   const has = M.rows.length > 0 && M.sel >= 0, on = { delall: has, del: has, act: has && M.msg && M.msg.action > 0 };
   const btn = (k, l, c, t) => `<button type="button" class="fgb tsb ${c}" data-mlb="${k}" title="${t}" ${on[k] ? '' : 'aria-disabled="true"'}>${l}</button>`;
   return `<div class="mlx">
-    <section class="ts-sec mlx-list" role="table" aria-label="Mail Messages"><h3><span>Mail Messages</span><button type="button" class="mlx-f" data-mlf title="Choose which mail to show" aria-label="Filter">+</button></h3>
+    <section class="ts-sec mlx-list" role="table" aria-label="Mail Messages"><h3>Mail Messages<button type="button" class="it-flt" data-mlf title="Filter" aria-label="Filter" aria-pressed="${M.filter !== 3}">+</button></h3>
       <div class="mlx-body" id="ml-list">${head}${rows || '<div class="ts-row mk-blank" aria-hidden="true"></div>'}</div></section>
     <section class="ts-sec mlx-msg"><h3>Message Body</h3><div class="mlx-text" id="ml-text">${body}</div></section>
     <div class="mlx-btns">${btn('delall', 'Delete All', 'red', 'Delete all mail')}${btn('del', 'Delete', 'red', 'Delete this mail')}${btn('act', 'Action!', 'purple', 'Go to the subject of this mail')}</div>
@@ -5923,17 +5922,13 @@ async function mlShowRow(M, i) { // melding 0x1a2 -> 0x42b500
   const x = M.rows[M.order[i]]; if (!x) { M.msg = null; return; }
   const r = await rpc('mlShow', { id: x.id, filter: M.filter }); M.msg = r.sel; x.unread = false; if (S.dash) S.dash.unread = r.unread;
 }
-function mlFilter(M) { // 0x3d5: popup 0x601548 met teksttabel 0x29; een andere keuze vult de lijst opnieuw (0x42b100)
-  document.querySelector('.ml-pop')?.remove();
-  const b = $('[data-mlf]'); if (!b) return; const r = b.getBoundingClientRect();
-  const el = h(`<div class="ml-pop" role="menu" style="top:${Math.round(r.bottom + 4)}px;right:${Math.round(innerWidth - r.right)}px">${[['Read Items', 1], ['Unread Items', 2]].map(([t, bit]) =>
-    `<button type="button" role="menuitemcheckbox" aria-checked="${!!(M.filter & bit)}" data-mlfb="${bit}"><span class="ml-ck">${M.filter & bit ? '✓' : ''}</span>${t}</button>`).join('')}</div>`).firstChild;
-  document.body.append(el);
-  const off = (e) => { if (!el.contains(e.target)) { el.remove(); document.removeEventListener('pointerdown', off, true); } };
-  setTimeout(() => document.addEventListener('pointerdown', off, true), 0);
-  el.addEventListener('click', (e) => { const t = e.target.closest('[data-mlfb]'); if (!t) return; el.remove(); document.removeEventListener('pointerdown', off, true);
-    const f = M.filter ^ +t.dataset.mlfb; if (f === M.filter) return; M.filter = f;
-    mlAct(async () => { try { const r = await rpc('mlList', { filter: f }); mlApply(M, r); } catch (err) { toast('Error: ' + err.message); } renderGame(); }); });
+function mlFilter(M) { // 0x3d5: popup 0x601548 met teksttabel 0x29; een andere keuze vult de lijst opnieuw (0x42b100); minstens één keuze aan (wens Kevin 15-12)
+  let bits = M.filter; const G = [['Read Items', 1], ['Unread Items', 2]];
+  const tbl = () => `<div class="md-t rl-t pt-tg" role="table">${G.map(([t, b]) => `<button class="md-r" role="row" data-fb="${b}" aria-pressed="${!!(bits & b)}"><span>${t}</span><b>${bits & b ? RL_YES : ''}</b></button>`).join('')}</div>`;
+  const back = ptPopup('List Filter', null, `<div class="it-fw">${tbl()}</div>`, (ok) => { if (!ok || bits === M.filter) return; M.filter = bits;
+    mlAct(async () => { try { const r = await rpc('mlList', { filter: bits }); mlApply(M, r); } catch (err) { toast('Error: ' + err.message); } renderGame(); }); }, null, 'it-fp');
+  const wire = () => back.querySelectorAll('[data-fb]').forEach((x) => x.onclick = () => { const nb = bits ^ +x.dataset.fb; if (nb & 3) bits = nb; back.querySelector('.it-fw').innerHTML = tbl(); wire(); });
+  wire();
 }
 async function mlClick(e) {
   if (S.tab !== 'ml' || !S.ml || !S.ml.rows) return false;
