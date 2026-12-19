@@ -6509,7 +6509,7 @@ function viewGroundMap() {
       <label class="ts-sel"><span>Division</span><select id="gdv-div" title="Division">${D.divisions.map((x) => `<option value="${x.id}" ${x.id === D.div ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
       <label class="ts-sel"><span>Club</span><select id="gdv-club" title="Club" class="${D.own ? 'own' : ''}">${D.clubs.map((x) => `<option value="${x.id}" ${x.id === D.club ? 'selected' : ''} ${x.own ? 'class="own"' : ''}>${esc(x.name)}</option>`).join('')}</select></label></div>
     <section class="ts-sec gdv-sec"><h3>${M ? `${esc(M.name)} (${esc(M.capacity)})` : ''}</h3><div class="gdv-box">${M ? gdvSvg(M) : ''}</div></section>
-    <div class="gdv-btns"><button type="button" class="fgb tsb green" data-gmb="dev" title="Develop Ground" ${D.own ? '' : 'aria-disabled="true"'}>Develop</button><button type="button" class="fgb tsb green" data-gmb="view" title="View Ground" aria-disabled="true">View</button></div></div>`;
+    <div class="gdv-btns"><button type="button" class="fgb tsb green" data-gmb="dev" title="Develop Ground" ${D.own ? '' : 'aria-disabled="true"'}>Develop</button></div></div>`;
 }
 // Kaart: tikken kiest een tribune, voorziening of extra (zoals het origineel een vakje kiest, 0x41c940); Develop opent de popup op die keuze,
 // dubbeltik opent hem meteen (dubbelklik 0x41c940 -> 0x4d3530). Alleen de eigen club (Develop in het origineel alleen dan aan).
