@@ -221,6 +221,21 @@ select:focus,input[inputmode=numeric]:focus{border-color:var(--turf);outline:non
 .fr-ico svg,.fr-go svg{width:1.35em;height:1.35em}
 .fr-go{flex:1;background:var(--amber);color:#2B1D00;box-shadow:none}
 .fr-go[aria-disabled=true],.fr-ico[aria-disabled=true]{opacity:.35;cursor:default}
+/* startschermen in de stijl van het spel (wens Kevin 19-12): menu zoals de menuboom, knoppen blauw / rood, vakken met kopbalk, standaardmarges */
+.fr-menu.gt{flex:1;justify-content:flex-start;gap:2px}.fr-menu .fr-btn{min-height:max(2.05em,30px);padding:.42em .5em;border-radius:.4em;background:none;font:500 .92em/1.15 var(--body);text-align:left}
+.fr-menu .fr-btn:hover{background:rgba(255,255,255,.1)}.fr-menu .fr-btn[aria-current=page]{background:var(--chalk);color:var(--turf);font-weight:600}
+.fr-menu .fr-btn[aria-disabled=true]{opacity:.42;background:none}.fr-menu .fr-btn,.fr-menu .fr-btn[aria-current=page]{box-shadow:none}
+.fr-np.su{display:flex;max-width:none}.fr-np .su-sec{flex:none}.st-pick .nat span{font:inherit;letter-spacing:normal;text-transform:none;color:inherit}
+.fr-tools .fr-ico{background:linear-gradient(180deg,#3a7bd5,#2a5fae);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.fr-tools .fr-go{background:linear-gradient(180deg,#d8443a,#a92a22);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.fr-np{display:flex;flex-direction:column;gap:1.2vh;padding:1.2vh;box-sizing:border-box;min-height:100%}
+.fr-np .su-bar{margin-top:0}.su-body{display:grid;gap:.5em;padding:.7em .8em}.su-body .fr-note{margin:.2em 0 0;font-size:.85em}.su-body .err{margin:0}.su-body .err:empty{display:none}
+.gs-sec .gs{padding:.8em;max-width:none;grid-template-columns:max-content minmax(10em,18em)}
+.fr-np.st{height:100%;min-height:0}.st-top{gap:1em}.st-pick{display:flex;align-items:center;gap:.45em;min-width:0}.st-pick .nat-btn{min-width:11em}
+.fr-np .st-table{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:.55em}.st-table .st-head{position:sticky;top:0;z-index:2}
+.st-table .st-row[aria-selected=true],.st-table .st-row[aria-selected=true]:hover{background:#11335A;color:#FFD54A}
+@media (max-height:500px){.fr-np{gap:4px;padding:5px}.su-body{padding:.4em .6em;gap:.35em}.gs-sec .gs{padding:.5em .6em;gap:.3em .8em}
+  .gs-sec .gs select,.su-body input,.su-body .nat-btn{min-height:30px;padding:.15em .5em}.fr-np .fgb.tsb{min-height:28px}}
 .fr-main{min-width:0;min-height:0;overflow:auto;background:var(--chalk);position:relative;-webkit-overflow-scrolling:touch}
 .fr-main.is-title{display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 40%,#2b6a50 0,#1f4d3a 45%,#132f24 100%);overflow:hidden}
 .fr-main.is-title::before{content:"";position:absolute;inset:6% 8%;border:2px solid rgba(255,255,255,.09);border-radius:4px;pointer-events:none;
@@ -8062,13 +8077,13 @@ const START = { view: 'title', saves: [], files: false, busy: false };
 function frame(main, opts = {}) {
   clearInterval(S.timer); document.documentElement.lang = 'en';
   const sv = START.saves, last = sv[0], ready = START.files && !START.busy;
-  const item = (id, label, tip, on, cur) => `<button class="fr-btn" id="${id}" title="${esc(tip)}" ${on ? '' : 'aria-disabled="true"'} ${cur ? 'aria-current="page"' : ''}>${esc(label)}</button>`;
+  const item = (id, label, tip, on, cur) => `<button class="gt-node fr-btn" id="${id}" title="${esc(tip)}" ${on ? '' : 'aria-disabled="true"'} ${cur ? 'aria-current="page"' : ''}>${esc(label)}</button>`;
   const v = START.view;
   app.innerHTML = `<div class="fr">
     <aside class="fr-side" aria-label="Main menu">
       <div class="fr-logo" aria-label="UEFA Manager 2000"><span class="a">UEFA</span><span class="b">Manager</span><span class="c">2000</span></div>
       <div class="fr-info">${opts.info != null ? opts.info : last ? `<span class="k">Last saved</span><b>${esc(last.meta.club)}</b><span>${dateEn(last.meta.date)}</span>` : START.files ? '<span class="k">Season</span><b>1999/2000</b>' : '<span class="k">Game files</span><b>Not chosen</b>'}</div>
-      <nav class="fr-menu">
+      <nav class="gt fr-menu" aria-label="Start menu">
         ${item('st-career', 'Start Career', 'Start Management Career (not available in the web version yet)', false)}
         ${item('st-game', 'Start Game', 'Start a normal game', ready, ready && (v === 'name' || v === 'club'))}
         ${item('st-scen', 'Play Scenario', 'Play Scenario Game (not available in the web version yet)', false)}
@@ -8077,10 +8092,10 @@ function frame(main, opts = {}) {
         ${item('st-cred', 'Credits', 'Credits', !START.busy, v === 'credits')}
       </nav>
       <div class="fr-tools">
-        <button class="fr-ico" id="st-files" title="Choose game files" aria-label="Choose game files" ${START.busy ? 'aria-disabled="true"' : ''}>${FICON.folder}</button>
-        ${PWA.evt ? `<button class="fr-ico" id="st-inst" title="Install as app" aria-label="Install as app">${FICON.install}</button>` : ''}
-        ${FS.can() && !matchMedia('(display-mode: fullscreen)').matches ? `<button class="fr-ico" id="st-full" title="Full screen" aria-label="Full screen">${FS.on() ? FICON.unfull : FICON.full}</button>` : ''}
-        <button class="fr-go" id="st-go" title="Continue" aria-label="Continue" ${opts.go ? '' : 'aria-disabled="true"'}>${FICON.next}</button>
+        <button class="gb fr-ico" id="st-files" title="Choose game files" aria-label="Choose game files" ${START.busy ? 'aria-disabled="true"' : ''}>${FICON.folder}</button>
+        ${PWA.evt ? `<button class="gb fr-ico" id="st-inst" title="Install as app" aria-label="Install as app">${FICON.install}</button>` : ''}
+        ${FS.can() && !matchMedia('(display-mode: fullscreen)').matches ? `<button class="gb fr-ico" id="st-full" title="Full screen" aria-label="Full screen">${FS.on() ? FICON.unfull : FICON.full}</button>` : ''}
+        <button class="gr fr-go" id="st-go" title="Continue" aria-label="Continue" ${opts.go ? '' : 'aria-disabled="true"'}>${FICON.next}</button>
       </div>
     </aside>
     <section class="fr-main ${opts.cls || ''}" aria-live="polite">${main}</section>
@@ -8225,12 +8240,11 @@ function setupView(msg) {
       <span class="su-sw" style="background:${MGR_COL[k]}"></span>
       <label for="su-n${k}">Manager</label><input id="su-n${k}" type="text" maxlength="40" autocomplete="${k ? 'off' : 'name'}" ${k ? 'disabled' : `value="${esc(st.name)}"`}>
       <label id="su-cl${k}">Nationality</label>${combo(k, k ? 1 : st.nationality)}</div>`;
-  frame(`<div class="fr-pane"><h1>Setup Manager(s)</h1>
-    <form id="su" class="su" novalidate>${[0, 1, 2, 3].map(row).join('')}
+  frame(`<form id="su" class="fr-np su" novalidate><section class="ts-sec su-sec"><h3>Setup Manager(s)</h3><div class="su-body">${[0, 1, 2, 3].map(row).join('')}
       <p class="fr-note">Managers 2 to 4 (several players on one device) are not available in the web version yet.</p>
-      <p id="su-msg" class="err" role="alert">${esc(msg || '')}</p>
-      <div class="su-bar"><button type="button" class="btn alt" id="su-gs">Game Settings</button><span class="sp"></span>
-        <button class="btn" id="su-ok">OK</button><button type="button" class="btn alt" id="su-x">Cancel</button></div></form></div>`);
+      <p id="su-msg" class="err" role="alert">${esc(msg || '')}</p></div></section>
+      <div class="su-bar"><button type="button" class="fgb tsb blue" id="su-gs">Game Settings</button><span class="sp"></span>
+        <button class="fgb tsb green" id="su-ok">OK</button><button type="button" class="fgb tsb red" id="su-x">Cancel</button></div></form>`);
   const keep = () => { st.name = $('#su-n0').value; st.nationality = +$('#su-c0').dataset.v; };
   natPicker($('#su-c0'), o.nationalities, (id) => { st.nationality = id; }, 'Nationality');
   $('#su-x').onclick = () => { START.view = 'title'; showStart(); };
@@ -8352,16 +8366,16 @@ function natPicker(box, items, onPick, label = 'Choose') {
 function settingsView() {
   const o = START.opts, st = START.setup.settings;
   const sel = (id, label, items, cur) => `<label for="gs-${id}">${esc(label)}</label><select id="gs-${id}">${items.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
-  frame(`<div class="fr-pane"><h1>Game Settings</h1>
-    <form id="gs" class="gs">
+  frame(`<form id="gs" class="fr-np"><section class="ts-sec gs-sec"><h3>Game Settings</h3><div class="gs">
       ${sel('history', 'History', o.history.map((v) => [v, String(v)]), st.history)}
       ${sel('finYear', 'Financial Year', o.finYear.map((t, i) => [i, t]), st.finYear)}
       ${sel('startMonth', 'Financial Start Month', o.months.map((t, i) => [i, t]), st.startMonth)}
       ${sel('currency', 'Currency', o.currency.map((t, i) => [i, t]), st.currency)}
       ${sel('date', 'Date', o.date.map((t, i) => [i, t]), st.date)}
       ${sel('salaries', 'Contracts Salaries', o.salaries.map((t, i) => [i, t]), st.salaries)}
-      <div class="su-bar"><span class="sp"></span><button class="btn" id="gs-ok">OK</button><button type="button" class="btn alt" id="gs-x">Cancel</button></div>
-    </form></div>`);
+      </div></section>
+      <div class="su-bar"><span class="sp"></span><button class="fgb tsb green" id="gs-ok">OK</button><button type="button" class="fgb tsb red" id="gs-x">Cancel</button></div>
+    </form>`);
   $('#gs-x').onclick = () => setupView();
   $('#gs').onsubmit = (e) => { e.preventDefault(); for (const k of ['history', 'finYear', 'startMonth', 'currency', 'date', 'salaries']) st[k] = +$('#gs-' + k).value; setupView(); };
 }
@@ -8384,14 +8398,13 @@ function pickClub(data) {
     if (sel == null || !dv.clubs.some((c) => c.id === sel && !c.taken)) sel = firstFree(dv);
     const prev = keepScroll && $('.st-body') ? $('.st-body').scrollTop : 0;
     const countries = tree.map((c, i) => ({ id: i, name: c.name, flag: c.nat })), divisions = co.divisions.map((d, i) => ({ id: i, name: d.name, flag: 0 }));
-    frame(`<div class="fr-pane st">
-      <div class="st-top"><h1>${esc(data.title)}</h1>
-        <div class="st-pick"><label id="st-cl">Country</label>${comboHTML('st-co', 'st-cl', countries, ci)}</div>
-        <div class="st-pick"><label id="st-dl">Division</label>${comboHTML('st-dv', 'st-dl', divisions, di)}</div></div>
-      <div class="st-table" role="listbox" aria-label="${esc(data.title)}">
+    frame(`<div class="fr-np st">
+      <div class="ts-top st-top"><div class="ts-sel st-pick"><span id="st-cl">Country</span>${comboHTML('st-co', 'st-cl', countries, ci)}</div>
+        <div class="ts-sel st-pick"><span id="st-dl">Division</span>${comboHTML('st-dv', 'st-dl', divisions, di)}</div></div>
+      <section class="ts-sec st-table" role="listbox" aria-label="${esc(data.title)}"><h3>${esc(data.title)}</h3>
         <div class="st-body"><div class="st-row st-head" aria-hidden="true"><span>Club</span><span>Manager</span><span>Objective</span><span>Bank</span></div>${dv.clubs.map((cl) => `<button type="button" class="st-row" role="option" data-club="${cl.id}" aria-selected="${cl.id === sel}" ${cl.taken ? 'aria-disabled="true"' : ''}>
           <span class="st-c">${shirtHTML(cl.shirt)}<b>${esc(cl.name)}</b></span><span class="st-m"><span>${esc(cl.mgr)}</span>${flagHTML(cl.mgrNat)}</span><span>${esc(cl.obj)}</span><span class="r">${esc(cl.bank)}</span></button>`).join('')}</div>
-      </div></div>`, { info: `<span class="k">Manager</span><b>${esc(data.manager)}</b><span>Choose a club, then Continue</span>`, go: sel ? go : null });
+      </section></div>`, { info: `<span class="k">Manager</span><b>${esc(data.manager)}</b><span>Choose a club, then Continue</span>`, go: sel ? go : null });
     if (prev) $('.st-body').scrollTop = prev;
     natPicker($('#st-co'), countries, (id) => { ci = id; di = 0; sel = null; draw(); }, 'Country');
     natPicker($('#st-dv'), divisions, (id) => { di = id; sel = null; draw(); }, 'Division');
