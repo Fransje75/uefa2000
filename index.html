@@ -7404,7 +7404,7 @@ async function frameClick(e) {
   if (t.id === 'g-save') { saveGame(); return true; }
   if (t.id === 'g-set') { gameSettingsSheet(); return true; }
   if (t.id === 'g-help') { helpSheet(); return true; }
-  if (t.id === 'g-new') { uefaMsg('Do you really want to start a new game?').then((ok) => { if (ok) newGameFlow(); }); return true; } // originele tekst (TableTextScript)
+  if (t.id === 'g-new') { uefaMsg('Do you really want to start a new game?').then((ok) => { if (ok) { START.view = 'title'; showStart(); } }); return true; } // naar het startscherm met het logo (wens Kevin 19-12) // originele tekst (TableTextScript)
   if (t.id === 'g-exit') { uefaMsg('Are you sure you want to quit to the start screen ?').then((ok) => { if (ok) { START.view = 'title'; showStart(); } }); return true; } // origineel: "... quit to desktop ?" (aangepast, keuze Kevin 23-11)
   return false;
 }
