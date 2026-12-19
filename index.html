@@ -2071,10 +2071,17 @@ const VEC = (() => {
       const D = tiers * steps * t + (tiers - 1) * gap, H = tiers * steps * r + (tiers - 1) * 0.8 + 0.6;
       // hoektribune: elke rij korter naar het veld toe (driehoek met de punt vooraan rechts)
       const wAt = (y) => (corner ? Math.max(1.4, W - (W - 1.4) * Math.min(1, y / (D + 0.4))) : W);
-      let s = slab(W, D + 3.2, '#4E9A3E');
+      let s;
+      if (corner) { // sokkel volgt de driehoek; veld alleen vóór de tribune (wens Kevin 19-12)
+        const wf = wAt(D) + 0.5, e = '#B9B4A8', F = D + 3.5;
+        s = poly([pt(-0.3, F, -0.6), pt(wf, F, -0.6), pt(wf, F, 0), pt(-0.3, F, 0)], sh(e, 0.86)) // voorkant
+          + poly([pt(wf, D + 0.2, -0.6), pt(wf, F, -0.6), pt(wf, F, 0), pt(wf, D + 0.2, 0)], sh(e, 0.68)) // rechterkant van de veldstrook
+          + poly([pt(W + 0.3, -0.7, -0.6), pt(wf, D + 0.2, -0.6), pt(wf, D + 0.2, 0), pt(W + 0.3, -0.7, 0)], sh(e, 0.74)) // schuine kant
+          + poly([pt(-0.3, -0.7, 0), pt(W + 0.3, -0.7, 0), pt(wf, D + 0.2, 0), pt(wf, F, 0), pt(-0.3, F, 0)], e)
+          + poly([pt(0, D + 0.3, 0.001), pt(wf - 0.3, D + 0.3, 0.001), pt(wf - 0.3, D + 3.2, 0.001), pt(0, D + 3.2, 0.001)], '#56A845', 'none', 0);
+      } else s = slab(W, D + 3.2, '#4E9A3E') + top(0, D + 0.9, W, D + 3.2, 0.002, '#56A845', 'none');
       // veld voor de tribune met lijn (hoek: hoekvlag en de hoek van de lijnen)
-      s += top(0, D + 0.9, W, D + 3.2, 0.002, '#56A845', 'none');
-      if (corner) { const cx = 1.2, cy = D + 1.4; s += line(pt(cx, cy, 0.01), pt(W - 0.6, cy, 0.01), '#F4F4F4', 0.9) + line(pt(cx, cy, 0.01), pt(cx, D + 3.2, 0.01), '#F4F4F4', 0.9)
+      if (corner) { const cx = 1.2, cy = D + 1.4; s += line(pt(cx, cy, 0.01), pt(wAt(D) + 0.1, cy, 0.01), '#F4F4F4', 0.9) + line(pt(cx, cy, 0.01), pt(cx, D + 3.2, 0.01), '#F4F4F4', 0.9)
         + line(pt(cx, cy, 0.01), pt(cx, cy, 1.4), '#E8E8E8', 0.6) + poly([pt(cx, cy, 1.4), pt(cx + 0.7, cy, 1.2), pt(cx, cy, 1.0)], '#E3402F', 'rgba(0,0,0,.3)', 0.3); }
       else s += line(pt(0.6, D + 1.4, 0.01), pt(W - 0.6, D + 1.4, 0.01), '#F4F4F4', 0.9) + line(pt(W - 2.5, D + 1.4, 0.01), pt(W - 2.5, D + 3.2, 0.01), '#F4F4F4', 0.9);
       s += box(0, D + 0.2, 0, corner ? wAt(D) + 0.6 : W, 0.18, 0.45, '#C9A23A', { t: '#E2BF55' }); // reclameborden langs het veld
