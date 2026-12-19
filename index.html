@@ -3297,7 +3297,7 @@ function gframe(body) {
       <div class="gf-logo" aria-label="UEFA Manager 2000"><span class="a">UEFA</span><span class="b">Manager</span><span class="c">2000</span></div>
       <div class="gn-grid" role="group" aria-label="Messages">${notes}</div>
       <nav class="gt" aria-label="UEFA Manager Today">${tree}</nav>
-      <div class="gb-row">${blue('g-new', 'newg', 'Start New Game')}${blue('g-save', 'save', 'Save Game', !R)}${blue('g-comp', 'comp', F.unemp ? 'Compare Players' : 'Compare Players (not in the web version yet)', false)}${blue('g-set', 'sett', 'Game Settings')}${blue('g-help', 'help', 'Help')}</div>
+      <div class="gb-row">${blue('g-save', 'save', 'Save Game', !R)}${blue('g-comp', 'comp', F.unemp ? 'Compare Players' : 'Compare Players (not in the web version yet)', false)}${blue('g-set', 'sett', 'Game Settings')}${blue('g-help', 'help', 'Help')}</div>
       <div class="gr-row">${red('g-exit', 'exit', 'Exit Game')}${red('g-back', 'back', 'Move back to previous screen', !R && S.hpos > 0)}${red('g-fwd', 'fwd', 'Move forward to next screen', !R && S.hpos < (S.hist || []).length - 1)}<button class="gr go" id="go" title="${CTIP[cm]}" aria-label="${CTIP[cm]}" ${S.busy ? 'aria-disabled="true"' : ''}>${GI(BICON.fwd, 'class="arr"')}${GI(CICON[cm])}</button></div>
     </aside>
     <header class="gf-top">${R && !S.busy ? '' : `
@@ -7404,7 +7404,6 @@ async function frameClick(e) {
   if (t.id === 'g-save') { saveGame(); return true; }
   if (t.id === 'g-set') { gameSettingsSheet(); return true; }
   if (t.id === 'g-help') { helpSheet(); return true; }
-  if (t.id === 'g-new') { uefaMsg('Do you really want to start a new game?').then((ok) => { if (ok) { START.view = 'title'; showStart(); } }); return true; } // naar het startscherm met het logo (wens Kevin 19-12) // originele tekst (TableTextScript)
   if (t.id === 'g-exit') { uefaMsg('Are you sure you want to quit to the start screen ?').then((ok) => { if (ok) { START.view = 'title'; showStart(); } }); return true; } // origineel: "... quit to desktop ?" (aangepast, keuze Kevin 23-11)
   return false;
 }
