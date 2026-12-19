@@ -7370,7 +7370,7 @@ async function gameSettingsSheet() {
 function resetCaches() { if (S.ts) S.ts.data = null; S.squad = null; S.fixtures = null; S.lineup = null; S.sel = null; S.mails = null; S.news = null; S.tr = null; S.fin = null; S.staff = null; S.sp = null; S.ho = null; S.trn = null; S.stad = null; S.bank = null; S.yo = null; S.shop = null; S.ins = null; S.ctable = S.cfix = S.pstats = S.mgrs = S.refs = null; S.rec = S.th = S.eos = S.eosC = S.recPast = null; }
 async function frameClick(e) {
   const t = e.target.closest('.gf-side button, [data-scr]'); if (!t) return false;
-  if (t.getAttribute('aria-disabled') === 'true') { if ((t.dataset.scr && !gOff(t.dataset.scr)) || (t.id === 'g-comp' && !(S.fr && S.fr.unemp))) toast('Not available in the web version yet.'); return true; }
+  if (t.getAttribute('aria-disabled') === 'true') { if ((t.dataset.scr && !gOff(t.dataset.scr) && !gEmpty(t.dataset.scr)) || (t.id === 'g-comp' && !(S.fr && S.fr.unemp))) toast('Not available in the web version yet.'); return true; }
   if (S.res && (t.dataset.scr || t.dataset.node || t.dataset.note)) return true; // uitslagen: boom en meldingen zijn leeg
   if (t.dataset.scr) { gotoScreen(t.dataset.scr); return true; }
   if (t.dataset.node) { const k = t.dataset.node, node = GTREE.find((x) => x[0] === k); if (!node[3]) { gotoScreen(k); return true; }
