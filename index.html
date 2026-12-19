@@ -236,6 +236,10 @@ select:focus,input[inputmode=numeric]:focus{border-color:var(--turf);outline:non
 .st-table .st-row[aria-selected=true],.st-table .st-row[aria-selected=true]:hover{background:#11335A;color:#FFD54A}
 @media (max-height:500px){.fr-np{gap:4px;padding:5px}.su-body{padding:.4em .6em;gap:.35em}.gs-sec .gs{padding:.5em .6em;gap:.3em .8em}
   .gs-sec .gs select,.su-body input,.su-body .nat-btn{min-height:30px;padding:.15em .5em}.fr-np .fgb.tsb{min-height:28px}}
+/* overige startschermen in de nieuwe stijl (wens Kevin 19-12): laden, fout, Game Files, Credits */
+.fr-sec{flex:none}.fr-sb{padding:.7em .9em}.fr-sb p{margin:0 0 .6em;max-width:70ch;color:#34413A}.fr-sb p:last-child{margin-bottom:0}.fr-sb .bar{max-width:28em;margin:.2em 0 .5em}
+.fr-np.gfs{max-width:none}.gfs-n{margin:0;padding:.6em .8em}.gfs-b{opacity:1;display:inline-flex;align-items:center;justify-content:center;min-width:11em;cursor:pointer}
+.fr-np .fr-rep{display:block;height:10em;margin-top:.4em}
 .fr-main{min-width:0;min-height:0;overflow:auto;background:var(--chalk);position:relative;-webkit-overflow-scrolling:touch}
 .fr-main.is-title{display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 40%,#2b6a50 0,#1f4d3a 45%,#132f24 100%);overflow:hidden}
 .fr-main.is-title::before{content:"";position:absolute;inset:6% 8%;border:2px solid rgba(255,255,255,.09);border-radius:4px;pointer-events:none;
@@ -8120,7 +8124,7 @@ function wireFrame() {
 function intro(inner) { frame(`<div class="fr-pane">${inner}</div>`); }
 function waiting(title, text, stage) {
   START.busy = true;
-  frame(`<div class="fr-pane fr-wait"><h1>${esc(title)}</h1><p>${esc(text)}</p><div class="bar"><i id="wbar" style="width:5%"></i></div><p class="fr-note" id="wsec" aria-live="polite"></p></div>`,
+  frame(`<div class="fr-np fr-wait"><section class="ts-sec fr-sec"><h3>${esc(title)}</h3><div class="fr-sb"><p>${esc(text)}</p><div class="bar"><i id="wbar" style="width:5%"></i></div><p class="fr-note" id="wsec" aria-live="polite"></p></div></section></div>`,
     { info: `<span class="k">Loading</span><b>${esc(stage || title)}</b><div class="fr-prog"><i id="ibar" style="width:5%"></i><span id="ipct">5%</span></div>` });
   const t0 = Date.now();
   S.timer = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); const b = $('#wbar'), n = $('#wsec'); if (!b) return clearInterval(S.timer);
@@ -8129,9 +8133,9 @@ function waiting(title, text, stage) {
 function failed(title, err, retry) {
   START.busy = false;
   const report = `${err && err.message || err}\nenvironment: ${S.mainThread ? 'main thread' : 'worker'} | ${navigator.userAgent}\n${err && err.diag || ''}`;
-  frame(`<div class="fr-pane"><h1>${esc(title)}</h1><p class="err">${esc(err && err.message || err)}</p><p>Copy the report below and send it on so it can be fixed.</p>
-    <textarea id="rep" readonly class="fr-rep">${esc(report)}</textarea>
-    <div class="fr-row"><button class="btn" id="copy">Copy report</button><button class="btn alt" id="retry">Try again</button><button class="btn alt" id="home">Back to start</button></div></div>`);
+  frame(`<div class="fr-np"><section class="ts-sec fr-sec"><h3>${esc(title)}</h3><div class="fr-sb"><p class="err">${esc(err && err.message || err)}</p><p>Copy the report below and send it on so it can be fixed.</p>
+    <textarea id="rep" readonly class="fr-rep">${esc(report)}</textarea></div></section>
+    <div class="su-bar"><button type="button" class="fgb tsb blue" id="copy">Copy report</button><span class="sp"></span><button type="button" class="fgb tsb green" id="retry">Try again</button><button type="button" class="fgb tsb red" id="home">Back to start</button></div></div>`);
   $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(report); $('#copy').textContent = 'Copied'; } catch (e) { $('#rep').select(); $('#copy').textContent = 'Select and copy the text'; } };
   $('#retry').onclick = retry; $('#home').onclick = () => { START.view = 'title'; (START.files ? showStart() : showSetup()).catch(() => showSetup()); };
 }
@@ -8144,17 +8148,17 @@ async function showSetup(msg) {
   const need = [['UEFA2000b.exe', 'Required', 'The game itself'], ['Data', 'Required', 'Database, names, tables, tactics, training'],
     ['Scripts, ControlsScripts', 'Required', 'Mail, reports and button texts'], ['TableTextScript, TextDescriptionScript', 'Required', 'All other texts'],
     ['Help\\English', 'Optional', 'Help texts (the ? buttons)']];
-  frame(`<div class="fr-pane gfs"><h1>Game Files</h1>
-    <p class="fr-note">This web version runs the original game code, so it needs your own installation of UEFA Manager 2000. The files stay on this device.</p>
-    <section class="md-sec"><h3>Choose</h3>
+  frame(`<div class="fr-np gfs">
+    <section class="ts-sec"><h3>Game Files</h3><p class="fr-note gfs-n">This web version runs the original game code, so it needs your own installation of UEFA Manager 2000. The files stay on this device.</p></section>
+    <section class="ts-sec"><h3>Choose</h3>
       <div class="gfs-r"><div><b>Zip file</b><span>A zip of the installation folder${folder ? ' (easiest on a phone or tablet)' : ''}.</span></div>
-        <label class="btn">Choose Zip File<input type="file" id="zip" accept=".zip,application/zip" hidden></label></div>
+        <label class="fgb tsb green gfs-b">Choose Zip File<input type="file" id="zip" accept=".zip,application/zip" hidden></label></div>
       ${folder ? `<div class="gfs-r"><div><b>Game folder</b><span>The installation folder itself.</span></div>
-        <label class="btn alt">Choose Folder<input type="file" id="dir" webkitdirectory directory multiple hidden></label></div>` : ''}</section>
-    <section class="md-sec"><h3>Contents</h3><div class="gfs-t" role="table">
+        <label class="fgb tsb blue gfs-b">Choose Folder<input type="file" id="dir" webkitdirectory directory multiple hidden></label></div>` : ''}</section>
+    <section class="ts-sec"><h3>Contents</h3><div class="gfs-t" role="table">
       ${need.map(([n, r, d]) => `<div class="gfs-x" role="row"><b>${esc(n)}</b><span class="${r === 'Required' ? 'req' : 'opt'}">${r}</span><span>${esc(d)}</span></div>`).join('')}</div></section>
     <p id="msg" class="${msg ? 'err' : ''}" role="status">${esc(msg || '')}</p>
-    ${START.files ? '<div class="su-bar"><span class="sp"></span><button class="btn alt" id="back">Back</button></div>' : ''}</div>`);
+    ${START.files ? '<div class="su-bar"><span class="sp"></span><button type="button" class="fgb tsb red" id="back">Back</button></div>' : ''}</div>`);
   const handle = async (fn) => {
     $('#msg').className = ''; $('#msg').textContent = 'Reading files…';
     let files; try { files = checkFiles(await fn()); } catch (e) { $('#msg').className = 'err'; $('#msg').textContent = e.message; return; }
@@ -8184,11 +8188,11 @@ async function showStart() {
   let main;
   if (START.view === 'load') START.view = 'title';
   if (START.view === 'credits') {
-    main = `<div class="fr-pane"><h1>Credits</h1>
+    main = `<div class="fr-np"><section class="ts-sec fr-sec"><h3>Credits</h3><div class="fr-sb">
       <p><b>UEFA Manager 2000</b><br>© Infogrames United Kingdom 2000. Developed by Bubball Systems Limited.</p>
       <p>Any individual names and images, as well as club names, stadium names and playing strips, are the property of their respective owners.</p>
       <p><b>Web version</b><br>Runs the original game code (UEFA2000b.exe) from your own installation in an x86 emulator in the browser. Only the interface is new; the game logic, including its quirks, is the original.</p>
-      <div class="fr-row"><button class="btn alt" id="back">Back</button></div></div>`;
+      </div></section><div class="su-bar"><span class="sp"></span><button type="button" class="fgb tsb red" id="back">Back</button></div></div>`;
   } else main = titleView();
   frame(main, { cls: START.view === 'title' ? 'is-title' : '' });
   if (S.boot && S.boot.jit === false) $('.fr-main').insertAdjacentHTML('beforeend', '<p class="fr-note fr-warn">This browser does not allow the fast mode; the game runs in the slower safe mode.</p>');
