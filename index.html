@@ -1412,7 +1412,7 @@ div.mk.sh{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-
 .eo-team{grid-row:3}.eo-pw{flex:1 1 auto;min-height:0;display:flex;justify-content:center;padding:.5em;background:#F2EDE0}.eo-pw .np-pitch{min-height:13em}
 .eo-empty{padding:1em;margin:0}
 /* Duo en iPad Air 2 (tot 760 px hoog): indeling zoals de browser, General iets lager zodat het elftal ruimte heeft, kleinere shirts (wens Kevin 19-12) */
-@media (max-height:760px) and (min-height:501px){.eo-main{grid-template-rows:minmax(0,.7fr) auto minmax(0,1.6fr)}
+@media (max-height:860px) and (min-height:501px){.eo-main{grid-template-rows:minmax(0,.7fr) auto minmax(0,1.6fr)}
   .eo-pw{padding:.3em}.eo-pw .np-pitch{min-height:0;max-height:none}.eo-pw .np-pl .shirt{width:1.55em}.eo-pw .np-pl b{font-size:.72em}.eo-pw .np-pl i{font-size:.62em}
   .np-paper .np-pl .shirt{width:1.55em}.np-paper .np-pl b{font-size:.75em}.np-paper .np-pl i{font-size:.64em}}
 /* telefoons (tot 500 px hoog) twee kolommen: links General / Awards / lijsten (scrollt), rechts het elftal over de volle hoogte; Duo en iPad zoals de browser (wens Kevin 19-12) */
@@ -1452,7 +1452,7 @@ div.mk.sh{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-
 .np-th{font-weight:700;border-bottom:2px solid #8C7F60;position:sticky;top:-.6em;background:#F2EDE0}.np-tr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .np-team .np-bd{display:flex;align-items:stretch;justify-content:center}
 .np-pitch{position:relative;width:100%;max-width:48em;height:100%;min-height:15em;max-height:26em;background:repeating-linear-gradient(90deg,#3C9A44 0 10%,#358D3D 10% 20%);border:2px solid #2A6E31;border-radius:3px;font-family:var(--body)}
-.np-lines{position:absolute;inset:0;width:100%;height:100%;opacity:.75}.np-mk{position:absolute;left:0;width:100%;height:auto;opacity:.75;pointer-events:none}.np-mk-t{top:0}.np-mk-b{bottom:0}
+.np-lines{position:absolute;inset:0;margin:calc(1.25% - 1px);border:2px solid #fff;opacity:.75;pointer-events:none}.np-mk{position:absolute;left:0;width:100%;height:auto;opacity:.75;pointer-events:none}.np-mk-t{top:0}.np-mk-b{bottom:0}
 .np-pl{position:absolute;transform:translateX(-50%);width:9em;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 .np-pl .shirt{width:2.2em;height:auto}.np-pl b{font-size:.8em;white-space:nowrap}.np-pl i{font-size:.7em;font-style:normal;opacity:.9;white-space:nowrap}
 .np-empty{flex:0 1 54em}
@@ -6196,8 +6196,9 @@ function npRender() { const b = $('#np-list'), st = b ? b.scrollTop : 0; renderG
 // veld met elftal (plaatsen 0x5a7d74 / 0x599978: x 60..360, y 0..150), eigen tekening; gedeeld door Newspaper (Team Awards) en End of Season
 function teamPitch(players, label) {
   // buitenlijnen en middenlijn rekken mee met het veld; strafschopgebied, doelgebied en middencirkel houden hun verhouding (wens Kevin 19-12)
-  const L = 'fill="none" stroke="#fff" stroke-width="2"';
-  return `<div class="np-pitch" role="list" aria-label="${esc(label)}"><svg class="np-lines" viewBox="0 0 480 220" preserveAspectRatio="none" aria-hidden="true"><rect x="6" y="6" width="468" height="208" ${L} vector-effect="non-scaling-stroke"/></svg>`
+  // buitenlijn = rand op 6/480 van de breedte (marge in % volgt altijd de breedte), dus op dezelfde afstand als de lijnen in de vaste svg's (wens Kevin 19-12)
+  const L = 'fill="none" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"';
+  return `<div class="np-pitch" role="list" aria-label="${esc(label)}"><i class="np-lines" aria-hidden="true"></i>`
     + `<svg class="np-mk np-mk-t" viewBox="0 0 480 50" aria-hidden="true"><rect x="160" y="6" width="160" height="40" ${L}/><rect x="205" y="6" width="70" height="16" ${L}/></svg>`
     + `<svg class="np-mk np-mk-b" viewBox="0 170 480 50" aria-hidden="true"><path d="M190 214 a50 40 0 0 1 100 0" ${L}/></svg>`
     // plaatsen 0x599978 / 0x5a7d74: x 60..360 (midden 210), keeper 220; midden van het veld = 210, keeper in het midden (wens Kevin 19-12)
