@@ -2177,7 +2177,8 @@ const VEC = (() => {
         const segs = P.map((p, i) => [i, p, P[(i + 1) % N]]).sort((A, B) => (A[1][0] + A[1][1] + A[2][0] + A[2][1]) - (B[1][0] + B[1][1] + B[2][0] + B[2][1]));
         return segs.map(([i, p, q]) => poly([apex, pt(p[0], p[1], zb), pt(q[0], q[1], zb)], i % 2 ? '#F7F2EC' : '#D7372F', 'rgba(0,0,0,.28)', 0.3)).join(''); };
       for (const [x, y] of tables) {
-        s += disc(x, y, 0.75, 0.55, '#EDE7DA', 'rgba(0,0,0,.35)') + line(pt(x, y, 0), pt(x, y, 0.75), '#777', 0.7) + line(pt(x, y, 0.75), pt(x, y, 1.9), '#666', 0.6) + parasol(x, y, 1.75, 1.15, 0.55); }
+        // eerst de voet en het onderste stuk stang, dan het tafelblad eroverheen (stang loopt door het midden), dan de stang erboven (wens Kevin 19-12)
+        s += disc(x, y, 0, 0.3, 'rgba(0,0,0,.18)') + line(pt(x, y, 0), pt(x, y, 0.75), '#777', 0.7) + disc(x, y, 0.75, 0.55, '#EDE7DA', 'rgba(0,0,0,.35)') + line(pt(x, y, 0.75), pt(x, y, 1.9), '#666', 0.6) + parasol(x, y, 1.75, 1.15, 0.55); }
       return s + tree(SW - 0.8, 1.5, 0.8);
     };
     const parking = (o) => { OX = 100; OY = 38; const lg = (o.size | 0) >= 2, PW = lg ? 16 : 11, nb = PW - 1;
