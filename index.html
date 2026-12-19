@@ -3312,7 +3312,8 @@ function gframe(body) {
 // ---- Football Today ----
 const DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const MON_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const TASK_GO = ['ts-fix', 'tm-team', 'tm-team', 'fd-sp', 'gd-hoard', 'tm-sel', 'tm-tac', 'ar-mail', 'fd-mc', 'gd-gen', 'gd-tick', 'pe-sel', 'tr-scout', 'fd-dep', 'tr-offers', 'ar-news', 'cd-pl', 'pe-mgr', 'tr-offers', 'tr-offers'];
+// [1] Arrange Training Camp -> Club Details > Schedule (afwijking, wens Kevin 19-12; het origineel opent Team Training)
+const TASK_GO = ['ts-fix', 'cd-sch', 'tm-team', 'fd-sp', 'gd-hoard', 'tm-sel', 'tm-tac', 'ar-mail', 'fd-mc', 'gd-gen', 'gd-tick', 'pe-sel', 'tr-scout', 'fd-dep', 'tr-offers', 'ar-news', 'cd-pl', 'pe-mgr', 'tr-offers', 'tr-offers'];
 const CALI = { event: '<svg viewBox="0 0 20 13" aria-hidden="true"><rect x="1" y="1" width="18" height="11" rx="1" fill="#E9F0FF" stroke="#3557B5"/><path d="M1 4h18" stroke="#3557B5" stroke-width="1.6"/><circle cx="13.5" cy="8" r="2" fill="#E0443A"/></svg>',
   pin: (m) => `<svg viewBox="0 0 20 13" aria-hidden="true"><path d="M5 2h7l3 3-6 6H5z" fill="#fff" stroke="#55606B"/><circle cx="7" cy="4.5" r="1.1" fill="#55606B"/>${m === 'taskDone' ? '<path d="M9 8l2 2 5-6" stroke="#D2262E" stroke-width="1.8" fill="none"/>' : m === 'taskX' ? '<path d="M10 5l5 5M15 5l-5 5" stroke="#D2262E" stroke-width="1.8"/>' : ''}</svg>` };
 // Schedule (wens Kevin 30-11): past een regel niet, dan gaat "Round n Leg m" (teksttabel: "Round %d", "Qual Round %d", "Leg 1/2") als geheel naar de tweede regel
