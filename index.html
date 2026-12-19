@@ -1018,8 +1018,8 @@ div.mk.ss{gap:.7em}
 .mf-help{margin-left:auto}
 
 /* Compare Players (wens Kevin 19-12): links Your Players over de hele hoogte, rechts Shortlist en Compare, grafiek eronder; lage schermen lijsten links, grafiek rechts */
-.ci.cmp{width:min(96vw,64em);max-height:94vh;display:flex;flex-direction:column}
-.cmp-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(0,1.1fr);grid-template-areas:"own short" "own cmp" "gs gs";gap:.8em;padding:.8em;overflow:hidden}
+.ci.cmp{width:min(64em,100%);height:min(46em,100%);max-height:100%;display:flex;flex-direction:column} /* binnen de rand van .ci-back (veilige zones van de XS) */
+.cmp-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(9em,1.1fr);grid-template-areas:"own short" "own cmp" "gs gs";gap:.8em;padding:.8em;overflow:hidden}
 .cmp-own{grid-area:own}.cmp-short{grid-area:short}.cmp-cmp{grid-area:cmp}.cmp-gs{grid-area:gs}
 .cmp-sec{min-height:0;display:flex;flex-direction:column;margin:0}.cmp-b{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .cmp-own .cmp-b,.cmp-short .cmp-b{max-height:none}.cmp-short .cmp-b{max-height:13.5em}
@@ -1027,13 +1027,13 @@ div.mk.ss{gap:.7em}
 .cmp-r>.r,.cmp-r>.rtgb{text-align:right;justify-self:end}.cmp-h{position:sticky;top:0;z-index:2;background:#EEF1EC;color:#5D6B60;font-size:.85em;font-weight:600;min-height:1.8em}
 .cmp-r[data-cms]{cursor:grab}.cmp-r.drag{opacity:.45}.cmp-nm{display:flex;align-items:center;gap:.4em;min-width:0}.cmp-nm b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cmp-r.c{box-shadow:inset .35em 0 0 var(--cc);padding-left:.8em}.cmp-r.over{background:#FFF3C4}.cmp-r.empty{min-height:1.95em}
-.cmp-none{padding:.6em;color:#6B746D}.cmp-gw{flex:1 1 auto;min-height:9em;overflow:hidden;padding:.4em .5em .2em;background:#fff}
+.cmp-none{padding:.6em;color:#6B746D}.cmp-gw{flex:1 1 0;min-height:0;overflow:hidden;padding:.4em .5em .2em;background:#fff}
 .cmp-gw>.cmp-g{display:block;width:100%;height:100%}.cmp-g .gl{stroke:#E3E7E2;stroke-width:1}.cmp-g .gl.m{stroke:#CDD4CC}.cmp-g .ga{stroke:#55605A;stroke-width:1.2}
 .cmp-g .gt,.cmp-g .gx{font:11px var(--body);fill:#4A554D}.cmp-g .gx{font-size:12px;font-weight:600}
 .cmp-ghost{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;background:#11335A;color:#FFD21F;padding:.35em .7em;border-radius:.4em;box-shadow:0 4px 12px rgba(0,0,0,.35);font-weight:600}
 .cmp-ok2{display:none}
 /* lage schermen: OK (vinkje) in de kop in plaats van een eigen balk eronder, zodat de lijsten ruimte houden */
-@media (max-height:560px){.ci.cmp{width:98vw;height:96vh;max-height:96vh}.cmp-body{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"own gs" "short gs" "cmp gs";gap:5px;padding:5px;font-size:.85em}
+@media (max-height:560px){.ci.cmp{width:100%;height:100%;max-height:100%}.cmp-body{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"own gs" "short gs" "cmp gs";gap:5px;padding:5px;font-size:.85em}
   .cmp-short .cmp-b{max-height:5.4em}.cmp-ft{display:none}.cmp-ok2{display:grid;place-items:center;background:#D63A30;color:#fff;font-size:1.15em;margin-left:.4em}
   .ci.cmp .ci-hd{padding-top:.3em;padding-bottom:.3em}.ci.cmp .ci-hd h2{font-size:1.05em}.cmp-r{min-height:1.75em}}
 /* Save Game / Load Game */
