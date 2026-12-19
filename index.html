@@ -2094,7 +2094,7 @@ const VEC = (() => {
       else s += line(pt(0.6, D + 1.4, 0.01), pt(W - 0.6, D + 1.4, 0.01), '#F4F4F4', 0.9) + line(pt(W - 2.5, D + 1.4, 0.01), pt(W - 2.5, D + 3.2, 0.01), '#F4F4F4', 0.9);
       s += box(0, D + 0.2, 0, corner ? wAt(D) + 0.6 : W, 0.18, 0.45, '#C9A23A', { t: '#E2BF55' }); // reclameborden langs het veld
       // achterwand (beton); bij de hoektribune ook de schuine zijwand
-      s += box(0, -0.4, 0, W, 0.4, H + 0.5, '#BDB6A6', { noL: true });
+      s += box(0, -0.4, 0, W, 0.4, H + 0.5, '#BDB6A6', { l: '#B3AC9C' }); // voorkant van de achterwand (boven de bovenste rij zichtbaar, wens Kevin 19-12)
       if (corner) { // schuine zijwand langs de lange zijde van de driehoek (eerst tekenen: de rijen liggen erop)
         s += poly([pt(W, -0.4, 0), pt(wAt(D) + 0.2, D + 0.2, 0), pt(wAt(D) + 0.2, D + 0.2, 0.3), pt(W, -0.4, H + 0.5)], '#ADA697', 'rgba(0,0,0,.3)', 0.4)
           + poly([pt(W, -0.4, 0), pt(W, -0.4, H + 0.5), pt(W, 0, H + 0.5), pt(W, 0, 0)], '#9E9788', 'rgba(0,0,0,.3)', 0.3);
