@@ -2871,6 +2871,9 @@ async function readZip(file) {
   }
   const fix = normalize(Object.keys(out)); if (!fix) throw new Error('UEFA2000b.exe was not found in the zip file.');
   const files = {};
+  const unz = async (f) => f.method === 0 ? f.raw.slice() : typeof DecompressionStream === 'undefined' ? inflateRaw(f.raw)
+    : new Uint8Array(await new Response(new Blob([f.raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  for (const [name, f] of Object.entries(out)) { const ph = name.match(PHOTO_RE); if (ph) GF_PHOTOS[ph[2].toLowerCase()] = await unz(f); } // eigen foto's in dezelfde zip (Kevin 22-12)
   for (const [name, f] of Object.entries(out)) { const rel = fix(name); if (!rel || !NEEDED.test(rel)) continue;
     keepGfx(files, rel, f.method === 0 ? f.raw.slice() : typeof DecompressionStream === 'undefined' ? inflateRaw(f.raw) // iPadOS 15 e.d.: eigen inflate (flate.js)
       : new Uint8Array(await new Response(new Blob([f.raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())); }
@@ -2880,7 +2883,9 @@ async function readFolder(fileList) {
   const list = [...fileList]; const fix = normalize(list.map((f) => f.webkitRelativePath || f.name));
   if (!fix) throw new Error('UEFA2000b.exe was not found. Choose the folder the game is installed in.');
   const files = {};
-  for (const f of list) { const rel = fix(f.webkitRelativePath || f.name); if (rel && NEEDED.test(rel)) keepGfx(files, rel, new Uint8Array(await f.arrayBuffer())); }
+  for (const f of list) { const rel = fix(f.webkitRelativePath || f.name), ph = (f.webkitRelativePath || f.name).match(PHOTO_RE);
+    if (ph) GF_PHOTOS[ph[2].toLowerCase()] = new Uint8Array(await f.arrayBuffer()); // eigen foto's in dezelfde map (Kevin 22-12)
+    if (rel && NEEDED.test(rel)) keepGfx(files, rel, new Uint8Array(await f.arrayBuffer())); }
   return files;
 }
 
@@ -8419,7 +8424,7 @@ async function showSetup(msg) {
   const folder = !ios && 'webkitdirectory' in document.createElement('input');
   const need = [['UEFA2000b.exe', 'Required', 'The game itself'], ['Data', 'Required', 'Database, names, tables, tactics, training'],
     ['Scripts, ControlsScripts', 'Required', 'Mail, reports and button texts'], ['TableTextScript, TextDescriptionScript', 'Required', 'All other texts'],
-    ['Help\\English', 'Optional', 'Help texts (the ? buttons)']];
+    ['Help\\English', 'Optional', 'Help texts (the ? buttons)'], ['scenario01..08.jpg', 'Optional', 'Your own photos for Play Scenario (anywhere in the zip or folder)']];
   frame(`<div class="fr-np gfs">
     <section class="ts-sec"><h3>Game Files</h3><p class="fr-note gfs-n">This web version runs the original game code, so it needs your own installation of UEFA Manager 2000. The files stay on this device.</p></section>
     <section class="ts-sec"><h3>Choose</h3>
@@ -8433,8 +8438,10 @@ async function showSetup(msg) {
     ${START.files ? '<div class="su-bar"><span class="sp"></span><button type="button" class="fgb tsb red" id="back">Back</button></div>' : ''}</div>`);
   const handle = async (fn) => {
     $('#msg').className = ''; $('#msg').textContent = 'Reading files…';
+    for (const k of Object.keys(GF_PHOTOS)) delete GF_PHOTOS[k];
     let files; try { files = checkFiles(await fn()); } catch (e) { $('#msg').className = 'err'; $('#msg').textContent = e.message; return; }
     try { await dbPut('files', 'game', files); } catch (e) { /* storage unavailable: this session only */ }
+    if (Object.keys(GF_PHOTOS).length) await storePhotos({ ...GF_PHOTOS });
     try { await bootEngine(files); } catch (e) { failed('Starting failed', e, () => location.reload()); }
   };
   if ($('#dir')) $('#dir').onchange = (e) => handle(() => readFolder(e.target.files));
@@ -8560,10 +8567,14 @@ async function addPhotos(list) {
     if (/\.zip$/i.test(nm)) { for (const [n, d] of Object.entries(await zipAll(new Uint8Array(await file.arrayBuffer())))) { const m = n.match(PHOTO_RE); if (m) got[m[2].toLowerCase()] = d; } }
     else { const m = nm.match(PHOTO_RE); if (m) got[m[2].toLowerCase()] = new Uint8Array(await file.arrayBuffer()); } }
   const n = Object.keys(got).length; if (!n) { toast('No photos found. Use scenario01.jpg … scenario08.jpg (or a zip with them).'); return 0; }
+  await storePhotos(got); toast(n === 1 ? '1 photo added.' : `${n} photos added.`); return n;
+}
+// foto's bewaren (IndexedDB 'files' / 'photos') en meteen tonen; ook bij het inlezen van de spelbestanden als ze in dezelfde zip of map zitten
+const GF_PHOTOS = {};
+async function storePhotos(got) {
   let rec = {}; try { rec = (await dbGet('files', 'photos')) || {}; } catch (e) { rec = {}; }
   Object.assign(rec, got); try { await dbPut('files', 'photos', rec); } catch (e) { /* geen opslag: alleen deze sessie */ }
   for (const [k, d] of Object.entries(got)) { if (PHOTOS.has(k)) URL.revokeObjectURL(PHOTOS.get(k)); PHOTOS.set(k, URL.createObjectURL(new Blob([d], { type: 'image/jpeg' }))); }
-  toast(n === 1 ? '1 photo added.' : `${n} photos added.`); return n;
 }
 const photosReady = loadPhotos();
 function pickPhotos(done) {
