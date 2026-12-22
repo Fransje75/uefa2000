@@ -315,6 +315,7 @@ select:focus,input[inputmode=numeric]:focus{border-color:var(--turf);outline:non
 .scn-mg label{font-weight:600;text-align:right}
 .scn-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:.8em;padding:.6em .8em}
 .scn-pic{border:1px dashed var(--line,#B9C4BC);border-radius:.5em;background:repeating-linear-gradient(135deg,rgba(30,90,60,.05) 0 10px,rgba(30,90,60,.09) 10px 20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;color:var(--muted,#6B7A70);min-height:8em;aspect-ratio:3/2;max-height:100%;align-self:start;width:100%}
+.scn-pic.has{border:0;background:#0f2a1f;overflow:hidden;padding:0}.scn-pic.has img{width:100%;height:100%;object-fit:cover;display:block}.scn-add{margin-top:.3em;font-size:.85em}
 .scn-pic svg{width:3.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .scn-info{display:flex;flex-direction:column;gap:.6em;min-height:0}
 .scn-obj p{margin:0;padding:.4em .6em}
@@ -8545,12 +8546,38 @@ function setupView(msg) {
   };
   if (!st.name) $('#su-n0').focus({ preventScroll: true });
 }
+// ---- Eigen foto's (Kevin 22-12): scenario01..08.jpg (Play Scenario) en later news01..42.jpg (krant). Net als de spelbestanden komen ze van het
+// eigen apparaat en blijven ze in deze browser (IndexedDB 'files', sleutel 'photos'); ze zitten niet in de gepubliceerde pagina of op GitHub.
+const PHOTO_RE = /(^|\/)((?:scenario|news)\d{2})\.jpe?g$/i, PHOTOS = new Map();
+async function loadPhotos() {
+  let rec = null; try { rec = await dbGet('files', 'photos'); } catch (e) { rec = null; }
+  for (const u of PHOTOS.values()) URL.revokeObjectURL(u); PHOTOS.clear();
+  for (const [k, d] of Object.entries(rec || {})) PHOTOS.set(k, URL.createObjectURL(new Blob([d], { type: 'image/jpeg' })));
+}
+async function addPhotos(list) {
+  const got = {};
+  for (const file of list) { const nm = file.name.replace(/^.*[\\/]/, '');
+    if (/\.zip$/i.test(nm)) { for (const [n, d] of Object.entries(await zipAll(new Uint8Array(await file.arrayBuffer())))) { const m = n.match(PHOTO_RE); if (m) got[m[2].toLowerCase()] = d; } }
+    else { const m = nm.match(PHOTO_RE); if (m) got[m[2].toLowerCase()] = new Uint8Array(await file.arrayBuffer()); } }
+  const n = Object.keys(got).length; if (!n) { toast('No photos found. Use scenario01.jpg … scenario08.jpg (or a zip with them).'); return 0; }
+  let rec = {}; try { rec = (await dbGet('files', 'photos')) || {}; } catch (e) { rec = {}; }
+  Object.assign(rec, got); try { await dbPut('files', 'photos', rec); } catch (e) { /* geen opslag: alleen deze sessie */ }
+  for (const [k, d] of Object.entries(got)) { if (PHOTOS.has(k)) URL.revokeObjectURL(PHOTOS.get(k)); PHOTOS.set(k, URL.createObjectURL(new Blob([d], { type: 'image/jpeg' }))); }
+  toast(n === 1 ? '1 photo added.' : `${n} photos added.`); return n;
+}
+const photosReady = loadPhotos();
+function pickPhotos(done) {
+  const inp = h('<input type="file" accept=".jpg,.jpeg,.zip,image/jpeg,application/zip" multiple hidden>').firstChild; document.body.append(inp);
+  inp.onchange = async () => { const fl = [...inp.files]; inp.remove(); if (fl.length && await addPhotos(fl) && done) done(); };
+  inp.click();
+}
 // Play Scenario (Pop Scenario, schermid 0x4b; wens Kevin 20-12): pijltjes vorige/volgende met "k/8" en de naam, Manager en Nationality, plaats voor een
 // foto (Kevin levert later eigen foto's aan; nu een placeholder), Objective, Description (scrollt), Division, Max Funds (omgerekend naar de valuta
 // uit Options, zoals het origineel), Deadline, vinkje en kruisje. Teksten uit de teksttabellen van het spel. In het spel opent Club Details General > Scenario hetzelfde venster om te lezen.
 const scnObj = (x) => x.objective;
 function scnPanel(x, n, ro) {
-  return `<div class="scn-pic" role="img" aria-label="Photo placeholder"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="2" y="2" width="44" height="32" rx="3"/><circle cx="15" cy="13" r="4"/><path d="M6 31l11-11 7 7 6-5 12 9"/></svg><span>Photo ${String(x.k + 1).padStart(2, '0')}</span></div>
+  const key = 'scenario' + String(x.k + 1).padStart(2, '0'), url = PHOTOS.get(key);
+  return `${url ? `<div class="scn-pic has"><img src="${url}" alt=""></div>` : `<div class="scn-pic" role="img" aria-label="Photo placeholder"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="2" y="2" width="44" height="32" rx="3"/><circle cx="15" cy="13" r="4"/><path d="M6 31l11-11 7 7 6-5 12 9"/></svg><span>Photo ${String(x.k + 1).padStart(2, '0')}</span>${ro ? '' : '<button type="button" class="fgb scn-add" data-addph>Add photos…</button>'}</div>`}
     <div class="scn-info${ro ? ' ro' : ''}">
       <section class="md-sec scn-obj"><h3>Objective</h3><p>${esc(scnObj(x))}</p></section>
       <section class="md-sec scn-desc"><h3>Description</h3><div class="scn-txt" tabindex="0">${esc(x.desc)}</div></section>
@@ -8560,7 +8587,7 @@ function scnPanel(x, n, ro) {
     </div>`;
 }
 async function scenarioFlow() {
-  START.view = 'scen';
+  START.view = 'scen'; await photosReady;
   if (!START.opts) { try { START.opts = await rpc('setupOptions'); } catch (e) { return failed('Starting a scenario failed', e, () => showStart()); } }
   if (!START.scen) { try { START.scen = (await rpc('scenarios')).list; } catch (e) { return failed('Starting a scenario failed', e, () => showStart()); } }
   const pf = prefs(); START.scenSel = { k: START.scenSel ? START.scenSel.k : 0, name: (START.scenSel && START.scenSel.name) ?? (pf.name || ''), nationality: (START.scenSel && START.scenSel.nationality) || pf.nationality || 1 };
@@ -8581,6 +8608,7 @@ function scenarioView(msg) {
   $('#scn-prev').onclick = () => { keep(); st.k--; scenarioView(); };
   $('#scn-next').onclick = () => { keep(); st.k++; scenarioView(); };
   $('#scn-help').onclick = () => helpSheet(START_HELP_SCEN);
+  const ap = document.querySelector('#scn [data-addph]'); if (ap) ap.onclick = () => { keep(); pickPhotos(() => scenarioView()); };
   $('#scn-x').onclick = () => { START.view = 'title'; showStart(); };
   $('#scn').onsubmit = async (e) => {
     e.preventDefault(); keep();
