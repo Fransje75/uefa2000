@@ -489,7 +489,7 @@ select:focus,input[inputmode=numeric]:focus{border-color:var(--turf);outline:non
 .gm-txt b{font:600 .95em var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gm-txt span{font-size:.78em;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gm-side.own b{color:var(--amber)}
-.gm-side.hc b,.gm-side.hc .gm-txt span{color:color-mix(in srgb,var(--mc) 62%,#fff);opacity:1}  /* meerdere managers: club en manager in de kleur van de manager (Kevin 19-12) */
+.gm-side.hc b,.gm-side.hc .gm-txt span{color:color-mix(in srgb,var(--mc) 62%,#fff);opacity:1}  /* club en manager in de kleur van de manager (Kevin 19-12), sinds 22-12 ook met één manager (groen) */
 .gm .shirt{width:2.1em;height:2.1em}
 .gm-mid{align-self:stretch;display:grid;align-content:center;justify-items:center;gap:1px;padding:0 .6em;border-left:1px solid rgba(255,255,255,.18);border-right:1px solid rgba(255,255,255,.18)}
 .gm-ico{width:1.3em;height:1.3em}
@@ -3455,7 +3455,7 @@ const compactMoney = (n) => { const a = Math.abs(n), s = n < 0 ? '−' : ''; ret
 
 function gframe(body) {
   const F = S.fr || {}, sec = GSEC[S.scr] || 'today', open = S.open || sec;
-  const nm = F.next, side = (x) => x ? `<div class="gm-side ${x.own ? 'own' : ''}${F.multi && x.hc >= 0 ? ' hc' : ''}"${F.multi && x.hc >= 0 ? ` style="--mc:${MGR_COL[x.hc]}"` : ''}><div class="gm-txt"><b>${esc(x.name)}</b><span>${esc(x.mgr)}</span></div>${shirtHTML(x.shirt)}</div>` : '';
+  const nm = F.next, side = (x) => x ? `<div class="gm-side ${x.own ? 'own' : ''}${x.hc >= 0 ? ' hc' : ''}"${x.hc >= 0 ? ` style="--mc:${MGR_COL[x.hc]}"` : ''}><div class="gm-txt"><b>${esc(x.name)}</b><span>${esc(x.mgr)}</span></div>${shirtHTML(x.shirt)}</div>` : '';
   const leaf = (k, label) => { const on = !!GLEAF[k] && !gOff(k) && !gEmpty(k); return `<button class="gt-leaf" data-scr="${k}" ${on ? '' : `aria-disabled="true" title="${gOff(k) ? 'Not available without a club' : gEmpty(k) ? 'The Scrapbook is empty' : 'Not in the web version yet'}"`} ${S.scr === k ? 'aria-current="page"' : ''}>${esc(label)}</button>`; };
   const secOff = (kids) => !!kids && kids.every(([kk]) => gOff(kk)); // hele onderdeel grijs (Team Management, Financial Details; Ground Details met de oude pagina's)
   const tree = GTREE.map(([k, label, fk, kids]) => `<div class="gt-sec ${open === k && kids && !secOff(kids) ? 'open' : ''}"><button class="gt-node" data-node="${k}" ${secOff(kids) ? 'aria-disabled="true" title="Not available without a club"' : ''} ${!kids && S.scr === k ? 'aria-current="page"' : ''} ${kids && sec === k ? 'data-in="1"' : ''}><span>${esc(label)}</span><kbd>${fk}</kbd></button>${kids && open === k ? `<div class="gt-kids">${kids.map(([kk, l]) => leaf(kk, l)).join('')}</div>` : ''}</div>`).join('');
