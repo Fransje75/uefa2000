@@ -2647,9 +2647,26 @@ function kbShow(el) {
   }
   KB.input = el; KB.kind = el.dataset.kbk; KB.start = el.value; KB.shift = 0; kbAutoShift();
   KB.el.hidden = false; kbDraw(); document.documentElement.classList.add('kb-open');
-  requestAnimationFrame(() => { const r = el.getBoundingClientRect(), top = innerHeight - KB.el.offsetHeight;
-    if (r.bottom > top - 6 || r.top < 0) el.scrollIntoView({ block: 'center' }); });
+  requestAnimationFrame(() => kbReveal(el));
 }
+// veld boven het schermtoetsenbord brengen. Niet met scrollIntoView: dat schoof op de iPad ook de hele pagina (ook opzij), en dan tekent Safari
+// de cursor in een vast (position:fixed) venster op de oude plek en komen tikken bij het veld erboven terecht (Kevin 23-12, iPad Air, Player
+// Negotiation). Nu alleen de dichtstbijzijnde schuifbare lijst/vak verschuiven; de pagina zelf blijft op 0,0 als het veld in een venster staat.
+function kbReveal(el) {
+  const pop = el.closest('.ci-back'), fix = () => { const se = document.scrollingElement || document.documentElement; if (se.scrollTop || se.scrollLeft) { se.scrollTop = 0; se.scrollLeft = 0; } };
+  if (pop) fix();
+  const top = innerHeight - (KB.el ? KB.el.offsetHeight : 0), r = el.getBoundingClientRect();
+  if (r.bottom <= top - 6 && r.top >= 0) return;
+  let a = el.parentElement;
+  for (; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+    const cs = getComputedStyle(a); if (/(auto|scroll)/.test(cs.overflowY) && a.scrollHeight > a.clientHeight + 1) break;
+  }
+  if (a && a !== document.body && a !== document.documentElement) a.scrollTop += r.top + r.height / 2 - Math.max(r.height, top / 2);
+  else if (!pop) el.scrollIntoView({ block: 'center', inline: 'nearest' });
+  if (pop) fix();
+}
+// een venster met invoervelden: de pagina eronder mag niet verschuiven (zie kbReveal)
+addEventListener('scroll', () => { if (document.querySelector('.ci-back')) { const se = document.scrollingElement || document.documentElement; if (se.scrollTop || se.scrollLeft) { se.scrollTop = 0; se.scrollLeft = 0; } } }, { passive: true });
 function kbHide() {
   const el = KB.input; KB.input = null; if (KB.el) KB.el.hidden = true;
   document.documentElement.classList.remove('kb-open'); document.documentElement.style.removeProperty('--kbh');
