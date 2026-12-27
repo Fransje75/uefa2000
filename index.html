@@ -8511,6 +8511,7 @@ async function showSetup(msg) {
   const folder = !ios && 'webkitdirectory' in document.createElement('input');
   const need = [['UEFA2000b.exe', 'Required', 'The game itself'], ['Data', 'Required', 'Database, names, tables, tactics, training'],
     ['Scripts, ControlsScripts', 'Required', 'Mail, reports and button texts'], ['TableTextScript, TextDescriptionScript', 'Required', 'All other texts'],
+    ['GFx\\Main.bfs', 'Optional', 'Country flags and shirts (the rest of GFx is not needed)'],
     ['Help\\English', 'Optional', 'Help texts (the ? buttons)'], ['scenario01..08.jpg', 'Optional', 'Your own photos for Play Scenario (anywhere in the zip or folder)']];
   frame(`<div class="fr-np gfs">
     <section class="ts-sec"><h3>Game Files</h3><p class="fr-note gfs-n">This web version runs the original game code, so it needs your own installation of UEFA Manager 2000. The files stay on this device.</p></section>
