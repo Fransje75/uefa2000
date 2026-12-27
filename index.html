@@ -6332,9 +6332,9 @@ function npPage(P) {
   let body = '';
   if (P.kind === 'article') {
     const paras = String(P.body || '').split(/\n\s*\n|\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join('');
-    // eigen krantenfoto van Kevin (newsNN.jpg, alleen in de browser) op het nummer dat het spel kiest (0x4e9ce0); anders de eigen illustratie
+    // eigen krantenfoto van Kevin (newsNN.jpg, alleen in de browser) op het nummer dat het spel kiest (0x4e9ce0); zonder foto alleen tekst (Kevin 27-12)
     const own = P.photo ? PHOTOS.get('news' + String(P.photo).padStart(2, '0')) : null;
-    body = `<div class="np-art"><div class="np-cols">${paras}</div><img class="np-pic${own ? ' np-photo' : ''}" src="${own || VEC.newsPic(P.cat)}" alt="" aria-hidden="true"></div>`; // afbeelding rechts (wens Kevin 19-12)
+    body = `<div class="np-art"><div class="np-cols">${paras}</div>${own ? `<img class="np-pic np-photo" src="${own}" alt="" aria-hidden="true">` : ''}</div>`; // foto rechts (wens Kevin 19-12)
   } else if (P.kind === 'table') {
     body = `<div class="np-tbl" role="table"><div class="np-tr np-th" role="row">${P.head.map((h) => `<span role="columnheader">${esc(h)}</span>`).join('')}</div>`
       + P.rows.map((r) => `<div class="np-tr" role="row">${r.map((c) => `<span role="cell">${esc(c)}</span>`).join('')}</div>`).join('') + '</div>';
