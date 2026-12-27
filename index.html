@@ -1492,7 +1492,7 @@ div.mk.sh{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-
 .np-head{margin:.5em .5em 0;padding:.25em .5em;background:#D9534F;color:#fff;font:700 1.35em/1.2 Georgia,'Times New Roman',serif;text-align:center;flex:0 0 auto}
 .np-bd{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.6em .9em .8em;font:1em/1.45 Georgia,'Times New Roman',serif}
 .np-cols{column-width:15em;column-count:2;column-gap:1.6em;column-rule:1px solid #D8CFB8}.np-cols p{margin:0 0 .6em}
-.np-art{display:flex;align-items:flex-start;gap:1.2em}.np-art>.np-cols{flex:1 1 auto;min-width:0}.np-pic{display:block;flex:0 0 auto;width:min(38%,20em);max-height:11em;object-fit:cover;margin:.15em 0 .7em;border:1px solid #BDB39A}
+.np-art{display:flex;align-items:flex-start;gap:1.2em}.np-art>.np-cols{flex:1 1 auto;min-width:0}.np-pic{display:block;flex:0 0 auto;width:min(38%,20em);max-height:11em;object-fit:cover;margin:.15em 0 .7em;border:1px solid #BDB39A}.np-pic.np-photo{aspect-ratio:3/2;max-height:none;height:auto}
 .np-tbl{display:grid;font-family:var(--body)}.np-tr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:.6em;padding:.3em .4em;border-bottom:1px solid #D8CFB8}
 .np-th{font-weight:700;border-bottom:2px solid #8C7F60;position:sticky;top:-.6em;background:#F2EDE0}.np-tr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .np-team .np-bd{display:flex;align-items:stretch;justify-content:center}
@@ -6332,7 +6332,9 @@ function npPage(P) {
   let body = '';
   if (P.kind === 'article') {
     const paras = String(P.body || '').split(/\n\s*\n|\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join('');
-    body = `<div class="np-art"><div class="np-cols">${paras}</div><img class="np-pic" src="${VEC.newsPic(P.cat)}" alt="" aria-hidden="true"></div>`; // afbeelding rechts (wens Kevin 19-12)
+    // eigen krantenfoto van Kevin (newsNN.jpg, alleen in de browser) op het nummer dat het spel kiest (0x4e9ce0); anders de eigen illustratie
+    const own = P.photo ? PHOTOS.get('news' + String(P.photo).padStart(2, '0')) : null;
+    body = `<div class="np-art"><div class="np-cols">${paras}</div><img class="np-pic${own ? ' np-photo' : ''}" src="${own || VEC.newsPic(P.cat)}" alt="" aria-hidden="true"></div>`; // afbeelding rechts (wens Kevin 19-12)
   } else if (P.kind === 'table') {
     body = `<div class="np-tbl" role="table"><div class="np-tr np-th" role="row">${P.head.map((h) => `<span role="columnheader">${esc(h)}</span>`).join('')}</div>`
       + P.rows.map((r) => `<div class="np-tr" role="row">${r.map((c) => `<span role="cell">${esc(c)}</span>`).join('')}</div>`).join('') + '</div>';
