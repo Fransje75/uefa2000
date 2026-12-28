@@ -747,6 +747,7 @@ div.lg.cup{display:flex;flex-direction:column}.cup>.ts-top{align-self:stretch}
 /* kopregel max-content: met auto kromp hij in een lange (scrollende) lijst tot 0 en lag hij over de eerste regel (opmerking Kevin) */
 .cup .fx-body,.cup .cup-gsec .lg-body{flex:0 1 auto;min-height:0;grid-template-rows:max-content repeat(var(--n),var(--cuprow,32px))}
 @media (max-height:500px){.cup{--cuprow:28px}}
+@media (min-height:501px){.cup{--cuprow:35px}}  /* zelfde regelhoogte als Fixtures, zodat het logo (28 px) marge heeft (Kevin 28-12) */
 .ci.gmd{width:min(760px,100%);height:min(560px,100%)}
 .gm-body{display:flex;flex-direction:column;padding:.6em .8em}
 .gm-sec{flex:1;min-height:0;display:flex;flex-direction:column}
