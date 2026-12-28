@@ -730,6 +730,8 @@ div.lg{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:
 .fx-hm,.fx-aw{display:flex;align-items:center;gap:.45em;min-width:0}.fx-hm .fx-nm,.fx-aw .fx-nm{flex:1}.fx-hm .fx-nm{text-align:right}
 .fx-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .fx-r .shirt{width:1.6em;height:1.6em}
+/* eigen clublogo's groter op grotere schermen (Kevin 28-12: wel Duo binnenscherm, niet de XS): zelfde grens als de lage-scherm-regels */
+@media (min-height:501px){.gm .shirt.logo{width:2.9em;height:2.9em}.fx-r .shirt.logo{width:2.3em;height:2.3em}}
 .fx-res{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}.fx-res.np{color:var(--muted)}
 .fx-c.own{color:#1E8E3E;font-weight:600}
 .fx-r.sel{background:#11335A;color:#FFD54A}.fx-r.sel .fx-c.own{color:#7CE08E}.fx-r.sel .fx-res.np{color:#FFD54A}
