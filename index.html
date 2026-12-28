@@ -3531,7 +3531,10 @@ const CALI = { event: '<svg viewBox="0 0 20 13" aria-hidden="true"><rect x="1" y
 // Schedule (wens Kevin 30-11): past een regel niet, dan gaat "Round n Leg m" (teksttabel: "Round %d", "Qual Round %d", "Leg 1/2") als geheel naar de tweede regel
 function fsText(t) { const m = /^(.*\S)\s+(Round \d+(?:\s+Leg \d+)?)(.*)$/.exec(t || ''); return m ? `${esc(m[1])} <span class="fs-rl">${esc(m[2])}</span>${esc(m[3])}` : esc(t); }
 function ftGraphsHTML(g) {
-  return `<section class="fg card"><div class="gsvg" id="g-pos"></div><div class="fg-b"><button class="fgb red" data-gs="pos" aria-pressed="${g.pos}">Position</button><button class="fgb blue" data-gs="pts" aria-pressed="${g.pts}">Points</button></div></section>
+  // huidige positie en punten (laatste punt van de grafiek) tussen haakjes achter de knoptekst (wens Kevin 28-12); nog niet gespeeld: zonder
+  const P = S.ft && S.ft.data && S.ft.data.pos, n = P && P.pos ? P.pos.length : 0;
+  const vPos = n ? ` (${P.pos[n - 1]})` : '', vPts = n && P.pts.length ? ` (${P.pts[P.pts.length - 1]})` : '';
+  return `<section class="fg card"><div class="gsvg" id="g-pos"></div><div class="fg-b"><button class="fgb red" data-gs="pos" aria-pressed="${g.pos}">Position${vPos}</button><button class="fgb blue" data-gs="pts" aria-pressed="${g.pts}">Points${vPts}</button></div></section>
     <section class="fg card"><div class="gsvg" id="g-fin"></div><div class="fg-b"><button class="fgb blue" data-gs="bal" aria-pressed="${g.bal}">Balance</button><button class="fgb orange" data-gs="proj" aria-pressed="${g.proj}">Projected Balance</button><span class="sp"></span><button class="fgb red" data-ff title="Display your factfile">Manager Factfile</button></div></section>`;
 }
 function viewToday() {
