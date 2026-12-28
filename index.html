@@ -3586,7 +3586,8 @@ function drawGraphs() {
     gSvg(pb, pb.clientWidth, pb.clientHeight, { title: 'Position and points', n, empty: !has, labels: has ? P.labels : [],
       left: has && g.pos ? { lo: 1, hi: clubs, inv: true, ticks: [1, ...gTicks(1, clubs, 4).filter((v) => v > 1)], cls: 'cp' } : has && g.pts ? null : { lo: 0, hi: 1, ticks: [] },
       right: has && g.pts ? { lo: 0, hi: maxP, ticks: gTicks(0, maxP, 4), cls: 'ct' } : null,
-      lines: has ? [[g.pos ? P.pos : [], 0, 'lp'], [g.pts ? P.pts : [], 1, 'lt']] : [] }); }
+      // punten als staven, positie als lijn erboven, zoals het origineel en Club Details General (wens Kevin 28-12)
+      bars: has ? [[g.pts ? P.pts : [], 1, 'bt']] : [], lines: has ? [[g.pos ? P.pos : [], 0, 'lp']] : [] }); }
   if (fb && fb.clientWidth) { const F = T.data.fin; if (!F) return;
     const proj = [...F.hist, ...F.proj].slice(0, 12), all = [...F.hist, ...(g.proj ? proj : [])], mx = Math.max(...all, 0), mn = Math.min(...all, 0), t = gTicks(mn, mx, 4);
     gSvg(fb, fb.clientWidth, fb.clientHeight, { title: 'Balance and projected balance', n: 12, labels: F.labels.map((x, i) => [i, x]),
