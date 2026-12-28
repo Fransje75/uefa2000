@@ -6372,8 +6372,8 @@ function viewNewsScr() {
     <section class="ts-sec npx-list" role="table" aria-label="Newspaper Articles Available"><h3>Newspaper Articles Available<button type="button" class="it-flt" data-npf title="Filter" aria-label="Filter" aria-pressed="${N.filter !== 3}">+</button></h3>
       <div class="mlx-body" id="np-list">${head}${rows || '<div class="ts-row mk-blank" aria-hidden="true"></div>'}</div></section>
     <div class="npx-page">${npPage(N.page)}</div>
-    <div class="mlx-btns"><button type="button" class="fgb tsb purple" data-npb="scrap" title="Add this article to the Scrapbook" ${on ? '' : 'aria-disabled="true"'}>Add to Scrapbook</button>
-      <button type="button" class="fgb tsb blue" data-npb="readall" title="Mark all articles as read" ${N.rows.some((x) => x.unread) ? '' : 'aria-disabled="true"'}>Read All</button></div>
+    <div class="mlx-btns"><button type="button" class="fgb tsb blue" data-npb="readall" title="Mark all articles as read" ${N.rows.some((x) => x.unread) ? '' : 'aria-disabled="true"'}>Read All</button>
+      <button type="button" class="fgb tsb purple" data-npb="scrap" title="Add this article to the Scrapbook" ${on ? '' : 'aria-disabled="true"'}>Add to Scrapbook</button></div>
   </div>`;
 }
 function npFilter(N) { // 0x3d5: popup 0x601548 met teksttabel 0x29; een andere keuze vult de lijst opnieuw; minstens één keuze aan (standaard)
