@@ -25,8 +25,9 @@ input,textarea,[contenteditable]{user-select:text;-webkit-user-select:text;-ms-u
 /* aan de kant zonder notch de halve marge (Kevin 22-12, iPhone 16 Pro: de afgeronde schermhoek sneed de datum rechtsboven af; de halve marge
    volgt de hoekstraal: XS 44 -> 22 px, 16 Pro 62 -> 31 px) */
 html.notch-l{--sr:calc(env(safe-area-inset-right, 0px) / 2)} html.notch-r{--sl:calc(env(safe-area-inset-left, 0px) / 2)}
-/* iPhone Duo (5-12, Kevin): het iOS-balkje onderin blijft daar niet in beeld; geen marge onderin, de pagina's gebruiken de volle hoogte (html.duo, zie duoCheck()) */
-html.duo{--safe-b:0px}
+/* iPhone Duo: het iOS-balkje onderin (home indicator) zat toch in de weg (Kevin 28-12; 5-12 leek het te verdwijnen). Nu overal ruimte onderin:
+   de veilige zone van iOS, en op de Duo minstens 18 px (het balkje staat ~8 px boven de rand en is ~5 px hoog). html.duo, zie duoCheck() */
+html.duo{--safe-b:max(env(safe-area-inset-bottom, 0px), 18px)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
