@@ -29,10 +29,6 @@ html.notch-l{--sr:calc(env(safe-area-inset-right, 0px) / 2)} html.notch-r{--sl:c
 /* iPhone Duo: het iOS-balkje onderin (home indicator) zat toch in de weg (Kevin 28-12; 5-12 leek het te verdwijnen). Nu overal ruimte onderin:
    de veilige zone van iOS, en op de Duo minstens 18 px (het balkje staat ~8 px boven de rand en is ~5 px hoog). html.duo, zie duoCheck() */
 html.duo{--safe-b:max(env(safe-area-inset-bottom, 0px), 18px)}
-/* iPhone Duo (Kevin 30-12): iOS geeft webapps op het binnenscherm een echte volledig-schermweergave (klok en status in een glazen bubbel over de
-   pagina) zodra de pagina bovenin geen ruimte vrijhoudt. Met de camera boven of opzij meldt iOS een veilige zone bovenin; die hielden we vrij,
-   en dan bleef de oude statusbalk staan (alleen ondersteboven liggend, camera onderin, was het volledig scherm). Nu bovenin geen marge op de Duo. */
-html.duo{--safe-t:0px}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
