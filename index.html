@@ -31,12 +31,12 @@ html.notch-l{--sr:calc(env(safe-area-inset-right, 0px) / 2)} html.notch-r{--sl:c
    glazen bubbel over de pagina (zoals ondersteboven, waar iOS geen zijmarge meldt). */
 html.duo{--sl:0px;--sr:0px}
 /* De statusbubbel (klok, wifi, batterij) staat op de Duo altijd rechtsboven, ~70 px breed vanaf de rand en tot ~100 px hoog (Kevin 30-12).
-   Achtergronden lopen door tot de rand, de inhoud blijft er --bub van weg. */
+   Alleen tekst en knoppen blijven uit dat hoekje; de vakken eronder gebruiken de volle breedte (Kevin 30-12). */
 :root{--bub:0px} html.duo{--bub:80px}
 html .gf-top{padding-right:calc(.8em + var(--bub))}
-html .gf-main{padding-right:var(--bub)}
-html .fr-main{padding-right:var(--bub)}
 html .ci-back{padding-right:max(8px,var(--sr),var(--bub))}
+html .bub{padding-right:var(--bub) !important}
+html.duo .gf-main{padding-top:6px}  /* kolomkoppen van een vak bovenaan net onder de bubbel */
 /* iPhone Duo: het iOS-balkje onderin (home indicator) zat toch in de weg (Kevin 28-12; 5-12 leek het te verdwijnen). Nu overal ruimte onderin:
    de veilige zone van iOS, en op de Duo minstens 18 px (het balkje staat ~8 px boven de rand en is ~5 px hoog). html.duo, zie duoCheck() */
 html.duo{--safe-b:max(env(safe-area-inset-bottom, 0px), 18px)}
@@ -7706,6 +7706,21 @@ async function frameClick(e) {
   return false;
 }
 
+// Statusbubbel van de Duo (Kevin 30-12): rechtsboven, ~80 px breed en tot ~100 px hoog. Vakken gebruiken de volle breedte; alleen een werkbalk,
+// paneelkop of tekstblok dat in dat hoekje uitkomt krijgt klasse "bub" (rechts --bub vrij). Opnieuw bekeken na elke wijziging van de pagina.
+const BUB_SEL = '.gf-main .ts-top, .gf-main .ts-sec > h3, .gf-main .lg-top, .fr-main .ts-top, .fr-main .ts-sec > h3, .fr-main .gfs-n, .fr-main .su-body, .fr-main .scn-mg, .fr-main .fr-sb';
+let bubRaf = 0;
+function bubCheck() {
+  bubRaf = 0; const duo = document.documentElement.classList.contains('duo'), X = innerWidth - 80;
+  for (const e of document.querySelectorAll(duo ? BUB_SEL : '.bub')) {
+    if (!duo) { e.classList.remove('bub'); continue; }
+    if (e.classList.contains('bub')) continue;
+    const r = e.getBoundingClientRect(); if (r.width && r.right > X && r.top < 100 && r.bottom > 0) e.classList.add('bub');
+  }
+}
+const bubLater = () => { if (!bubRaf) bubRaf = requestAnimationFrame(bubCheck); };
+new MutationObserver(bubLater).observe(document.documentElement, { childList: true, subtree: true });
+addEventListener('resize', bubLater);
 // Notch aan één kant: window.orientation 90 = toestel linksom gedraaid (bovenkant met de notch links), -90 = rechts (iOS; Android geeft de marge al per kant)
 function notchSide() {
   const o = typeof window.orientation === 'number' ? window.orientation : null, h = document.documentElement;
