@@ -4,11 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1F4D3A">
-<!-- iOS-webapp (beginscherm), 30-12: apple-mobile-web-app-capable en apple-mobile-web-app-status-bar-style weggehaald. Met die oude tags gaf iOS op de
-     iPhone Duo alleen in één liggende stand het volledige scherm (klok in een glazen bubbel), anders de oude statusbalk; sites zonder die tags
-     (bv. iculture.nl) krijgen het in elke stand. Let op: op 4-12 waren de tags juist toegevoegd tegen het omlaag schuiven van de pagina na draaien
-     of multitasking. Komt dat terug, dan die afweging opnieuw maken. Wordt pas actief na opnieuw "Zet op beginscherm". -->
+<!-- iOS-webapp (beginscherm): statusbalk doorzichtig over de pagina; zonder deze tag reserveert iOS een eigen balk en schuift de pagina na draaien of multitasking omlaag (WebKit-bug, opmerking Kevin 4-12). Wordt pas actief na opnieuw "Zet op beginscherm". -->
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>UEFA Manager 2000 — web</title>
 <style>
 /* geen tekst selecteren met muis of lang drukken (wens Kevin 2-12); invoervelden blijven selecteerbaar */
@@ -27,6 +26,10 @@ input,textarea,[contenteditable]{user-select:text;-webkit-user-select:text;-ms-u
 /* aan de kant zonder notch de halve marge (Kevin 22-12, iPhone 16 Pro: de afgeronde schermhoek sneed de datum rechtsboven af; de halve marge
    volgt de hoekstraal: XS 44 -> 22 px, 16 Pro 62 -> 31 px) */
 html.notch-l{--sr:calc(env(safe-area-inset-right, 0px) / 2)} html.notch-r{--sl:calc(env(safe-area-inset-left, 0px) / 2)}
+/* iPhone Duo binnenscherm (Kevin 30-12): liggend zet iOS klok en status in een kolom aan de zijkant en meldt daar een veilige zone. Die hielden we
+   vrij (--sl/--sr), dus stond er een donkere balk met de klok erin. Zonder marge loopt de pagina door tot de rand en toont iOS de status in een
+   glazen bubbel over de pagina (zoals ondersteboven, waar iOS geen zijmarge meldt). */
+html.duo{--sl:0px;--sr:0px}
 /* iPhone Duo: het iOS-balkje onderin (home indicator) zat toch in de weg (Kevin 28-12; 5-12 leek het te verdwijnen). Nu overal ruimte onderin:
    de veilige zone van iOS, en op de Duo minstens 18 px (het balkje staat ~8 px boven de rand en is ~5 px hoog). html.duo, zie duoCheck() */
 html.duo{--safe-b:max(env(safe-area-inset-bottom, 0px), 18px)}
