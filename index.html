@@ -1465,27 +1465,29 @@ div.mk.sh{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-
 .mlx .ts-row:not(.ts-h){min-height:2em;cursor:pointer}.mlx .ts-row.ml-u .ts-nm,.mlx .ts-row.ml-u .num{font-weight:700}.ml-st{display:flex;justify-content:center}.ml-env{width:1.5em;height:1.15em;display:block}
 .mlx-text{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:#fff;padding:.6em .9em;line-height:1.45}.mlx-text p{margin:0;white-space:pre-wrap}.mlx-text .ml-gap{height:1.2em}
 .mlx-btns{display:flex;gap:.5em;justify-content:flex-end}
-/* Archives > End of Season: titelbalk, daaronder links General / Awards / lijsten en rechts het elftal (lage schermen twee kolommen, keuze Kevin 16-12) */
+/* Archives > End of Season (Kevin 30-12): General over de volle breedte en de halve hoogte, daaronder twee gelijke kolommen: links Champions & Promotion,
+   Relegation en Awards (scrollt), rechts Team of the year. Telefoons (tot 500 px hoog) houden hun twee kolommen (keuze Kevin 19-12). */
 .eox{display:flex;flex-direction:column;height:100%;min-height:0;gap:1.2vh;padding:1.2vh;box-sizing:border-box}
-.eo-main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);grid-template-rows:minmax(0,1.05fr) auto minmax(0,1.4fr);grid-template-areas:"gen gen" "up aw" "down team";gap:1.2vh}
-.eo-left{display:contents}.eo-gen{grid-area:gen}.eo-aw{grid-area:aw}.eo-up{grid-area:up}.eo-down{grid-area:down;align-self:start}.eo-team{grid-area:team}
+.eo-main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"gen gen" "col team";gap:1.2vh}
+.eo-left{display:contents}.eo-gen{grid-area:gen}.eo-team{grid-area:team}
+.eo-col{grid-area:col;display:flex;flex-direction:column;gap:1.2vh;min-height:0;overflow-y:auto;overscroll-behavior:contain}.eo-col .ts-sec{flex:0 0 auto}
 .eo-main .ts-sec{min-height:0;display:flex;flex-direction:column}.eo-gen .mlx-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .eox .ts-h{position:sticky;top:0;z-index:3}
 .eo-gen .ts-row{grid-template-columns:minmax(9em,1.5fr) minmax(7em,1.4fr) minmax(6.5em,.8fr) minmax(6em,1.2fr);column-gap:.7em;padding-left:.5em;align-items:center}.eo-gen .ts-row:not(.ts-h){min-height:1.9em;cursor:pointer}
 .eo-aw .ts-row{grid-template-columns:minmax(7em,1.2fr) minmax(6em,1fr) minmax(6em,1fr);padding-left:.5em}.eo-l .ts-row{grid-template-columns:minmax(0,1fr);padding-left:.5em}
-.eo-lb{overflow-y:auto;min-height:0}.eo-up{grid-row:2/4;align-self:start}
-.eo-team{grid-row:3}.eo-pw{flex:1 1 auto;min-height:0;display:flex;justify-content:center;padding:.5em;background:#F2EDE0}.eo-pw .np-pitch{min-height:13em}
+.eo-lb{overflow-y:auto;min-height:0}
+.eo-pw{flex:1 1 auto;min-height:0;display:flex;justify-content:center;padding:.5em;background:#F2EDE0}.eo-pw .np-pitch{min-height:13em}
 .np-pl.own b,.np-pl.own i{color:#9BFF6B}.np-pl.hc1 b,.np-pl.hc1 i,.np-pl.hc2 b,.np-pl.hc2 i,.np-pl.hc3 b,.np-pl.hc3 i{color:var(--hcl)}
 .eo-empty{padding:1em;margin:0}
 /* Duo en iPad Air 2 (tot 760 px hoog): indeling zoals de browser, General iets lager zodat het elftal ruimte heeft, kleinere shirts (wens Kevin 19-12) */
-@media (max-height:860px) and (min-height:501px){.eo-main{grid-template-rows:minmax(0,.7fr) auto minmax(0,1.6fr)}
+@media (max-height:860px) and (min-height:501px){
   .eo-pw{padding:.3em}.eo-pw .np-pitch{min-height:0;max-height:none}.eo-pw .np-pl .shirt{width:1.55em}.eo-pw .np-pl b{font-size:.72em}.eo-pw .np-pl i{font-size:.62em}
   .np-paper .np-pl .shirt{width:1.55em}.np-paper .np-pl b{font-size:.75em}.np-paper .np-pl i{font-size:.64em}}
 /* telefoons (tot 500 px hoog) twee kolommen: links General / Awards / lijsten (scrollt), rechts het elftal over de volle hoogte; Duo en iPad zoals de browser (wens Kevin 19-12) */
 @media (max-height:500px){
   .eo-main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"left team";gap:4px}
   .eo-left{display:flex;flex-direction:column;gap:4px;grid-area:left;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-  .eo-left .ts-sec{flex:0 0 auto}.eo-gen .mlx-body{overflow:visible}.eo-up,.eo-down{grid-row:auto}.eo-team{grid-area:team;grid-row:auto}
+  .eo-left .ts-sec{flex:0 0 auto}.eo-col{display:contents}.eo-gen{order:-2}.eo-aw{order:-1}.eo-gen .mlx-body{overflow:visible}.eo-up,.eo-down{grid-row:auto}.eo-team{grid-area:team;grid-row:auto}
   .eo-gen .ts-row{grid-template-columns:minmax(7.5em,1.4fr) minmax(5.5em,1.2fr) minmax(6.2em,.8fr) minmax(5em,1fr);column-gap:.5em}
   .eo-pw .np-pitch{min-height:0;max-height:none}
   .eo-pw .np-pl{width:24%}.eo-pw .np-pl b,.eo-pw .np-pl i{white-space:normal;line-height:1.05}}
@@ -6509,7 +6511,7 @@ function viewEosScr() {
   const team = `<section class="ts-sec eo-team"><h3>Team of the year</h3><div class="eo-pw">${teamPitch(D.team || [], 'Team of the year')}</div></section>`;
   return `<div class="eox">${top}<div class="eo-main"><div class="eo-left">
     <section class="ts-sec eo-gen" role="table" aria-label="General"><h3>General</h3><div class="mlx-body" id="eo-list">${head}${rows || '<div class="ts-row mk-blank" aria-hidden="true"></div>'}</div></section>
-    ${aw}${list('Champions &amp; Promotion', D.up || [], 'eo-up')}${list('Relegation', D.down || [], 'eo-down')}</div>${team}</div></div>`;
+    <div class="eo-col">${list('Champions &amp; Promotion', D.up || [], 'eo-up')}${list('Relegation', D.down || [], 'eo-down')}${aw}</div></div>${team}</div></div>`;
 }
 // Division "All": landpagina 0x40c740 (Cup Winners & Runners-up, Qualifiers, Top Goal Scorers, Top Transfers In / Out; screenshot Kevin 19-12)
 function eoCountry(D) {
