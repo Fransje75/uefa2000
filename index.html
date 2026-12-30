@@ -30,6 +30,13 @@ html.notch-l{--sr:calc(env(safe-area-inset-right, 0px) / 2)} html.notch-r{--sl:c
    vrij (--sl/--sr), dus stond er een donkere balk met de klok erin. Zonder marge loopt de pagina door tot de rand en toont iOS de status in een
    glazen bubbel over de pagina (zoals ondersteboven, waar iOS geen zijmarge meldt). */
 html.duo{--sl:0px;--sr:0px}
+/* De statusbubbel (klok, wifi, batterij) staat op de Duo altijd rechtsboven, ~70 px breed vanaf de rand en tot ~100 px hoog (Kevin 30-12).
+   Achtergronden lopen door tot de rand, de inhoud blijft er --bub van weg. */
+:root{--bub:0px} html.duo{--bub:80px}
+html .gf-top{padding-right:calc(.8em + var(--bub))}
+html .gf-main{padding-right:var(--bub)}
+html .fr-main{padding-right:var(--bub)}
+html .ci-back{padding-right:max(8px,var(--sr),var(--bub))}
 /* iPhone Duo: het iOS-balkje onderin (home indicator) zat toch in de weg (Kevin 28-12; 5-12 leek het te verdwijnen). Nu overal ruimte onderin:
    de veilige zone van iOS, en op de Duo minstens 18 px (het balkje staat ~8 px boven de rand en is ~5 px hoog). html.duo, zie duoCheck() */
 html.duo{--safe-b:max(env(safe-area-inset-bottom, 0px), 18px)}
@@ -250,15 +257,19 @@ select:focus,input[inputmode=numeric]:focus{border-color:var(--turf);outline:non
 .fr-np.gfs{max-width:none}.gfs-n{margin:0;padding:.6em .8em}.gfs-b{opacity:1;display:inline-flex;align-items:center;justify-content:center;min-width:11em;cursor:pointer}
 .fr-np .fr-rep{display:block;height:10em;margin-top:.4em}
 .fr-main{min-width:0;min-height:0;overflow:auto;background:var(--chalk);position:relative;-webkit-overflow-scrolling:touch}
+.fr{--tfoot-b:1.6vh}
+/* Titelscherm: geen marge onder voor het iOS-balkje (Kevin 30-12), de achtergrond loopt tot onderaan; knoppen en voettekst blijven erboven */
+.fr:has(.fr-main.is-title){padding-bottom:0;--tfoot-b:calc(1.6vh + var(--safe-b))}
+.fr:has(.fr-main.is-title) .fr-side{padding-bottom:calc(2.2vh + var(--safe-b))}
 .fr-main.is-title{display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 40%,#2b6a50 0,#1f4d3a 45%,#132f24 100%);overflow:hidden}
-.fr-main.is-title::before{content:"";position:absolute;inset:6% 8%;border:2px solid rgba(255,255,255,.09);border-radius:4px;pointer-events:none;
+.fr-main.is-title::before{content:"";position:absolute;top:6%;left:8%;right:calc(8% + var(--bub));bottom:max(6%,calc(var(--tfoot-b) + 3.2em));border:2px solid rgba(255,255,255,.09);border-radius:4px;pointer-events:none;
   background:linear-gradient(90deg,transparent calc(50% - 1px),rgba(255,255,255,.09) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px))}
-.fr-main.is-title::after{content:"";position:absolute;left:50%;top:50%;width:26vh;height:26vh;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.09);border-radius:50%;pointer-events:none}
+.fr-main.is-title::after{content:"";position:absolute;left:calc(50% - var(--bub) / 2);top:50%;width:26vh;height:26vh;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.09);border-radius:50%;pointer-events:none}
 .fr-title{position:relative;z-index:1;display:grid;justify-items:center;color:#fff;line-height:.95;text-align:center}
 .fr-title .t1{font:700 9vh/1 var(--display);letter-spacing:.35em;padding-left:.35em;color:var(--amber)}
 .fr-title .t2{font:700 15vh/1 var(--display);text-transform:uppercase;letter-spacing:.03em}
 .fr-title .t3{font:500 8vh/1 var(--display);letter-spacing:.6em;padding-left:.6em;opacity:.9}
-.fr-foot{position:absolute;left:0;right:0;bottom:1.6vh;margin:0;padding:0 4%;text-align:center;font-size:.72em;color:rgba(255,255,255,.62);z-index:1}
+.fr-foot{position:absolute;left:0;right:var(--bub);bottom:var(--tfoot-b);margin:0;padding:0 4%;text-align:center;font-size:.72em;color:rgba(255,255,255,.62);z-index:1}
 .fr-pane{padding:3.2vh 3.2vh 4vh;max-width:62em}
 .fr-pane h1{font:700 2em/1.05 var(--display);margin:0 0 .45em;color:var(--turf)}
 .fr-pane h2{font:600 .8em/1 var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 .5em}
